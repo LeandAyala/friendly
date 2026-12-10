@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rescate del Comandante Gerardo</title>
+<meta name="description" content="Una transmisión navideña para el comandante Gerardo Casanova.">
+<!-- Vista previa al compartir el enlace (WhatsApp, Telegram…).
+     Al publicar, cambia "preview.png" por la URL completa, p. ej. https://base-compuconta.github.io/operacion-extraccion/preview.png -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Transmisión prioritaria para el Comandante Gerardo">
+<meta property="og:description" content="Base COMPUCONTA · Operación Extracción. Abrir con el volumen alto.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07061a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+/* Pantalla de cine vertical 9:16: un lienzo pixel art de 180×320 escalado sin suavizado, con la interfaz flotando encima. */
+:root{
+  --void:#07061a;      /* fondo del espacio */
+  --ink:#f6ecd6;       /* texto principal, hueso cálido */
+  --gold:#ffd166;      /* titulares y acentos */
+  --ember:#ff7a3d;     /* etiquetas y alertas */
+  --blood:#b5452b;     /* sombra de titulares */
+  --steel:#a9b8d8;     /* texto secundario */
+  --panel:rgba(12,9,32,.93);
+  --f-pixel:"Press Start 2P", "Courier New", ui-monospace, monospace;
+  --f-term:"VT323", "Courier New", ui-monospace, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--void);
+  color:var(--ink);
+  overflow:hidden;
+  overscroll-behavior:none;
+  font-family:var(--f-term);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+/* La escena ocupa toda la pantalla; el lienzo crece hacia los lados o hacia arriba según la proporción. */
+.stage{position:fixed;inset:0;overflow:hidden;background:#000}
+
+canvas{
+  position:absolute;left:0;top:0;display:block;
+  image-rendering:crisp-edges;
+  image-rendering:pixelated;
+  transform-origin:50% 60%;
+}
+.fx{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at center, transparent 62%, rgba(5,3,15,.5) 100%),
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.09) 0, rgba(0,0,0,.09) calc(var(--px, 3px) / 2), transparent calc(var(--px, 3px) / 2), transparent var(--px, 3px));
+  background-position:0 0, 0 var(--py, 0px);
+}
+/* Zona central 9:16 donde ocurre la acción; la interfaz se mide contra ella. */
+.core{
+  position:absolute;
+  left:var(--core-x, 0px);top:var(--core-y, 0px);
+  width:var(--core-w, 100%);height:var(--core-h, 100%);
+  container-type:size;
+  pointer-events:none;
+}
+
+/* Rótulo inicial */
+.caption{
+  position:absolute;left:6cqw;top:calc(7cqw + env(safe-area-inset-top, 0px));
+  display:grid;gap:2cqw;pointer-events:none;
+  opacity:0;transform:translateX(-4cqw);
+  transition:opacity .5s steps(5), transform .5s steps(5);
+}
+.caption.show{opacity:1;transform:none}
+.caption .l1{font:3.1cqw/1 var(--f-pixel);color:var(--gold);letter-spacing:.12em;text-shadow:.5cqw .5cqw 0 #2a0f2e}
+.caption .l2{font:5.6cqw/1 var(--f-term);color:var(--ink);text-shadow:.4cqw .4cqw 0 #2a0f2e}
+
+/* Diálogo */
+.dialog{
+  position:absolute;left:5cqw;right:5cqw;top:calc(6cqw + env(safe-area-inset-top, 0px));
+  padding:5.4cqw 4.6cqw 3.6cqw;
+  background:var(--panel);
+  border:.8cqw solid var(--ink);
+  box-shadow:0 0 0 .8cqw #1b1240, 0 2cqw 0 .8cqw rgba(0,0,0,.35);
+  opacity:0;transform:translateY(-5cqw);
+  transition:opacity .35s steps(4), transform .35s steps(4);
+  pointer-events:none;
+}
+.dialog.show{opacity:1;transform:none}
+.dialog .tag{
+  position:absolute;top:-3.6cqw;left:3.6cqw;
+  background:var(--ember);color:#1a0f2e;
+  font:2.2cqw/1 var(--f-pixel);letter-spacing:.06em;
+  padding:1.6cqw 2.2cqw;
+  box-shadow:.6cqw .6cqw 0 #1b1240;
+}
+.dialog.cmd .tag{background:#9fb06f}
+.dialog .say{margin:0;font:7.6cqw/1.02 var(--f-term);min-height:15.6cqw;color:var(--ink)}
+.caret{display:inline-block;width:2.6cqw;height:5.2cqw;background:var(--gold);margin-left:1cqw;vertical-align:-.4cqw;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Botón de sonido */
+.hud{
+  position:absolute;
+  right:calc(14px + env(safe-area-inset-right, 0px));
+  bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+  font:9px/1 var(--f-pixel);letter-spacing:.06em;
+  padding:10px 11px;
+  color:var(--ink);background:rgba(7,6,26,.65);
+  border:2px solid rgba(246,236,214,.55);
+  cursor:pointer;
+  z-index:5;
+}
+
+.fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1s linear;pointer-events:none}
+.fade.on{opacity:1}
+
+/* Final */
+.end{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;
+  padding:27cqh 6cqw 0;text-align:center;
+  pointer-events:none;
+}
+.end .eyebrow{
+  font:2.2cqw/1.6 var(--f-pixel);letter-spacing:.2em;color:var(--steel);
+  margin:0 0 5cqw;opacity:0;transition:opacity 1s;
+}
+.end.t0 .eyebrow{opacity:1}
+.title{
+  margin:0;font-family:var(--f-pixel);font-weight:400;font-size:10cqw;line-height:1.3;
+  color:var(--gold);
+  display:flex;flex-direction:column;align-items:center;
+  text-shadow:.6cqw .6cqw 0 var(--blood), 1.2cqw 1.2cqw 0 #2a0f2e;
+}
+.title .w{display:block;white-space:nowrap}
+.title .ch{display:inline-block;opacity:0}
+.end.t1 .title .ch{animation:drop .7s steps(7) forwards;animation-delay:calc(var(--i) * 75ms)}
+.end.t2 .title{animation:glow 2.6s ease-in-out infinite}
+@keyframes drop{
+  0%{opacity:0;transform:translateY(-9cqw)}
+  55%{opacity:1;transform:translateY(1.2cqw)}
+  100%{opacity:1;transform:none}
+}
+@keyframes glow{
+  0%,100%{filter:drop-shadow(0 0 0 rgba(255,209,102,0))}
+  50%{filter:drop-shadow(0 0 2.4cqw rgba(255,209,102,.55))}
+}
+.end .name{
+  margin:5cqw 0 0;font:11cqw/1 var(--f-term);letter-spacing:.02em;color:var(--ink);
+  text-shadow:.5cqw .5cqw 0 #2a0f2e;
+  opacity:0;transform:translateY(3cqw);transition:opacity 1.2s, transform 1.2s;
+}
+.end.t2 .name{opacity:1;transform:none}
+.end .sub{
+  margin:3cqw 0 0;font:5.6cqw/1.1 var(--f-term);color:var(--steel);
+  opacity:0;transition:opacity 1.2s;
+}
+.end.t3 .sub{opacity:1}
+.end .head{display:flex;flex-direction:column;align-items:center;transition:transform 1.4s cubic-bezier(.6,0,.2,1)}
+.end.t5 .head{transform:translateY(-16cqh)}
+.end.t5 .eyebrow{opacity:0}
+/* Transmisión personal del amigo secreto */
+.end .msg{
+  position:absolute;left:6cqw;right:6cqw;top:50cqh;
+  padding:5.4cqw 4.6cqw 3.6cqw;text-align:left;
+  background:var(--panel);
+  border:.8cqw solid var(--ink);
+  box-shadow:0 0 0 .8cqw #1b1240, 0 2cqw 0 .8cqw rgba(0,0,0,.35);
+  opacity:0;transform:translateY(4cqw);
+  transition:opacity .4s steps(4), transform .4s steps(4);
+}
+.end.t5 .msg{opacity:1;transform:none}
+.end .msg .tag{
+  position:absolute;top:-3.6cqw;left:3.6cqw;
+  background:var(--gold);color:#1a0f2e;
+  font:2.1cqw/1 var(--f-pixel);letter-spacing:.06em;
+  padding:1.6cqw 2.2cqw;box-shadow:.6cqw .6cqw 0 #1b1240;
+}
+.end .msg-text{margin:0;font:5.2cqw/1.08 var(--f-term);color:var(--ink);min-height:7lh}
+.end .sign{margin:2.4cqw 0 0;text-align:right;font:2.3cqw/1.4 var(--f-pixel);color:var(--gold);opacity:0;transition:opacity 1s}
+.end.t6 .sign{opacity:1}
+.end.t6 .msg .caret{visibility:hidden}
+.end .btn{min-width:62cqw;margin-top:auto;margin-bottom:calc(8cqw + env(safe-area-inset-bottom, 0px));opacity:0;transition:opacity .8s}
+.end.t7 .btn{opacity:1;pointer-events:auto}
+
+/* Portada */
+.intro{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(7,6,26,.97) 0%, rgba(7,6,26,.88) 40%, rgba(7,6,26,0) 72%);
+  transition:opacity .7s;
+}
+.intro-in{
+  display:flex;flex-direction:column;justify-content:flex-end;gap:3.4cqw;
+  padding:0 7cqw calc(10cqw + env(safe-area-inset-bottom, 0px));
+}
+.intro .btn{pointer-events:auto}
+.intro.gone{opacity:0;pointer-events:none}
+.intro.gone .btn{pointer-events:none}
+.intro .eyebrow{margin:0;font:2.3cqw/1.7 var(--f-pixel);color:var(--ember);letter-spacing:.18em}
+.intro h1{
+  margin:0;font:400 6.6cqw/1.35 var(--f-pixel);color:var(--gold);text-wrap:balance;
+  text-shadow:.6cqw .6cqw 0 var(--blood), 1.2cqw 1.2cqw 0 #2a0f2e;
+}
+.intro p{margin:0;font:6.2cqw/1.05 var(--f-term);color:var(--ink);max-width:62ch}
+.intro .hint{font-size:4.8cqw;color:var(--steel)}
+.actions{display:flex;flex-direction:column;gap:3.4cqw;margin-top:2cqw}
+
+/* Botones de consola en pixel art.
+   Estructura: .btn (mueve y lleva el pulso) > .edge (contorno y sombra pixelados) > .face (cara con esquinas escalonadas). */
+.btn{
+  --p:.9cqw;                       /* tamaño de un «pixel» del botón */
+  --out:#1a0f2e;                   /* color del contorno */
+  --depth:calc(var(--p) * 1.6);    /* altura del relieve */
+  position:relative;display:flex;
+  padding:0;border:0;background:none;border-radius:0;
+  color:#1a0f2e;cursor:pointer;
+  font:3.1cqw/1 var(--f-pixel);letter-spacing:.05em;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .08s steps(2);
+}
+.btn .edge{
+  display:flex;flex:1;
+  filter:
+    drop-shadow(var(--p) 0 0 var(--out)) drop-shadow(calc(var(--p) * -1) 0 0 var(--out))
+    drop-shadow(0 var(--p) 0 var(--out)) drop-shadow(0 calc(var(--p) * -1) 0 var(--out))
+    drop-shadow(0 var(--depth) 0 rgba(0,0,0,.5));
+}
+.btn .face{
+  position:relative;overflow:hidden;flex:1;
+  display:flex;align-items:center;justify-content:center;gap:2.8cqw;
+  padding:4.6cqw 5cqw 5cqw;
+  background:linear-gradient(to bottom,
+    #fff3c4 0 var(--p),
+    #ffdd7a var(--p) 48%,
+    var(--gold) 48% calc(100% - var(--p) * 1.5),
+    #c47f2c calc(100% - var(--p) * 1.5));
+  clip-path:polygon(
+    var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p),
+    100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)), calc(100% - var(--p)) 100%,
+    var(--p) 100%, var(--p) calc(100% - var(--p)), 0 calc(100% - var(--p)), 0 var(--p), var(--p) var(--p));
+}
+/* destello que recorre la cara del botón */
+.btn .face::after{
+  content:"";position:absolute;top:0;bottom:0;left:-40%;width:22%;
+  background:linear-gradient(90deg, transparent 0 30%, rgba(255,255,255,.6) 30% 55%, transparent 55%);
+  transform:skewX(-24deg);
+  animation:shine 3.4s steps(18) infinite;
+}
+@keyframes shine{ 0%,55%{left:-40%} 100%{left:130%} }
+.btn .ico{width:3.4cqw;height:auto;flex:none;shape-rendering:crispEdges;fill:currentColor}
+.btn .label{white-space:nowrap}
+.btn:hover .face{filter:brightness(1.07)}
+.btn:active{transform:translateY(calc(var(--p) * 1.2))}
+.btn:active .edge{--depth:calc(var(--p) * .3)}
+.btn:focus-visible{outline:none}
+.btn:focus-visible .edge{--out:#7fe3ff}
+
+/* Pulso de radar alrededor del botón principal */
+.btn.pulse::before,.btn.pulse::after{
+  content:"";position:absolute;inset:calc(var(--p) * -1);
+  border:var(--p) solid var(--gold);
+  opacity:0;pointer-events:none;
+  animation:ping 2.2s steps(8) infinite;
+}
+.btn.pulse::after{animation-delay:1.1s}
+@keyframes ping{
+  0%{opacity:.75;transform:scale(1, 1)}
+  100%{opacity:0;transform:scale(1.08, 1.5)}
+}
+
+/* Variante oscura (panel de radio) para «Ver de nuevo» */
+.btn.alt{--out:var(--ink);color:var(--ink)}
+.btn.alt .face{
+  background:linear-gradient(to bottom,
+    #3a3170 0 var(--p),
+    #241d52 var(--p) 50%,
+    #1b1640 50% calc(100% - var(--p) * 1.5),
+    #0e0b24 calc(100% - var(--p) * 1.5));
+}
+.btn.alt .ico{fill:var(--gold)}
+.btn.alt .face::after{background:linear-gradient(90deg, transparent 0 30%, rgba(255,209,102,.22) 30% 55%, transparent 55%)}
+
+/* Indicador de canal sobre el botón principal */
+.status{
+  display:flex;align-items:center;gap:2cqw;margin:0 0 1cqw;
+  font:2.1cqw/1 var(--f-pixel);letter-spacing:.14em;color:var(--steel);text-transform:uppercase;
+}
+.status .dot{width:1.8cqw;height:1.8cqw;background:#5dff8a;box-shadow:0 0 1.6cqw #5dff8a;animation:blink 1.2s steps(2) infinite}
+
+@media (prefers-reduced-motion: reduce){
+  .btn .face::after,.btn.pulse::before,.btn.pulse::after,.status .dot{animation:none}
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="scene" width="180" height="320" role="img" aria-label="Animación pixel art: una nave llega a una estación espacial helada a rescatar al comandante Gerardo."></canvas>
+  <div class="fx" aria-hidden="true"></div>
+
+  <div class="core">
+    <div class="caption" id="caption" aria-hidden="true">
+      <span class="l1" id="cap1"></span>
+      <span class="l2" id="cap2"></span>
+    </div>
+
+    <section class="dialog" id="dialog" aria-live="polite">
+      <span class="tag" id="tag">Piloto · Escuadrón Compuconta</span>
+      <p class="say"><span id="say"></span><span class="caret" aria-hidden="true"></span></p>
+    </section>
+  </div>
+
+
+  <div class="fade" id="fade" aria-hidden="true"></div>
+
+  <div class="core">
+    <section class="end" id="end" aria-live="polite">
+      <div class="head">
+        <p class="eyebrow">Extracción completada</p>
+        <h2 class="title" id="title" aria-label="Feliz Navidad"></h2>
+        <p class="name">Gerardo Casanova</p>
+        <p class="sub">De toda la tripulación de COMPUCONTA</p>
+      </div>
+      <section class="msg" aria-live="polite">
+        <span class="tag">Transmisión personal</span>
+        <p class="msg-text"><span id="msg"></span><span class="caret" aria-hidden="true"></span></p>
+        <p class="sign">— Tu amigo secreto</p>
+      </section>
+      <button class="btn alt" id="replay" type="button">
+        <span class="edge"><span class="face">
+          <svg class="ico" viewBox="0 0 7 7" aria-hidden="true"><path d="M1 0h3v1H1zM5 0h1v1H5zM0 1h1v1H0zM4 1h2v1H4zM0 2h1v1H0zM3 2h3v1H3zM0 3h1v1H0zM0 4h1v1H0zM6 4h1v1H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2z"/></svg>
+          <span class="label">Ver de nuevo</span>
+        </span></span>
+      </button>
+    </section>
+  </div>
+
+  <section class="intro" id="intro">
+    <div class="core intro-in">
+      <p class="eyebrow">Transmisión prioritaria · Base COMPUCONTA</p>
+      <h1>Operación Extracción</h1>
+      <p>Comandante Gerardo Casanova: lleva <span id="days">345</span> días al mando de la estación helada Cierre-12. Esta noche lo vienen a buscar.</p>
+      <div class="actions">
+        <p class="status"><span class="dot" aria-hidden="true"></span>Canal seguro listo</p>
+        <button class="btn pulse" id="playSound" type="button">
+          <span class="edge"><span class="face">
+            <svg class="ico" viewBox="0 0 4 7" aria-hidden="true"><path d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg>
+            <span class="label">Recibir transmisión</span>
+          </span></span>
+        </button>
+      </div>
+      <p class="hint">Sube el volumen: la transmisión tiene sonido.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ───────────── Constantes y utilidades ───────────── */
+// La acción vive en una zona central de 180×320 («core»). El lienzo real (W×H) la rodea:
+// más paisaje a los lados en pantallas anchas, más cielo arriba en teléfonos altos.
+const CW = 180, CH = 320, HZ = 198, GR = 262;
+let W = CW, H = CH, OX = 0, OY = 0, PX = 1;
+let X0 = 0, X1 = CW, Y0 = 0, Y1 = CH;   // límites del lienzo en coordenadas de escena
+const SX = 58, SY = GR - 41;           // posición de la nave aterrizada
+// El diálogo dura EXTRA segundos más que la coreografía original: durante ese tramo los personajes
+// y la nave se quedan quietos (FREEZE) y todo lo posterior se corre EXTRA segundos.
+const FREEZE = 18.6, EXTRA = 6;
+const chor = T => T < FREEZE ? T : T < FREEZE + EXTRA ? FREEZE : T - EXTRA;
+const FLARE = 24.6 + EXTRA, END = FLARE + 1.6;   // llamarada de los propulsores y comienzo del cierre
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const cv = document.getElementById('scene');
+const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const B4 = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+const bay = (x, y) => B4[((y & 3) << 2) | (x & 3)];
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const eOutC = t => 1 - Math.pow(1 - t, 3);
+const eInC = t => t * t * t;
+const eIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eOutQ = t => 1 - Math.pow(1 - t, 4);
+const eIOS = t => -(Math.cos(Math.PI * t) - 1) / 2;
+const rand = Math.random;
+
+function grad(stops, p){
+  p = clamp01(p);
+  for (let i = 1; i < stops.length; i++){
+    if (p <= stops[i][0]){
+      const a = stops[i-1], b = stops[i], k = (p - a[0]) / ((b[0] - a[0]) || 1);
+      return [lerp(a[1][0], b[1][0], k), lerp(a[1][1], b[1][1], k), lerp(a[1][2], b[1][2], k)];
+    }
+  }
+  return stops[stops.length - 1][1].slice();
+}
+
+/* Búfer de color flotante que se cuantiza con tramado ordenado: así todo degradado queda en pixel art. */
+function Raster(w, h){ this.w = w; this.h = h; this.b = new Float32Array(w * h * 3); }
+Raster.prototype.put = function(x, y, c, a){
+  x = Math.floor(x) + OX; y = Math.floor(y) + OY;
+  if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+  if (a === undefined) a = 1;
+  const i = (y * this.w + x) * 3, b = this.b;
+  b[i] += (c[0] - b[i]) * a; b[i+1] += (c[1] - b[i+1]) * a; b[i+2] += (c[2] - b[i+2]) * a;
+};
+Raster.prototype.add = function(x, y, c, k){
+  x += OX; y += OY;
+  if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+  const i = (y * this.w + x) * 3, b = this.b;
+  b[i] += c[0] * k; b[i+1] += c[1] * k; b[i+2] += c[2] * k;
+};
+Raster.prototype.toCanvas = function(levels){
+  const c = document.createElement('canvas'); c.width = this.w; c.height = this.h;
+  const g = c.getContext('2d'), img = g.createImageData(this.w, this.h), d = img.data;
+  const step = 255 / (levels - 1);
+  for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++){
+    const i = y * this.w + x, th = bay(x, y);
+    for (let k = 0; k < 3; k++){
+      let v = this.b[i*3+k]; v = v < 0 ? 0 : v > 255 ? 255 : v;
+      const q = v / step, n = Math.floor(q);
+      d[i*4+k] = Math.min(255, Math.round((q - n > th ? n + 1 : n) * step));
+    }
+    d[i*4+3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+};
+
+function inPoly(px, py, pts){
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++){
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) c = !c;
+  }
+  return c;
+}
+
+/* ───────────── Paisaje principal: estación en un planeta helado ───────────── */
+const MOON = {x:122, y:118, r:12};
+const MOON2 = {x:150, y:92, r:4};
+const tri = u => { const f = u - Math.floor(u); return 1 - Math.abs(f - .5) * 2; };   // onda triangular 0..1
+function makeBG(){
+  const r = rng(11), RS = new Raster(W, H);
+  const sky = [[0,'#04031a'],[.3,'#0b0930'],[.52,'#1a1450'],[.7,'#2a2f72'],[.86,'#356896'],[1,'#7cc6d6']].map(s => [s[0], hex(s[1])]);
+  const nebulas = [{x:20,y:40,r:46,c:[150,50,170],k:.22},{x:150,y:30,r:40,c:[40,150,190],k:.2},{x:95,y:150,r:60,c:[70,60,170],k:.14}];
+  for (let y = Y0; y < Y1; y++){
+    const c = grad(sky, Math.min(1, y / (HZ + 2)));
+    for (let x = X0; x < X1; x++){
+      RS.put(x, y, c);
+      if (y < HZ) for (const b of nebulas){ const d = Math.hypot(x - b.x, y - b.y) / b.r; RS.add(x, y, b.c, b.k * Math.exp(-d * d) * (.7 + .3 * Math.sin(x * .3 + y * .2))); }
+      const d = Math.hypot(x - MOON.x, y - MOON.y);
+      RS.add(x, y, [140,210,255], .42 * Math.exp(-d / 14) + .14 * Math.exp(-d / 48));
+      RS.add(x, y, [110,220,230], .16 * Math.exp(-Math.abs(y - (HZ - 6)) / 10));
+    }
+  }
+  // estrellas fijas
+  for (let i = 0, n = Math.round(260 * W * (170 - Y0) / (CW * 170)); i < n; i++){
+    const x = X0 + ((r() * W) | 0), y = Y0 + ((r() * r() * (170 - Y0)) | 0);
+    RS.put(x, y, r() < .3 ? [255,220,240] : [230,240,255], Math.max(0, 1 - y / 160) * (.35 + r() * .65));
+  }
+  // planeta anillado
+  const P = {x:44, y:72, r:23}, Lv = [.62,.38,.69];
+  const RA = 41, RB = 7.5, ca = Math.cos(-.3), sa = Math.sin(-.3);
+  const ring = front => {
+    for (let y = P.y - 22; y <= P.y + 22; y++) for (let x = P.x - 46; x <= P.x + 46; x++){
+      const dx = x + .5 - P.x, dy = y + .5 - P.y;
+      const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+      const e = (u / RA) ** 2 + (v / RB) ** 2;
+      if (e > 1 || e < .6) continue;
+      if ((v > 0) !== front) continue;
+      const c = e < .7 ? [200,190,230] : e < .78 ? [120,110,170] : e < .9 ? [220,214,244] : [150,140,196];
+      const lit = .72 + .28 * (u / RA);
+      RS.put(x, y, c.map(q => q * lit), .92);
+    }
+  };
+  ring(false);
+  for (let y = P.y - P.r; y <= P.y + P.r; y++) for (let x = P.x - P.r; x <= P.x + P.r; x++){
+    const dx = x + .5 - P.x, dy = y + .5 - P.y;
+    if (dx*dx + dy*dy > P.r * P.r) continue;
+    const nx = dx / P.r, ny = dy / P.r, nz = Math.sqrt(Math.max(0, 1 - nx*nx - ny*ny));
+    const dif = Math.max(0, nx * Lv[0] + ny * Lv[1] + nz * Lv[2]);
+    const band = Math.sin(ny * 10 + Math.sin(nx * 4) * .8);
+    const base = band > .35 ? [150,110,190] : band > -.25 ? [96,80,160] : [176,140,210];
+    const k = Math.pow(dif, .9);
+    RS.put(x, y, [lerp(14, base[0], k), lerp(10, base[1], k), lerp(36, base[2], k)]);
+    if (nz < .35 && dif > .25) RS.add(x, y, [200,140,255], .3 * (1 - nz / .35));
+  }
+  ring(true);
+  // dos lunas heladas
+  const moonDisc = (M, craters, tint) => {
+    for (let y = M.y - M.r; y <= M.y + M.r; y++) for (let x = M.x - M.r; x <= M.x + M.r; x++){
+      const dx = x + .5 - M.x, dy = y + .5 - M.y;
+      if (Math.hypot(dx, dy) > M.r) continue;
+      let c = tint;
+      for (const [cx, cy, cr] of craters) if (Math.hypot(dx - cx, dy - cy) < cr) c = c.map(q => q * .8);
+      const k = clamp01(.62 + dx / M.r * .38);
+      RS.put(x, y, c.map(q => q * k));
+    }
+  };
+  moonDisc(MOON, [[-4,-3,3],[3,2,2.2],[-1,5,1.6],[5,-5,1.5],[-6,3,1.2]], [214,242,255]);
+  moonDisc(MOON2, [[-1,1,1.2]], [236,210,255]);
+  // agujas de hielo cristalino en el horizonte
+  const spikes = [];
+  for (let x = X0 - 10; x < X1 + 10; x += 8 + r() * 16) spikes.push({x, h: 10 + r() * r() * 52, w: 5 + r() * 7});
+  const range = (sp, base, cols, haze) => {
+    for (let x = X0; x < X1; x++){
+      let m = 0, lit = false;
+      let ctr = false;
+      for (const s of sp){ const v = s.h * Math.max(0, 1 - Math.abs(x + .5 - s.x) / s.w); if (v > m){ m = v; lit = x + .5 > s.x; ctr = Math.abs(x + .5 - s.x) < .8; } }
+      const h = Math.floor(base(x) - m);
+      for (let y = h; y <= HZ + 2; y++){
+        let c = y === h || (ctr && m > 6 && y < h + m * .7) ? cols.edge : lit ? cols.lit : cols.dark;   // arista central brillante: cristal facetado
+        RS.put(x, y, c.map((q, i) => lerp(q, [100,150,200][i], haze)));
+      }
+    }
+  };
+  range(spikes, x => HZ - 8 - 6 * tri(x * .03 + .4), {edge:[220,250,255], lit:[130,200,236], dark:[54,96,150]}, .35);
+  const near = [{x:-6,h:62,w:12},{x:6,h:40,w:8},{x:170,h:58,w:12},{x:182,h:72,w:14},{x:158,h:30,w:7}];
+  for (let px = -24; px > X0 - 30; px -= 8 + r() * 16) near.push({x: px, h: 20 + r() * 60, w: 5 + r() * 10});
+  for (let px = 196; px < X1 + 30; px += 8 + r() * 16) near.push({x: px, h: 20 + r() * 60, w: 5 + r() * 10});
+  range(near, () => HZ + 2, {edge:[236,252,255], lit:[150,214,244], dark:[40,70,120]}, .05);
+
+  // estación: cúpulas, túnel, torre de comunicaciones, antena parabólica y módulos con paneles solares
+  const lights = [], vents = [], blinkers = [];
+  const metal = (x, y, lit) => RS.put(x, y, lit ? [120,136,170] : [62,72,104]);
+  const dome = (cx, rr) => {
+    for (let y = HZ - rr; y <= HZ; y++) for (let x = cx - rr; x <= cx + rr; x++){
+      const dx = x + .5 - cx, dy = y + .5 - HZ, d = Math.hypot(dx, dy);
+      if (d > rr) continue;
+      if (dy < -rr * .62) RS.put(x, y, [236,246,255]);                            // escarcha en la cima
+      else metal(x, y, dx > -rr * .2);
+      if (d > rr - 1) RS.put(x, y, [30,34,56]);
+    }
+    for (let x = cx - rr + 3; x <= cx + rr - 3; x += 3){ lights.push({x, y: HZ - Math.round(rr * .35), ph: r() * 6, c: '#8ff6ff'}); }
+    vents.push({x: cx - 2, y: HZ - rr - 1});
+  };
+  dome(30, 14); dome(56, 8);
+  for (let x = 44; x <= 49; x++) for (let y = HZ - 6; y <= HZ - 2; y++) RS.put(x, y, y === HZ - 6 ? [236,246,255] : y === HZ - 2 ? [40,46,72] : [96,108,140]);
+  // torre de celosía
+  for (let y = HZ - 48; y <= HZ; y++){
+    RS.put(70, y, [44,50,80]); RS.put(74, y, [44,50,80]);
+    if ((y + HZ) % 4 === 0) for (let x = 71; x <= 73; x++) RS.put(x, y, [70,80,112]);
+    else RS.put(72 + ((y % 4) < 2 ? -1 : 1), y, [70,80,112]);
+  }
+  for (let x = 68; x <= 76; x++) RS.put(x, HZ - 49, [236,246,255]);
+  for (let y = HZ - 58; y < HZ - 49; y++) RS.put(72, y, [96,108,140]);
+  blinkers.push({x: 72, y: HZ - 59, c: '#ff4a4a', sp: 2.2}, {x: 70, y: HZ - 30, c: '#ff4a4a', sp: 2.2, ph: 1});
+  // antena parabólica
+  for (let y = -6; y <= 6; y++) for (let x = 0; x <= 4; x++){ if (x * x / 16 + y * y / 36 <= 1 && x >= Math.abs(y) * .4) RS.put(84 + x, HZ - 14 + y, x === 0 ? [236,246,255] : [110,124,160]); }
+  for (let y = HZ - 8; y <= HZ; y++) RS.put(86, y, [44,50,80]);
+  // módulos habitables y paneles solares a la derecha
+  for (let x = 132; x <= 178; x++) for (let y = HZ - 9; y <= HZ; y++){
+    const cap = (x < 134 || x > 176) && (y < HZ - 7 || y > HZ - 1);
+    if (cap) continue;
+    let c = y === HZ - 9 ? [236,246,255] : y < HZ - 6 ? [120,136,170] : y < HZ - 2 ? [86,98,132] : [44,50,80];
+    if ((x - 132) % 12 === 0) c = [36,40,64];
+    RS.put(x, y, c);
+  }
+  for (let x = 136; x <= 174; x += 4) lights.push({x, y: HZ - 5, ph: r() * 6, c: r() < .5 ? '#ffd27a' : '#8ff6ff'});
+  vents.push({x: 150, y: HZ - 10}, {x: 168, y: HZ - 10});
+  for (let x = 140; x <= 176; x++) for (let y = HZ - 24; y <= HZ - 17; y++){
+    let c = ((x - 140) % 6 === 0 || y === HZ - 24 || y === HZ - 17) ? [150,160,190] : [30,50,110];
+    if (y === HZ - 24 || ((x * 3 + y) % 7 === 0 && y < HZ - 21)) c = [230,242,255];   // escarcha
+    RS.put(x, y, c);
+  }
+  for (const px of [146, 170]) for (let y = HZ - 16; y < HZ - 9; y++) RS.put(px, y, [44,50,80]);
+  blinkers.push({x: 176, y: HZ - 25, c: '#7dff9a', sp: 1.6});
+  // más estación en pantallas anchas
+  for (let px = -40; px > X0 - 20; px -= 50 + r() * 40){ dome(Math.round(px), 6 + Math.round(r() * 8)); }
+  for (let px = 210; px < X1 + 20; px += 50 + r() * 40){ dome(Math.round(px), 6 + Math.round(r() * 8)); }
+
+  // llanura de hielo
+  const ground = [[0,[150,190,222]],[.2,[184,214,236]],[.55,[214,234,248]],[.85,[170,196,226]],[1,[120,146,186]]];
+  for (let y = HZ; y < Y1; y++){
+    const c = grad(ground, (y - HZ) / (CH - HZ));
+    for (let x = X0; x < X1; x++){
+      RS.put(x, y, c);
+      const s = r();
+      if (s < .02) RS.put(x, y, [255,255,255]);
+      else if (s < .06) RS.put(x, y, c.map(q => q * .93));
+    }
+  }
+  const drifts = [{b:HZ+10,a:2,f:.035,ph:.4},{b:HZ+22,a:3,f:.028,ph:2.2},{b:HZ+36,a:4,f:.022,ph:4.1}];
+  for (const d of drifts){
+    for (let x = X0; x < X1; x++){
+      const ry = Math.round(d.b + d.a * Math.sin(x * d.f + d.ph) + 1.5 * Math.sin(x * d.f * 2.7 + d.ph * 1.3));
+      RS.put(x, ry, [255,255,255]);
+      [.35,.25,.15].forEach((a, i) => RS.put(x, ry + 1 + i, [120,160,206], a));
+    }
+  }
+  // grietas en el hielo (luego brillan en la oscuridad)
+  const cracks = [];
+  for (let k = 0; k < Math.round(7 * W / CW); k++){
+    let x = X0 + r() * W, y = HZ + 14 + r() * 100, dir = r() < .5 ? -1 : 1;
+    if (y > GR - 8 && y < GR + 8 && x > 36 && x < 180) continue;               // no bajo la nave
+    for (let s = 0; s < 14 + r() * 22; s++){
+      x += dir * (.6 + r()); y += (r() - .45) * 1.2;
+      RS.put(x, y, [70,140,190]);
+      cracks.push([Math.floor(x), Math.floor(y)]);
+      if (r() < .1) dir = -dir;
+    }
+  }
+  // cristales de hielo en el suelo
+  const crystal = (cx, by, h, seed) => {
+    const rr = rng(seed), shards = 2 + Math.floor(rr() * 3);
+    for (let k = 0; k < shards; k++){
+      const sx = cx + (rr() - .5) * h * .8, sh = h * (.5 + rr() * .5), sw = 1.5 + rr() * 2.5, lean = (rr() - .5) * .6;
+      for (let y = 0; y < sh; y++){
+        const hw = sw * (y / sh), xc = sx + lean * (sh - y);
+        for (let x = Math.floor(xc - hw); x <= xc + hw; x++) RS.put(x, by - sh + y, y === 0 ? [240,252,255] : x > xc ? [170,226,250] : [70,120,176]);
+      }
+    }
+  };
+  crystal(6, GR, 16, 3); crystal(172, GR + 2, 12, 8); crystal(150, GR + 6, 6, 5); crystal(34, GR + 12, 5, 9);
+  for (let px = -30, k = 0; px > X0 - 20; px -= 30 + r() * 50, k++) crystal(px, GR + Math.floor(r() * 18) - 6, 8 + r() * 14, 30 + k);
+  for (let px = 205, k = 0; px < X1 + 20; px += 30 + r() * 50, k++) crystal(px, GR + Math.floor(r() * 18) - 6, 8 + r() * 14, 60 + k);
+  // contenedores de carga y farol de la plataforma
+  const box = (x0, y0, w, h) => {
+    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++){
+      const edge = x === x0 || x === x0 + w - 1 || y === y0 || y === y0 + h - 1;
+      let c = edge ? [30,34,56] : [84,96,130];
+      if (!edge && y - y0 === Math.floor(h / 2)) c = [236,170,70];
+      if (!edge && x === x0 + 1) c = [110,124,160];
+      if (y === y0) c = [240,248,255];
+      RS.put(x, y, c);
+    }
+  };
+  box(1, 252, 9, 10); box(3, 245, 6, 7);
+  for (let y = 238; y < GR; y++) RS.put(13, y, [44,50,80]);
+  for (let x = 11; x <= 15; x++) RS.put(x, 237, [96,108,140]);
+  RS.put(12, 236, [240,246,255]); RS.put(14, 236, [240,246,255]);
+  // primer plano: témpanos de hielo
+  for (let x = X0; x < X1; x++){
+    let top = 300 - 7 * tri(x * .022 + .2) - 4 * tri(x * .051 + .7);
+    if (x < 34) top -= Math.min(34 - x, 34) * .75;
+    if (x > 150) top -= Math.min(x - 150, 34) * .65;
+    top = Math.round(top);
+    for (let y = top; y < Y1; y++){
+      const k = y - top;
+      let c = k < 1 ? [240,252,255] : k < 3 ? [170,220,244] : k < 7 ? [96,150,200] : k < 14 ? [60,100,156] : [40,66,118];
+      if (k > 2 && ((x * 3 + k * 7) % 23 === 0)) c = [200,240,255];       // reflejos en el hielo
+      RS.put(x, y, c);
+    }
+  }
+  // fragmentos de hielo que flotan en la baja gravedad
+  const floaters = [{x:96,y:154,s:3,ph:0},{x:18,y:146,s:2,ph:2},{x:160,y:140,s:2.5,ph:4},{x:62,y:134,s:1.5,ph:1}];
+  for (let px = -20; px > X0; px -= 40 + r() * 40) floaters.push({x: px, y: 120 + r() * 50, s: 1.5 + r() * 2, ph: r() * 6});
+  for (let px = 200; px < X1; px += 40 + r() * 40) floaters.push({x: px, y: 120 + r() * 50, s: 1.5 + r() * 2, ph: r() * 6});
+  return {canvas: RS.toCanvas(20), lights, vents, blinkers, cracks, floaters};
+}
+
+/* ───────────── Cielo del final ───────────── */
+function makeEndBG(){
+  const r = rng(5), RS = new Raster(W, H);
+  const sk = [[0,'#03020c'],[.45,'#0b0a26'],[.8,'#1a1748'],[1,'#2a2464']].map(s => [s[0], hex(s[1])]);
+  const blobs = [{x:40,y:96,r:52,c:[120,60,160],k:.28},{x:140,y:160,r:60,c:[40,120,170],k:.2},{x:104,y:40,r:42,c:[170,60,120],k:.14}];
+  for (let y = Y0; y < Y1; y++){
+    const c = grad(sk, (y - Y0) / H);
+    for (let x = X0; x < X1; x++){
+      RS.put(x, y, c);
+      for (const b of blobs){ const d = Math.hypot(x - b.x, y - b.y) / b.r; RS.add(x, y, b.c, b.k * Math.exp(-d * d)); }
+      const t = (y - (.6 * x + 30)) / 20;
+      RS.add(x, y, [200,190,255], .07 * Math.exp(-t * t));
+    }
+  }
+  const stars = [];
+  for (let i = 0, n = Math.round(330 * W * (255 - Y0) / (CW * 255)); i < n; i++){
+    const x = X0 + ((r() * W) | 0), y = Y0 + ((r() * (255 - Y0)) | 0);
+    RS.put(x, y, r() < .5 ? [235,235,255] : [255,226,200], .25 + r() * .75);
+    if (i % 9 === 0) stars.push({x, y, ph: r() * 6, sp: 1.5 + r() * 3, big: r() < .35});
+  }
+  // luna pequeña
+  for (let y = 33; y <= 47; y++) for (let x = 143; x <= 157; x++){
+    const dx = x + .5 - 150, dy = y + .5 - 40, d = Math.hypot(dx, dy);
+    if (d > 7) continue;
+    const k = clamp01(.55 - dx / 10 - dy / 14);
+    RS.put(x, y, [lerp(40,210,k), lerp(38,206,k), lerp(70,220,k)]);
+  }
+  // planeta visto desde la órbita, con las luces de la base
+  const PC = {x:90, y:590, R:330};
+  for (let y = 200; y < Y1; y++) for (let x = X0; x < X1; x++){
+    const d = Math.hypot(x + .5 - PC.x, y + .5 - PC.y);
+    if (d < PC.R){
+      const k = PC.R - d;
+      const n = Math.sin(x * .045 + Math.sin(y * .35 + x * .02) * 2.2) + .6 * Math.sin(x * .11 - y * .5);
+      let c = n > 1.05 ? [96,116,168] : n > .2 ? [44,60,110] : [26,36,76];
+      if (k < 2) c = [150,196,255]; else if (k < 5) c = c.map((q, i) => lerp(q, [110,160,240][i], .5));
+      RS.put(x, y, c);
+      const s = Math.hypot(x - 64, y - 270);
+      RS.add(x, y, [255,200,120], .5 * Math.exp(-((s / 3) ** 2)) + .12 * Math.exp(-((s / 10) ** 2)));
+    } else if (d < PC.R + 9){
+      RS.add(x, y, [80,140,255], .38 * (1 - (d - PC.R) / 9));
+    }
+  }
+  return {canvas: RS.toCanvas(20), stars};
+}
+
+/* ───────────── Nave de extracción ───────────── */
+const SHIPCOL = {
+  k:'#100c18', D:'#272b3a', d:'#444b5e', m:'#6f788c', l:'#a3adc0', w:'#e1e7f0',
+  g:'#3fc6f2', G:'#d2f7ff', b:'#1b5a82', r:'#c8433a', R:'#7a2230', o:'#f09a3e',
+  e:'#1a1622', y:'#ffd27a', Y:'#d9913e'
+};
+const GLOW_KEYS = 'gGbyYo';   // píxeles que emiten luz y no se oscurecen con la noche
+function gridToCanvas(g, only){
+  const h = g.length, w = g[0].length, c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x2 = c.getContext('2d');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const v = g[y][x];
+    if (!v || v === '.') continue;
+    if (only && !only.includes(v)) continue;
+    x2.fillStyle = SHIPCOL[v]; x2.fillRect(x, y, 1, 1);
+  }
+  return c;
+}
+function outline(g){
+  const h = g.length, w = g[0].length, out = g.map(row => row.slice());
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    if (g[y][x]) continue;
+    const n = (yy, xx) => yy >= 0 && xx >= 0 && yy < h && xx < w && g[yy][xx];
+    if (n(y-1,x) || n(y+1,x) || n(y,x-1) || n(y,x+1)) out[y][x] = 'k';
+  }
+  return out;
+}
+/* La nave se modela por piezas con sombreado cilíndrico (cada columna se ilumina de arriba hacia abajo). */
+function buildShip(){
+  const w = 100, h = 38, g = [], rr = rng(42);
+  for (let y = 0; y < h; y++) g.push(new Array(w).fill(0));
+  const S = (x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) g[y][x] = v; };
+  const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h) ? g[y][x] : 0;
+  const tone = t => t < .1 ? 'w' : t < .3 ? 'l' : t < .62 ? 'm' : t < .86 ? 'd' : 'D';
+  const DARK = {w:'l', l:'m', m:'d', d:'D', D:'D', r:'R', R:'R', o:'Y'};
+  const LIGHT = {D:'d', d:'m', m:'l', l:'w', w:'w'};
+  const darken = (x, y) => { const v = at(x, y); if (DARK[v]) S(x, y, DARK[v]); };
+  const lighten = (x, y) => { const v = at(x, y); if (LIGHT[v]) S(x, y, LIGHT[v]); };
+  const inside = (pts) => { const m = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inPoly(x + .5, y + .5, pts)) m.push([x, y]); return m; };
+  const shaded = (pts, bias = 0) => {
+    const px = inside(pts), cols = {};
+    for (const [x, y] of px){ const c = cols[x] || (cols[x] = [y, y]); c[0] = Math.min(c[0], y); c[1] = Math.max(c[1], y); }
+    for (const [x, y] of px){ const c = cols[x]; S(x, y, tone((y - c[0]) / Math.max(1, c[1] - c[0]) + bias)); }
+    return px;
+  };
+
+  // Motor principal con anillos, toma de aire y tobera
+  shaded([[3,6],[5,5],[31,5],[33,6],[33,10],[31,11],[5,11],[3,10]], -.05);
+  for (const x of [9, 14, 19, 24]) for (let y = 5; y <= 11; y++) darken(x, y);
+  for (let y = 6; y <= 10; y++){ lighten(31, y); lighten(32, y); S(27, y, y < 8 ? 'r' : 'R'); }
+  for (let y = 6; y <= 10; y++) for (let x = 0; x <= 3; x++) S(x, y, x === 3 ? 'd' : 'e');
+  S(1, 7, 'D'); S(1, 8, 'D'); S(1, 9, 'D');
+  // Pilón
+  for (let x = 15; x <= 25; x++) for (let y = 11; y <= 13; y++) S(x, y, y === 11 ? 'd' : 'D');
+  // Aleta dorsal con punta roja
+  shaded([[27,13],[33,3],[40,2],[47,13]], -.1);
+  for (let y = 2; y <= 4; y++) for (let x = 30; x <= 42; x++) if (at(x, y)) S(x, y, y === 2 ? 'r' : y === 3 ? 'r' : 'R');
+  // Casco
+  const hull = shaded([[98,25],[93,20],[84,15],[66,12],[30,12],[16,14],[7,19],[4,25],[6,31],[20,32],[88,32],[95,29]]);
+  // Cubierta superior, sensor y antena
+  shaded([[48,13],[54,8],[68,8],[76,13]], -.12);
+  for (let x = 57; x <= 61; x++) S(x, 7, 'l');
+  S(58, 6, 'w'); S(59, 6, 'w'); S(60, 6, 'l');
+  for (let y = 2; y <= 7; y++) S(65, y, 'l');
+  S(65, 1, 'r');
+  // Franja de escuadrón
+  for (let x = 12; x <= 90; x++){ if (at(x, 21) && 'wlmdD'.includes(at(x, 21))){ S(x, 21, 'r'); S(x, 22, 'R'); } }
+  // Ala corta
+  const wing = shaded([[30,24],[64,23],[58,28],[24,29]], -.2);
+  for (const [x, y] of wing){ if (!inPoly(x + .5, y - .5, [[30,24],[64,23],[58,28],[24,29]])) S(x, y, 'w'); if (!inPoly(x + .5, y + 1.5, [[30,24],[64,23],[58,28],[24,29]])) S(x, y, 'D'); }
+  for (const [x, y] of wing) if (x <= 28) S(x, y, y < 27 ? 'o' : 'Y');
+  for (let x = 30; x <= 60; x += 6) S(x, 26, 'd');
+  // Cabina con marco y reflejo
+  const glass = [[76,14],[87,16],[94,21],[76,21]];
+  for (const [x, y] of inside(glass)) S(x, y, y <= 15 ? 'G' : y <= 17 ? 'g' : 'b');
+  for (let y = 14; y <= 21; y++) if ('gGb'.includes(at(83, y))) S(83, y, 'D');
+  for (const [x, y] of inside(glass)) if (x - y === 64 || x - y === 65) S(x, y, 'G');
+  // Ventanillas iluminadas
+  for (const px of [50, 55, 60]){ S(px, 16, 'y'); S(px + 1, 16, 'y'); S(px, 17, 'Y'); S(px + 1, 17, 'Y'); }
+  // Impulsores de despegue
+  shaded([[22,31],[40,31],[40,36],[22,36]], -.15);
+  shaded([[66,31],[88,31],[88,36],[66,36]], -.15);
+  for (const x0 of [28, 74]) for (let x = x0; x <= x0 + 6; x++) S(x, 36, 'e');
+  for (const x of [22, 66]) for (let y = 31; y <= 36; y++) lighten(x, y);
+  // Paneles, remaches y compuerta trasera
+  for (const x of [22, 44, 72]) for (let y = 12; y <= 32; y++){ const v = at(x, y); if ('wlmd'.includes(v) && v) darken(x, y); }
+  for (let x = 18; x <= 74; x++){ const v = at(x, 18); if (v && 'wlmd'.includes(v)) darken(x, 18); }
+  for (let x = 26; x <= 70; x += 4){ const v = at(x, 14); if (v === 'l' || v === 'm') S(x, 14, 'w'); }
+  for (let y = 16; y <= 31; y++) if (at(16, y)) S(16, y, 'D');
+  for (let x = 7; x <= 16; x++) if (at(x, 16)) S(x, 16, 'D');
+  for (const [x, y] of [[9,18],[9,20],[9,22]]) S(x, y, 'o');
+  // Matrícula «GC-1»
+  const GLY = {G:['111','100','101','101','111'], C:['111','100','100','100','111'], '-':['000','000','111','000','000'], '1':['010','110','010','010','111']};
+  [...'GC-1'].forEach((ch, i) => GLY[ch].forEach((row, yy) => [...row].forEach((bit, xx) => { if (bit === '1') S(68 + i * 4 + xx, 25 + yy, 'l'); })));
+  // Nariz y luz delantera
+  for (const [x, y] of hull) if (x >= 95) darken(x, y);
+  S(96, 25, 'o');
+  // Desgaste: suciedad y raspones
+  for (const [x, y] of hull){ const v = at(x, y); if ((v === 'm' || v === 'l') && rr() < (y > 26 ? .09 : .035)) darken(x, y); }
+  for (let x = 4; x <= 12; x++) for (let y = 5; y <= 11; y++) if (rr() < .25) darken(x, y);
+
+  const full = outline(g);
+  return {body: gridToCanvas(full), glow: gridToCanvas(full, GLOW_KEYS)};
+}
+function buildMini(){
+  const rows = [
+    '......kkk.....',
+    '..kkkkkllkk...',
+    'kkllllllllkkk.',
+    'kmmmmmmmmmgGkk',
+    'kddddrrrrdddk.',
+    '.kkkkkkkkkkk..'
+  ];
+  return gridToCanvas(rows.map(r => r.split('').map(c => c === '.' ? 0 : c)));
+}
+
+const SHIPS = buildShip(), SHIP = SHIPS.body, SHIP_GLOW = SHIPS.glow, MINI = buildMini();
+let BGD, BG, ENDD, ENDBG, MEGAC, mctx, megaImg, STARS, FROST;
+const stage = document.getElementById('stage');
+
+function buildStars(){
+  const r = rng(21), s = [];
+  while (s.length < Math.round(34 * W * (135 - Y0) / (CW * 135))){
+    const x = X0 + ((r() * W) | 0), y = Y0 + ((r() * (135 - Y0)) | 0);
+    if (Math.hypot(x - 44, y - 72) < 27 || Math.hypot(x - MOON.x, y - MOON.y) < 15) continue;
+    s.push({x, y, ph: r() * 6, sp: 1.2 + r() * 3, big: r() < .3});
+  }
+  return s;
+}
+
+// Ajusta el lienzo a la pantalla: la zona central siempre cabe completa y el resto se rellena con paisaje.
+function layout(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = Math.min(vw / CW, vh / CH);
+  const nW = Math.ceil(vw / s - .001), nH = Math.ceil(vh / s - .001);
+  PX = s;
+  if (nW !== W || nH !== H || !BG){
+    W = nW; H = nH;
+    OX = Math.floor((W - CW) / 2); OY = H - CH;
+    X0 = -OX; X1 = W - OX; Y0 = -OY; Y1 = H - OY;
+    cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false;
+    BGD = makeBG(); BG = BGD.canvas;
+    ENDD = makeEndBG(); ENDBG = ENDD.canvas;
+    MEGAC = document.createElement('canvas'); MEGAC.width = W; MEGAC.height = H;
+    mctx = MEGAC.getContext('2d'); megaImg = mctx.createImageData(W, H);
+    STARS = buildStars();
+    FROST = makeFrost();
+    snow = []; flakes = [];
+  }
+  const left = (vw - W * s) / 2, top = vh - H * s;
+  Object.assign(cv.style, {width: W * s + 'px', height: H * s + 'px', left: left + 'px', top: top + 'px'});
+  const st = stage.style;
+  st.setProperty('--core-x', (left + OX * s) + 'px');
+  st.setProperty('--core-y', (top + OY * s) + 'px');
+  st.setProperty('--core-w', (CW * s) + 'px');
+  st.setProperty('--core-h', (CH * s) + 'px');
+  st.setProperty('--px', s + 'px');
+  st.setProperty('--py', top + 'px');
+}
+const CLOUDS = [{y:118,x:20,len:40,sp:2},{y:126,x:110,len:60,sp:3},{y:141,x:60,len:34,sp:4},{y:104,x:150,len:28,sp:1.5},{y:160,x:0,len:50,sp:2.5}];
+
+/* ───────────── Primitivas de dibujo ───────────── */
+const OUT = '#120e1a';
+function disc(cx, cy, r, col){
+  if (r < .5) return;
+  cx = Math.round(cx); cy = Math.round(cy);
+  ctx.fillStyle = col;
+  const ri = Math.floor(r);
+  for (let y = -ri; y <= ri; y++){ const hw = Math.floor(Math.sqrt(r * r - y * y)); ctx.fillRect(cx - hw, cy + y, hw * 2 + 1, 1); }
+}
+function ditherDisc(cx, cy, r, col, dens){
+  if (r <= 0 || dens <= 0) return;
+  cx = Math.round(cx); cy = Math.round(cy);
+  const ri = Math.ceil(r);
+  ctx.fillStyle = col; ctx.beginPath();
+  for (let y = -ri; y <= ri; y++) for (let x = -ri; x <= ri; x++){
+    const dd = x * x + y * y;
+    if (dd > r * r) continue;
+    const f = dens * (1 - Math.sqrt(dd) / (r + 1) * .5);
+    if (bay(cx + x, cy + y) < f) ctx.rect(cx + x, cy + y, 1, 1);
+  }
+  ctx.fill();
+}
+function twinkle(list, C){
+  for (const s of list){
+    const v = Math.sin(C * s.sp + s.ph);
+    if (v < .5) continue;
+    ctx.fillStyle = v > .9 ? '#ffffff' : '#cfd6ff';
+    ctx.fillRect(s.x, s.y, 1, 1);
+    if (v > .97 && s.big){ ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(s.x - 1, s.y, 3, 1); ctx.fillRect(s.x, s.y - 1, 1, 3); }
+  }
+}
+
+/* ───────────── Personajes ───────────── */
+const PAL = {
+  cmd: {armor:'#5f6e4c', armorL:'#8a9a68', armorD:'#3e4a33', helm:'#9097a6', helmL:'#c9cfdb', helmD:'#5e6474', visor:'#ff4a3d', cape:'#7c2333', capeL:'#a8384a', boot:'#2a2430', belt:'#4d3424', gold:'#f2c14e', crest:'#d23b3b'},
+  pil: {armor:'#d9dee6', armorL:'#ffffff', armorD:'#8f9aab', helm:'#e7ebf0', helmL:'#ffffff', helmD:'#9aa5b5', visor:'#28d0c8', accent:'#ff8a3d', boot:'#2a2430', belt:'#3c4658', gun:'#2b2b35'}
+};
+function person(x, y, o, C){
+  x = Math.round(x); y = Math.round(y);
+  const f = o.dir, cmd = o.kind === 'cmd', P = cmd ? PAL.cmd : PAL.pil;
+  const parts = [];
+  const R = (dx, dy, w, h, c) => parts.push([dx, dy, w, h, c]);
+  const ph = C * 9;
+  const s = o.moving ? Math.sin(ph) : 0;
+  const la = Math.round(s * 1.4), lb = -la;
+  const b = o.moving && Math.abs(Math.cos(ph)) > .8 ? -1 : 0;
+
+  if (cmd){
+    const fl = Math.sin(C * 6 + x * .3) > 0 ? -1 : 0;
+    const fl2 = Math.sin(C * 6 + 1.4 + x * .3) > 0 ? -1 : 0;
+    R(-5, -10 + b, 2, 7, P.cape);
+    R(-6 + fl, -5 + b, 2, 3, P.cape);
+    R(-7 + fl2, -3 + b, 2, 2, P.cape);
+    R(-4, -9 + b, 1, 5, P.capeL);
+  } else {
+    R(-2, -16 + b, 1, 2, P.helmD);   // antena
+  }
+  R(-2 + lb, -4 + b, 2, 4 - b, P.armorD);
+  R(-2 + lb, -1, 3, 1, P.boot);
+  R(-3, -9 + b, 6, 5, P.armor);
+  R(0, -8 + b, 2, 2, P.armorL);
+  if (!cmd) R(-3, -7 + b, 6, 1, P.accent);
+  R(-3, -5 + b, 6, 1, P.belt);
+  if (cmd) R(1, -5 + b, 1, 1, P.gold);
+  R(0 + la, -4 + b, 2, 4 - b, P.armor);
+  R(0 + la, -1, 3, 1, P.boot);
+  if (cmd){ R(-4, -10 + b, 8, 2, P.armorL); R(-3, -10 + b, 1, 1, P.gold); }
+  else R(-3, -10 + b, 6, 1, P.armorL);
+  if (o.salute){
+    R(1, -14 + b, 2, 5, P.armorD);
+    R(2, -15 + b, 2, 1, P.boot);
+  } else {
+    const sw = o.moving ? (lb > 0 ? 1 : 0) : 0;
+    R(1 + sw, -9 + b, 2, 4, P.armorD);
+    R(1 + sw, -5 + b, 2, 1, P.boot);
+  }
+  if (!cmd) R(2, -7 + b, 4, 1, P.gun);
+  R(-2, -14 + b, 5, 4, P.helm);
+  R(-1, -14 + b, 3, 1, P.helmL);
+  R(-2, -11 + b, 5, 1, P.helmD);
+  if (cmd){ R(0, -12 + b, 3, 1, P.visor); R(-1, -15 + b, 3, 1, P.crest); }
+  else { R(-1, -13 + b, 4, 2, P.visor); R(1, -13 + b, 1, 1, '#bffaf5'); }
+
+  const X = p => f === 1 ? x + p[0] : x - p[0] - p[2];
+  ctx.fillStyle = OUT;
+  for (const p of parts) ctx.fillRect(X(p) - 1, y + p[1] - 1, p[2] + 2, p[3] + 2);
+  for (const p of parts){ ctx.fillStyle = p[4]; ctx.fillRect(X(p), y + p[1], p[2], p[3]); }
+  // el visor brilla en la oscuridad
+  for (const p of parts) if (p[4] === P.visor) GLOWQ.push({x: X(p), y: y + p[1], w: p[2], h: p[3], c: p[4], clip: o.ramp});
+  if (cmd && Math.sin(C * 2.2) > .2) GLOWQ.push({x: f === 1 ? x + 2 : x - 3, y: y - 12 + b, w: 1, h: 1, c: '#ffb0a8', clip: o.ramp});
+}
+const GLOWQ = [];
+function personShadow(x){
+  ctx.globalAlpha = .3; ctx.fillStyle = '#4a5c8c';
+  ctx.fillRect(Math.round(x) - 4, GR - 1, 9, 2);
+  ctx.globalAlpha = 1;
+}
+function talkBubble(x, C){
+  x = Math.round(x) - 5; const y = GR - 26;
+  ctx.fillStyle = OUT; ctx.fillRect(x - 1, y - 1, 11, 7); ctx.fillRect(x + 6, y + 6, 2, 2);
+  ctx.fillStyle = '#f6ecd6'; ctx.fillRect(x, y, 9, 5); ctx.fillRect(x + 6, y + 5, 1, 1);
+  const n = Math.floor(C * 4) % 4;
+  ctx.fillStyle = '#1a0f2e';
+  for (let i = 0; i < 3; i++) if (n > i) ctx.fillRect(x + 2 + i * 2, y + 2, 1, 1);
+}
+
+/* ───────────── Guion de movimientos ───────────── */
+const TIPX = SX + 2, HX = SX + 16, HY = SY + 31;
+function shipAt(T){
+  T = chor(T);
+  const s = {x:0, y:0, legs:0, ramp:0, lift:0, rear:0, vis:false};
+  if (T < 2) return s;
+  s.vis = true;
+  if (T < 6.2){
+    const p = seg(T, 2, 6.2);
+    s.x = lerp(X0 - 112, SX, eOutC(p));
+    s.y = lerp(40, 160, eOutC(Math.min(1, p * 1.1))) + (p > .6 ? Math.round(Math.sin(T * 3.2)) : 0);
+    s.rear = Math.max(0, 1 - p * 1.6);
+    s.lift = .35 + .5 * p;
+  } else if (T < 8.4){
+    const p = seg(T, 6.2, 8.4);
+    s.x = SX; s.y = lerp(160, SY, eIOS(p));
+    s.lift = .9 - .2 * p;
+    s.legs = eOutC(seg(T, 6.6, 7.5));
+  } else if (T < 23.3){
+    s.x = SX; s.y = SY; s.legs = 1;
+    s.lift = Math.max(0, .6 * (1 - seg(T, 8.4, 9))) + (T > 22.9 ? .5 * seg(T, 22.9, 23.3) : 0);
+    s.ramp = T < 22.1 ? eIO(seg(T, 9.2, 10.6)) : 1 - eIO(seg(T, 22.1, 23.1));
+  } else if (T < 25.2){
+    s.x = SX;
+    s.y = SY - 71 * eIO(seg(T, 23.5, 25.2)) + (T < 23.6 ? Math.round(rand()) : 0);
+    s.lift = Math.min(1, .5 + seg(T, 23.3, 23.6) * .5);
+    s.legs = 1 - eIO(seg(T, 24, 24.6));
+    s.boost = seg(T, FLARE - EXTRA - .6, FLARE - EXTRA + .3);
+  } else {
+    const p = seg(T, 25.2, 26.6), e = eInC(p);
+    s.x = SX + e * 16; s.y = 150 - e * (210 - Y0);
+    s.lift = 1; s.boost = 1;
+    if (s.y < Y0 - 60) s.vis = false;
+  }
+  s.x = Math.round(s.x); s.y = Math.round(s.y);
+  return s;
+}
+function rampWalk(p, up){
+  // sube: plataforma → bisagra → interior. Baja: interior → bisagra → punta.
+  if (up){
+    if (p < .8){ const q = p / .8; return {x: lerp(TIPX, HX, q), y: lerp(GR, HY, q)}; }
+    return {x: lerp(HX, HX + 8, (p - .8) / .2), y: HY};
+  }
+  if (p < .2) return {x: lerp(HX + 8, HX, p / .2), y: HY};
+  const q = (p - .2) / .8; return {x: lerp(HX, TIPX, q), y: lerp(HY, GR, q)};
+}
+function pilotAt(T){
+  T = chor(T);
+  const o = {kind:'pil', dir:-1, moving:false, ramp:false, y:GR};
+  if (T < 10.8 || T >= 20.9) return null;
+  if (T < 11.9){ Object.assign(o, rampWalk(seg(T, 10.8, 11.9), false), {moving:true, ramp:true}); }
+  else if (T < 12.6){ o.x = lerp(TIPX, 48, seg(T, 11.9, 12.6)); o.moving = true; }
+  else if (T < 19.2){ o.x = 48; }
+  else if (T < 19.9){ o.x = lerp(48, TIPX, seg(T, 19.2, 19.9)); o.dir = 1; o.moving = true; }
+  else { Object.assign(o, rampWalk(seg(T, 19.9, 20.9), true), {dir:1, moving:true, ramp:true}); }
+  return o;
+}
+function cmdAt(T){
+  T = chor(T);
+  const o = {kind:'cmd', dir:1, moving:false, ramp:false, y:GR, x:22};
+  if (T < 12) return o;
+  if (T < 13.4){ o.x = lerp(22, 35, eIOS(seg(T, 12, 13.4))); o.moving = T < 13.3; return o; }
+  if (T < 19.6){ o.x = 35; o.salute = T > 18.7 && T < 19.4; return o; }
+  if (T < 20.9){ o.x = lerp(35, TIPX, seg(T, 19.6, 20.9)); o.moving = true; return o; }
+  if (T < 22.1) return Object.assign(o, rampWalk(seg(T, 20.9, 22.1), true), {moving:true, ramp:true});
+  return null;
+}
+
+/* ───────────── Nave: dibujo ───────────── */
+function flameDown(x, y, len, w0 = 6){
+  for (let i = 0; i < len; i++){
+    const k = i / len, w = Math.max(1, Math.round(w0 * (1 - k * .7)));
+    if (k > .65 && bay(Math.round(x), Math.round(y + i)) > (1 - k) * 2.6) continue;
+    ctx.fillStyle = k < .18 ? '#ffffff' : k < .42 ? '#ffe48a' : k < .72 ? '#ff9a3c' : '#d8432f';
+    ctx.fillRect(Math.round(x - w / 2), Math.round(y + i), w, 1);
+  }
+}
+function flameLeft(x, y, len){
+  for (let i = 0; i < len; i++){
+    const k = i / len, hh = Math.max(1, Math.round(4 * (1 - k * .7)));
+    if (k > .65 && bay(Math.round(x - i), Math.round(y)) > (1 - k) * 2.6) continue;
+    ctx.fillStyle = k < .18 ? '#ffffff' : k < .42 ? '#ffe48a' : k < .72 ? '#ff9a3c' : '#d8432f';
+    ctx.fillRect(Math.round(x - i), Math.round(y - hh / 2), 1, hh);
+  }
+}
+function drawRamp(sx, sy, k){
+  const hx = sx + 16, hy = sy + 31;
+  const a = lerp(234.5, 143.9, k) * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+  ctx.fillStyle = OUT;
+  for (let s = 0; s <= 17; s += .5) ctx.fillRect(Math.round(hx + dx * s) - 1, Math.round(hy + dy * s) - 1, 3, 3);
+  ctx.fillStyle = '#7d8698';
+  for (let s = 0; s <= 16.5; s += .5) ctx.fillRect(Math.round(hx + dx * s), Math.round(hy + dy * s), 1, 1);
+  ctx.fillStyle = '#c3ccdb';
+  for (let s = 1; s <= 16; s += 2) ctx.fillRect(Math.round(hx + dx * s), Math.round(hy + dy * s) - (k > .5 ? 1 : 0), 1, 1);
+}
+function drawShip(s, C){
+  const {x, y} = s;
+  // patas
+  const Lg = Math.round(s.legs * 5);
+  if (Lg > 0){
+    for (const lx of [30, 78]){
+      ctx.fillStyle = OUT; ctx.fillRect(x + lx - 1, y + 35, 4, Lg + 2);
+      ctx.fillStyle = '#4a5164'; ctx.fillRect(x + lx, y + 36, 2, Lg);
+      if (Lg >= 3){
+        ctx.fillStyle = OUT; ctx.fillRect(x + lx - 3, y + 34 + Lg, 8, 3);
+        ctx.fillStyle = '#959fb2'; ctx.fillRect(x + lx - 2, y + 35 + Lg, 6, 1);
+      }
+    }
+  }
+  ctx.drawImage(SHIP, x, y);
+  // interior de la bodega
+  if (s.ramp > .02){
+    ctx.fillStyle = '#1d1622'; ctx.fillRect(x + 7, y + 18, 9, 13);
+    ctx.globalAlpha = s.ramp;
+    ctx.fillStyle = '#6b4a3a'; ctx.fillRect(x + 7, y + 22, 9, 9);
+    ctx.globalAlpha = 1;
+  }
+  drawRamp(x, y, eIO(s.ramp));
+}
+// Todo lo que emite luz se dibuja después de la capa de noche, para que brille.
+function drawShipFx(s, C){
+  const {x, y} = s;
+  ctx.drawImage(SHIP_GLOW, x, y);
+  // brillo residual de la tobera y reflejo que recorre la cabina
+  ctx.globalAlpha = .55 + .25 * Math.sin(C * 4);
+  ctx.fillStyle = '#7fe3ff'; ctx.fillRect(x + 1, y + 7, 2, 3);
+  ctx.globalAlpha = 1;
+  const sweep = (C * 0.6) % 3;
+  if (sweep < 1){ const gx = Math.round(x + 77 + sweep * 15); ctx.fillStyle = '#ffffff'; ctx.fillRect(gx, y + 15 + Math.round(sweep * 5), 1, 1); }
+  if (s.ramp > .02){
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = s.ramp;
+    ctx.fillStyle = '#ffcf7a'; ctx.fillRect(x + 8, y + 26, 7, 5);
+    ctx.fillStyle = '#fff1c4'; ctx.fillRect(x + 10, y + 19, 3, 1);
+    ctx.globalAlpha = .22 * s.ramp; ctx.fillStyle = '#ffb860';
+    ctx.beginPath(); ctx.moveTo(x + 7, y + 22); ctx.lineTo(x + 16, y + 31); ctx.lineTo(x + 4, GR + 2); ctx.lineTo(x - 18, GR + 2); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // luces de navegación
+  if (Math.sin(C * 5) > .3){ ctx.fillStyle = '#7dff9a'; ctx.fillRect(x + 96, y + 26, 1, 1); }
+  if (Math.sin(C * 5 + 2) > .3){ ctx.fillStyle = '#ff5a4a'; ctx.fillRect(x + 40, y + 2, 1, 1); }
+  // impulsores
+  if (s.lift > .02){
+    for (const ex of [31, 77]){
+      const len = s.lift * (9 + rand() * 5) + (s.boost || 0) * (12 + rand() * 6);
+      ctx.globalAlpha = .22 * s.lift; disc(x + ex, y + 39, 6, '#ffb36b'); ctx.globalAlpha = 1;
+      flameDown(x + ex, y + 36, len, 6 + (s.boost || 0) * 2);
+    }
+  }
+  if (s.rear > .02){
+    const len = s.rear * (14 + rand() * 9);
+    ctx.globalAlpha = .25 * s.rear; disc(x + 1, y + 8, 5, '#9fe3ff'); ctx.globalAlpha = 1;
+    flameLeft(x + 1, y + 8.5, len);
+  }
+}
+function shipShadow(s){
+  const alt = GR - (s.y + 40);
+  if (alt > 150) return;
+  const w = Math.round(92 * (1 - alt / 200)), a = .36 * (1 - alt / 150), cx = s.x + 50;
+  ctx.globalAlpha = a; ctx.fillStyle = '#4a5c8c';
+  ctx.fillRect(cx - (w >> 1), GR - 1, w, 2);
+  ctx.fillRect(cx - (w >> 1) + 4, GR + 1, Math.max(0, w - 8), 1);
+  ctx.globalAlpha = 1;
+}
+
+/* ───────────── Partículas y clima ───────────── */
+let back = [], front = [], tops = [], shakes = [];
+let dustAcc = 0, smokeAcc = 0, steamAcc = 0;
+const lastBreath = {cmd: -1, pil: -1};
+function stepParts(arr, dt){
+  for (let i = arr.length - 1; i >= 0; i--){
+    const p = arr[i];
+    p.age += dt;
+    if (p.age >= p.life){ arr.splice(i, 1); continue; }
+    if (p.drag) p.vx *= Math.pow(p.drag, dt);
+    p.vy += (p.g || 0) * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+}
+// glow=false: humo y nieve levantada (se oscurecen con la noche); glow=true: aliento, vapor y chispas (brillan).
+function drawParts(arr, glow){
+  for (const p of arr){
+    const k = p.age / p.life;
+    if (p.type === 'spark'){
+      if (!glow) continue;
+      ctx.fillStyle = k < .2 ? '#fff7d6' : k < .5 ? '#ffd166' : k < .8 ? '#ff8a3d' : '#c2372f';
+      ctx.fillRect(p.x | 0, p.y | 0, 1, 1);
+    } else if (p.type === 'smoke' || p.type === 'dust'){
+      if (!glow) ditherDisc(p.x, p.y, lerp(p.r0, p.r1, eOutC(k)), p.c, p.d * (1 - k));
+    } else if (p.type === 'breath' || p.type === 'steam'){
+      if (glow) ditherDisc(p.x, p.y, lerp(p.r0, p.r1, eOutC(k)), p.c, p.d * (1 - k));
+    }
+  }
+}
+function addShake(t, amp, dur){ shakes.push({t, amp, dur}); }
+function shakeAmp(T){
+  let a = 0;
+  for (const s of shakes){ const k = (T - s.t) / s.dur; if (k >= 0 && k < 1) a += s.amp * (1 - k) * (1 - k); }
+  return a;
+}
+// Capa de noche: multiplica la escena por un azul helado y devuelve el brillo a la luna.
+function nightLayer(){
+  const g = ctx.createLinearGradient(0, Y0, 0, Y1);
+  const hz = clamp01((HZ - Y0) / H);
+  g.addColorStop(0, '#6b7cb4');
+  g.addColorStop(Math.max(0, hz - .25), '#8d9fd0');
+  g.addColorStop(hz, '#c4d2ee');
+  g.addColorStop(Math.min(1, hz + .2), '#9eafd6');
+  g.addColorStop(1, '#6574a4');
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = g; ctx.fillRect(X0, Y0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = .16; ditherDisc(MOON.x, MOON.y, 22, '#9fc4ff', .5);
+  ctx.globalAlpha = .45; disc(MOON.x, MOON.y, 11, '#dfe9ff');
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+// Aurora austral: cortinas verdes que ondulan lentamente
+function drawAurora(C){
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = .32;
+  const cols = ['#3fe0a0', '#2aa6a0', '#7a5cff'];
+  for (let band = 0; band < 3; band++){
+    ctx.fillStyle = cols[band]; ctx.beginPath();
+    for (let x = X0; x < X1; x++){
+      const base = 34 + band * 7 + 12 * Math.sin(x * .025 + C * .15 + band) + 5 * Math.sin(x * .07 - C * .3);
+      const h = 16 + 9 * Math.sin(x * .04 + C * .2 + band * 2);
+      const inten = .45 + .55 * Math.sin(x * .05 + C * .45 + band);
+      for (let j = 0; j < h; j++){
+        const y = Math.round(base + j);
+        if (bay(x, y) < inten * (1 - j / h) * (band === 2 ? .35 : .7)) ctx.rect(x, y, 1, 1);
+      }
+    }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+// Nieve levantada por los propulsores
+function spawnDust(s, dt){
+  if (!s.vis || s.lift < .15) return;
+  const alt = GR - (s.y + 36);
+  if (alt < 0 || alt > 60) return;
+  dustAcc += dt * (1 - alt / 60) * s.lift * 80;
+  while (dustAcc > 1){
+    dustAcc -= 1;
+    const ex = s.x + (rand() < .5 ? 31 : 77);
+    front.push({type:'dust', x: ex + (rand() - .5) * 6, y: GR - 1 - rand() * 2, vx: (rand() < .5 ? -1 : 1) * (25 + rand() * 60), vy: -rand() * 12, g: 6, drag: .35, age: 0, life: 1 + rand() * .9, r0: 1, r1: 3 + rand() * 4, c: rand() < .5 ? '#f2f6ff' : '#c9d8ee', d: .85});
+  }
+}
+// Vapor de los respiraderos de la estación
+function spawnVents(dt){
+  smokeAcc += dt * BGD.vents.length * 2.2;
+  while (smokeAcc > 1){
+    smokeAcc -= 1;
+    const c = BGD.vents[(rand() * BGD.vents.length) | 0];
+    back.push({type:'smoke', x: c.x, y: c.y, vx: -3 - rand() * 3, vy: -5 - rand() * 3, age: 0, life: 2.2 + rand() * 1.5, r0: .6, r1: 2.8, c: '#c4d8f4', d: .7});
+  }
+}
+// Aliento que se condensa por el frío
+function spawnBreath(o, C){
+  if (!o || o.ramp) return;
+  const period = 1.8, slot = Math.floor((C + (o.kind === 'cmd' ? 0 : .9)) / period);
+  if (slot === lastBreath[o.kind]) return;
+  lastBreath[o.kind] = slot;
+  const mx = o.x + o.dir * 3, my = o.y - 12;
+  for (let i = 0; i < 3; i++) tops.push({type:'breath', x: mx + o.dir * i, y: my, vx: o.dir * (5 + rand() * 4) - 2, vy: -3 - rand() * 2, age: -i * .08, life: 1.1 + rand() * .4, r0: .5, r1: 2.2, c: '#eef4ff', d: .75});
+}
+
+/* Ruido fractal repetible (128×128) para la escarcha y la llamarada. */
+const NT = 128;
+const NOISE = (() => {
+  const r = rng(77), out = new Float32Array(NT * NT);
+  for (const [cell, wgt] of [[32, .5], [16, .27], [8, .15], [4, .08]]){
+    const n = NT / cell, lat = [];
+    for (let i = 0; i < n * n; i++) lat.push(r());
+    for (let y = 0; y < NT; y++) for (let x = 0; x < NT; x++){
+      const gx = x / cell, gy = y / cell, x0 = Math.floor(gx), y0 = Math.floor(gy);
+      let fx = gx - x0, fy = gy - y0; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+      const L = (xx, yy) => lat[(yy % n) * n + (xx % n)];
+      out[y * NT + x] += wgt * lerp(lerp(L(x0, y0), L(x0 + 1, y0), fx), lerp(L(x0, y0 + 1), L(x0 + 1, y0 + 1), fx), fy);
+    }
+  }
+  return out;
+})();
+const noise = (x, y) => NOISE[((((y | 0) % NT) + NT) % NT) * NT + ((((x | 0) % NT) + NT) % NT)];
+
+// Escarcha en los bordes de la pantalla (se genera una vez por tamaño de pantalla)
+function makeFrost(){
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){
+    const e = Math.min(x, W - 1 - x, y, H - 1 - y);
+    const corner = Math.min(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y));
+    const reach = 2 + noise(x * 4.3, y * 4.3) * 9 + Math.max(0, 36 - corner) * .4;
+    const f = 1 - e / reach;
+    if (f > 0 && bay(x, y) < f * .85){
+      const i = (y * W + x) * 4;
+      d[i] = 222; d[i+1] = 236; d[i+2] = 255; d[i+3] = 30 + 100 * f;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+// Nieve que cae: empieza suave y se intensifica
+let flakes = [];
+function newFlake(anywhere){
+  const z = rand();
+  return {x: X0 + rand() * W, y: anywhere ? Y0 + rand() * H : Y0 - 2 - rand() * 20, z, vy: 5 + 14 * z, vx: -3 - 7 * z, ph: rand() * 6, big: z > .93};
+}
+function drawSnowfall(T, C, dt){
+  const amt = mode === 'play' ? .3 + .7 * seg(T, 1, 12) : .3;
+  const target = Math.round(amt * 170 * (W * H) / (CW * CH));
+  while (flakes.length < target) flakes.push(newFlake(flakes.length < target * .5));
+  if (flakes.length > target) flakes.length = target;
+  const gust = Math.sin(C * .7) * .6 + Math.sin(C * 1.9) * .3;
+  for (const f of flakes){
+    f.y += f.vy * dt;
+    f.x += (f.vx + gust * 9 * f.z) * dt + Math.sin(C * 1.5 + f.ph) * .06;
+    if (f.y > Y1){ Object.assign(f, newFlake(false)); }
+    if (f.x < X0 - 2) f.x += W + 4; else if (f.x > X1 + 2) f.x -= W + 4;
+    ctx.fillStyle = f.z > .8 ? '#ffffff' : f.z > .5 ? '#dfe9ff' : '#9fb3d8';
+    ctx.fillRect(Math.round(f.x), Math.round(f.y), f.big ? 2 : 1, f.big ? 2 : 1);
+  }
+}
+
+// Luces de la estación: ventanas, balizas, grietas de hielo que laten y la secuencia de la plataforma
+function drawStationLights(C){
+  for (const l of BGD.lights){ ctx.fillStyle = Math.sin(C * 2.4 + l.ph) > -.7 ? l.c : '#3a5a80'; ctx.fillRect(l.x, l.y, 1, 1); }
+  for (const b of BGD.blinkers){
+    if (Math.sin(C * b.sp + (b.ph || 0)) > .55){
+      ctx.fillStyle = b.c; ctx.fillRect(b.x, b.y, 1, 1);
+      ctx.globalAlpha = .35; ctx.fillRect(b.x - 1, b.y, 3, 1); ctx.fillRect(b.x, b.y - 1, 1, 3); ctx.globalAlpha = 1;
+    }
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = .28 + .16 * Math.sin(C * 1.3);
+  ctx.fillStyle = '#4fe8ff'; ctx.beginPath();
+  for (const [x, y] of BGD.cracks) ctx.rect(x, y, 1, 1);
+  ctx.fill();
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = Math.sin(C * 3) > 0 ? '#7dff9a' : '#2a6a40'; ctx.fillRect(13, 238, 1, 1);
+}
+// Fragmentos de hielo flotando (antes de la capa de noche)
+function drawFloaters(C){
+  for (const f of BGD.floaters){
+    const cy = Math.round(f.y + Math.sin(C * .8 + f.ph) * 1.6), s = Math.round(f.s);
+    for (let dy = -s; dy <= s; dy++){
+      const hw = s - Math.abs(dy);
+      ctx.fillStyle = dy < 0 ? '#d8f4ff' : '#5a86b8';
+      ctx.fillRect(f.x - hw, cy + dy, hw * 2 + 1, 1);
+    }
+  }
+}
+
+// Despegue final: los propulsores levantan una tormenta de nieve que cubre toda la pantalla
+const FLARE_IN = 2.4;   // segundos desde el encendido hasta que la nieve lo cubre todo
+function drawFlare(T, sh){
+  const a = T - (FLARE - .6);
+  if (a < 0) return;
+  const d = megaImg.data;
+  const cx = sh.x + 54;
+  // la nube nace al ras del suelo, se ensancha rápido y luego crece hasta tapar todo
+  const R = 12 + 46 * eOutC(seg(a, 0, .9)) + eInC(seg(a, .7, FLARE_IN)) * Math.max(W, H) * 1.5;
+  for (let y = 0; y < H; y++){
+    const sy = y - OY;
+    for (let x = 0; x < W; x++){
+      const sx = x - OX, i = (y * W + x) * 4;
+      const dir = sx < cx ? 1 : -1;                                       // la nieve sale despedida hacia los lados
+      const n = noise(sx * 1.8 + dir * a * 40, sy * 1.8 + a * 18), n2 = noise(sx * 4 + dir * a * 70, sy * 4 - a * 30);
+      const dx = (sx - cx) / 1.25, dy = (sy - GR) / (sy < GR ? .62 : 1.4);
+      let h = 1 - Math.hypot(dx, dy) / R + (n - .5) * .55 + (n2 - .5) * .22;
+      if (h <= 0){ d[i+3] = 0; continue; }
+      const t = h * 1.6 + (bay(x, y) - .5) * .14;
+      let r, g, b, al = 255;
+      if (t > .9){ r = 248; g = 252; b = 255; }
+      else if (t > .6){ r = 226; g = 238; b = 252; }
+      else if (t > .36){ r = 196; g = 216; b = 242; }
+      else if (t > .16){ r = 160; g = 188; b = 226; al = 225; }
+      else { r = 190; g = 212; b = 242; al = 150 * t / .16; }
+      d[i] = r; d[i+1] = g; d[i+2] = b; d[i+3] = al;
+    }
+  }
+  mctx.putImageData(megaImg, 0, 0);
+  ctx.drawImage(MEGAC, X0, Y0);
+}
+// blanco de nieve total que da paso al final
+function flareWhite(T){
+  const w = seg(T - (FLARE - .6), FLARE_IN - .5, FLARE_IN);
+  if (w > 0){ ctx.globalAlpha = w; ctx.fillStyle = '#f2f7ff'; ctx.fillRect(X0, Y0, W, H); ctx.globalAlpha = 1; }
+}
+function spawnSteam(sh, T, dt){
+  const a = T - (FLARE - .6);
+  if (a < 0 || a > FLARE_IN) return;
+  steamAcc += dt * 140;
+  while (steamAcc > 1){
+    steamAcc -= 1;
+    const ex = sh.x + (rand() < .5 ? 31 : 77), dir = rand() < .5 ? -1 : 1;
+    tops.push({type:'steam', x: ex + (rand() - .5) * 14, y: GR - 2 - rand() * 4, vx: dir * (50 + rand() * 120), vy: -10 - rand() * 50, g: 14, drag: .45, age: 0, life: 1.2 + rand() * 1.2, r0: 1.5, r1: 6 + rand() * 8, c: rand() < .5 ? '#ffffff' : '#cfe0f6', d: .9});
+  }
+}
+
+/* ───────────── Escena principal ───────────── */
+function drawStory(T, C, dt){
+  ctx.setTransform(1, 0, 0, 1, OX, OY);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(BG, X0, Y0);
+  twinkle(STARS, C);
+  // jirones de niebla helada
+  for (const c of CLOUDS){
+    const x = Math.round(((c.x - X0 + C * c.sp) % (W + 80)) - 40 + X0);
+    ctx.fillStyle = '#c8d6f0';
+    ctx.globalAlpha = .2; ctx.fillRect(x, c.y, c.len, 1);
+    ctx.globalAlpha = .1; ctx.fillRect(x + 5, c.y + 1, c.len - 12, 1);
+    ctx.globalAlpha = 1;
+  }
+  drawFloaters(C);
+  spawnVents(dt);
+  drawParts(back, false);
+
+  const sh = shipAt(T);
+  spawnDust(sh, dt);
+  if (sh.vis) shipShadow(sh);
+  const pl = pilotAt(T), cm = cmdAt(T);
+  if (cm && !cm.ramp) personShadow(cm.x);
+  if (pl && !pl.ramp) personShadow(pl.x);
+  if (sh.vis) drawShip(sh, C);
+  GLOWQ.length = 0;
+  for (const o of [pl, cm]){
+    if (!o) continue;
+    if (o.ramp){ ctx.save(); ctx.beginPath(); ctx.rect(X0, Y0, SX + 15 - X0, H); ctx.clip(); person(o.x, o.y, o, C); ctx.restore(); }
+    else person(o.x, o.y, o, C);
+    spawnBreath(o, C);
+  }
+  drawParts(front, false);
+
+  // ── noche: a partir de aquí sólo lo que emite luz ──
+  nightLayer();
+  drawAurora(C);
+  drawStationLights(C);
+  if (sh.vis) drawShipFx(sh, C);
+  for (const q of GLOWQ){
+    if (q.clip){ ctx.save(); ctx.beginPath(); ctx.rect(X0, Y0, SX + 15 - X0, H); ctx.clip(); }
+    ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, q.w, q.h);
+    if (q.clip) ctx.restore();
+  }
+  const li = mode === 'play' ? dlgAt(T) : -1;
+  if (li >= 0 && T < DLG_END){ const sp = DLG[li].who === 'cmd' ? cm : pl; if (sp) talkBubble(sp.x, C); }
+  drawParts(front, true);
+  spawnSteam(sh, T, dt);
+  drawParts(tops, true);
+  drawSnowfall(T, C, dt);
+  if (mode === 'play' && T > FLARE - .6){
+    drawFlare(T, sh);
+    if (sh.vis){ drawShip(sh, C); ctx.drawImage(SHIP_GLOW, sh.x, sh.y); }   // la nave sigue visible sobre la nube de nieve
+    flareWhite(T);
+  }
+  ctx.drawImage(FROST, X0, Y0);
+}
+
+/* ───────────── Escena final ───────────── */
+let snow = [];
+function drawStar(x, y, s, C){
+  const tw = .75 + .25 * Math.sin(C * 3), L = Math.round((4 + 6 * tw) * s);
+  ditherDisc(x, y, L + 2, '#ffd166', .16 * s);
+  ctx.fillStyle = '#ffd166';
+  ctx.fillRect(x - L, y, L * 2 + 1, 1); ctx.fillRect(x, y - L, 1, L * 2 + 1);
+  ctx.fillStyle = '#ffb347';
+  for (let i = 1; i <= L / 2; i++){ ctx.fillRect(x + i, y + i, 1, 1); ctx.fillRect(x - i, y - i, 1, 1); ctx.fillRect(x + i, y - i, 1, 1); ctx.fillRect(x - i, y + i, 1, 1); }
+  ctx.fillStyle = '#fff6d6'; ctx.fillRect(x - 1, y - 1, 3, 3);
+}
+function drawEnd(e, C, dt){
+  ctx.setTransform(1, 0, 0, 1, OX, OY);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(ENDBG, X0, Y0);
+  twinkle(ENDD.stars, C);
+  const sk = eOutC(seg(e, 1.2, 2.4)) * (1 - seg(e, 6, 6.8));   // la estrella se apaga cuando llega el mensaje
+  if (sk > 0) drawStar(90, 56, sk, C);
+  // la nave se aleja y salta al hiperespacio
+  if (e > .2 && e < 3.0){
+    const p = seg(e, .2, 2.6), x = Math.round(lerp(-20, 104, eOutC(p))), y = Math.round(lerp(228, 210, p));
+    const jit = e > 2.6 ? Math.round(rand() * 2 - 1) : 0;
+    for (let i = 1; i < 10; i++){ if (bay(x - i, y + 3) < 1 - i / 10){ ctx.fillStyle = i < 3 ? '#bff2ff' : '#3fc6f2'; ctx.fillRect(x - i, y + 3, 1, 1); } }
+    ctx.drawImage(MINI, x + jit, y);
+    if (e > 2.6){ ctx.globalAlpha = seg(e, 2.6, 3.0) * .5; disc(x + 3, y + 3, 4, '#9fe3ff'); ctx.globalAlpha = 1; }
+  } else if (e >= 3.0 && e < 3.8){
+    const k = seg(e, 3.0, 3.8);
+    ctx.globalAlpha = 1 - k;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(104, 213, X1 - 104, 1);
+    ctx.fillStyle = '#9fe3ff'; ctx.fillRect(104, 212, X1 - 104, 1); ctx.fillRect(104, 214, X1 - 104, 1);
+    disc(108, 213, 6 * (1 - k) + 1, '#ffffff');
+    ctx.globalAlpha = 1;
+  }
+  // nieve
+  const target = Math.floor(130 * seg(e, .5, 3));
+  while (snow.length < target) snow.push({x: X0 + rand() * W, y: Y0 - 2 - rand() * 40, vy: 7 + rand() * 13, ph: rand() * 6, big: rand() < .18});
+  for (const f of snow){
+    f.y += f.vy * dt; f.x += Math.sin(C * 1.3 + f.ph) * .12 - .03;
+    if (f.y > Y1){ f.y = Y0 - 2; f.x = X0 + rand() * W; }
+    ctx.fillStyle = f.big ? '#ffffff' : '#cfd8ff';
+    ctx.fillRect(Math.round(f.x), Math.round(f.y), f.big ? 2 : 1, f.big ? 2 : 1);
+  }
+  // el blanco de la llamarada se disuelve y revela el espacio
+  const wf = 1 - eOutC(seg(e, 0, 1.8));
+  if (wf > 0){ ctx.globalAlpha = wf; ctx.fillStyle = '#f2f7ff'; ctx.fillRect(X0, Y0, W, H); ctx.globalAlpha = 1; }
+}
+
+/* ───────────── Audio sintetizado ───────────── */
+const A = {on:false, ctx:null};
+function audioInit(){
+  if (A.ctx){ A.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const c = new AC(); A.ctx = c;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(c.destination);
+  A.master = c.createGain(); A.master.gain.value = .9; A.master.connect(comp);
+  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), ch = nb.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  A.noise = nb;
+  // motor
+  A.engG = c.createGain(); A.engG.gain.value = 0; A.engG.connect(A.master);
+  A.engF = c.createBiquadFilter(); A.engF.type = 'lowpass'; A.engF.frequency.value = 400; A.engF.connect(A.engG);
+  const en = noiseSrc(); en.connect(A.engF); en.start();
+  A.engO = c.createOscillator(); A.engO.type = 'sawtooth'; A.engO.frequency.value = 46;
+  const eog = c.createGain(); eog.gain.value = .3; A.engO.connect(eog); eog.connect(A.engF); A.engO.start();
+  // viento
+  const wn = noiseSrc(), wf = c.createBiquadFilter(), wg = c.createGain();
+  wf.type = 'lowpass'; wf.frequency.value = 420; wg.gain.value = .045;
+  wn.connect(wf); wf.connect(wg); wg.connect(A.master); wn.start();
+  // aullido del viento helado: ruido filtrado cuya frecuencia sube y baja lentamente
+  const hn = noiseSrc(), hf = c.createBiquadFilter(), hg = c.createGain();
+  hf.type = 'bandpass'; hf.frequency.value = 600; hf.Q.value = 7; hg.gain.value = .07;
+  const lfo = c.createOscillator(), lg = c.createGain();
+  lfo.frequency.value = .13; lg.gain.value = 320; lfo.connect(lg); lg.connect(hf.frequency); lfo.start();
+  hn.connect(hf); hf.connect(hg); hg.connect(A.master); hn.start();
+}
+function noiseSrc(){ const s = A.ctx.createBufferSource(); s.buffer = A.noise; s.loop = true; return s; }
+function env(g, t, att, peak, dec){
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + att);
+  g.gain.exponentialRampToValueAtTime(.0001, t + att + dec);
+}
+function sfxBoom(delay, size, dist){
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime + delay, peak = (.12 + size * .035) * (1 - dist * .55);
+  const s = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'lowpass'; f.frequency.setValueAtTime(200 + 1800 * (1 - dist), t); f.frequency.exponentialRampToValueAtTime(60, t + .4 + size * .08);
+  env(g, t, .008, peak, .5 + size * .09);
+  s.connect(f); f.connect(g); g.connect(A.master); s.start(t); s.stop(t + 2.5);
+  const o = c.createOscillator(), og = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(30, t + .5);
+  env(og, t, .005, peak * 1.2, .6);
+  o.connect(og); og.connect(A.master); o.start(t); o.stop(t + 1.2);
+}
+function sfxHydraulic(dur){
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime;
+  const s = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(380, t); f.frequency.linearRampToValueAtTime(1100, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .1); g.gain.setValueAtTime(.12, t + dur - .1); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(f); f.connect(g); g.connect(A.master); s.start(t); s.stop(t + dur + .1);
+  const o = c.createOscillator(), og = c.createGain();
+  o.type = 'sawtooth'; o.frequency.value = 65;
+  og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.035, t + .1); og.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(og); og.connect(A.master); o.start(t); o.stop(t + dur + .1);
+}
+function sfxBlip(low){
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  // el piloto tiene voz aguda; el comandante, grave y más pausada
+  o.type = 'square'; o.frequency.value = low ? 290 + rand() * 50 : 620 + rand() * 140;
+  env(g, t, .003, low ? .028 : .02, low ? .05 : .035);
+  o.connect(g); g.connect(A.master); o.start(t); o.stop(t + .06);
+}
+function sfxWhoosh(){
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime, s = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'bandpass'; f.Q.value = 1.5; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3200, t + .6);
+  env(g, t, .25, .22, .7);
+  s.connect(f); f.connect(g); g.connect(A.master); s.start(t); s.stop(t + 1.2);
+}
+/* Sonidos de interfaz para los textos */
+function sfxRadio(){
+  // chasquido de radio y dos tonos de apertura de canal
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime;
+  const s = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 1.2;
+  env(g, t, .004, .14, .12);
+  s.connect(f); f.connect(g); g.connect(A.master); s.start(t); s.stop(t + .2);
+  tone(880, t + .1, .08, 'square', .045);
+  tone(1320, t + .19, .12, 'square', .045);
+}
+function sfxRadioOut(){
+  if (!A.on) return;
+  const t = A.ctx.currentTime;
+  tone(1320, t, .06, 'square', .035);
+  tone(660, t + .07, .1, 'square', .035);
+}
+function sfxType(){
+  // tecla de teletipo, más grave y seca que la voz del piloto
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = 'triangle'; o.frequency.value = 330 + rand() * 60;
+  env(g, t, .002, .05, .03);
+  o.connect(g); g.connect(A.master); o.start(t); o.stop(t + .05);
+}
+function bell(freq, t, vol){
+  // campanita: fundamental + armónico inarmónico, decaimiento largo
+  const c = A.ctx;
+  for (const [mult, v] of [[1, 1], [2.76, .35], [5.4, .12]]){
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = freq * mult;
+    env(g, t, .004, vol * v, 1.1 / mult + .25);
+    o.connect(g); g.connect(A.master); o.start(t); o.stop(t + 1.6);
+  }
+}
+function sfxTitleLetters(count){
+  // una campanita por letra, sincronizada con el momento en que cada letra cae
+  if (!A.on) return;
+  const scale = ['G5','A5','C6','D6','E6','G6','A6','C7','D7','E7','G7','A7'];
+  const t = A.ctx.currentTime;
+  for (let i = 0; i < count; i++) bell(NOTE(scale[i % scale.length]), t + i * .075 + .38, .07);
+}
+function sfxShimmer(){
+  // arpegio brillante para el nombre
+  if (!A.on) return;
+  const t = A.ctx.currentTime;
+  ['C6','E6','G6','C7','E7','G7','C8'].forEach((n, i) => bell(NOTE(n), t + i * .06, .05));
+}
+function sfxSoft(){
+  if (!A.on) return;
+  const t = A.ctx.currentTime;
+  bell(NOTE('E6'), t, .05); bell(NOTE('G6'), t + .09, .045);
+}
+function setEngine(level){
+  if (!A.on) return;
+  const t = A.ctx.currentTime;
+  A.engG.gain.setTargetAtTime(level * .28, t, .1);
+  A.engF.frequency.setTargetAtTime(250 + level * 900, t, .1);
+  A.engO.frequency.setTargetAtTime(40 + level * 22, t, .2);
+}
+// Ráfaga de nieve levantada por los propulsores: un soplido que crece y envuelve todo
+function sfxSnowBurst(dur){
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime, end = t + dur;
+  const s = noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(2200, end);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.7, t + .5); g.gain.setValueAtTime(.7, end - .4); g.gain.exponentialRampToValueAtTime(.0001, end + 2);
+  s.connect(f); f.connect(g); g.connect(A.master); s.start(t); s.stop(end + 2.2);
+  const s2 = noiseSrc(), f2 = c.createBiquadFilter(), g2 = c.createGain();
+  f2.type = 'lowpass'; f2.frequency.value = 260;
+  g2.gain.setValueAtTime(.0001, t); g2.gain.exponentialRampToValueAtTime(.5, t + .3); g2.gain.exponentialRampToValueAtTime(.0001, end + 1.2);
+  s2.connect(f2); f2.connect(g2); g2.connect(A.master); s2.start(t); s2.stop(end + 1.4);
+  // al quedar todo blanco, un brillo de campanas que abre el final
+  ['C7','G6','E7','C8'].forEach((n, i) => bell(NOTE(n), end + i * .07, .05));
+}
+const NOTE = n => { const m = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}, oct = +n.slice(-1); return 440 * Math.pow(2, (m[n[0]] + (oct + 1) * 12 - 69) / 12); };
+function tone(freq, t, d, type, vol){
+  const c = A.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01);
+  g.gain.setValueAtTime(vol, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d * .98);
+  o.connect(g); g.connect(A.master); o.start(t); o.stop(t + d);
+}
+function jingle(){
+  if (!A.on) return;
+  const q = .27, t0 = A.ctx.currentTime + .05;
+  const mel = [['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+               ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+  const bass = [['C3',2],['G2',2],['C3',2],['G2',2],['C3',2],['G2',2],['C3',2],['G2',2],['F2',2],['C3',2],['C3',2],['G2',2],['G2',2],['G2',2],['C3',4]];
+  let t = t0;
+  for (const [n, b] of mel){ tone(NOTE(n), t, b * q, 'square', .05); tone(NOTE(n) * 2, t, b * q, 'triangle', .02); t += b * q; }
+  t = t0;
+  for (const [n, b] of bass){ tone(NOTE(n), t, b * q, 'triangle', .09); t += b * q; }
+}
+
+/* ───────────── Interfaz y línea de tiempo ───────────── */
+const $ = id => document.getElementById(id);
+const intro = $('intro'), fade = $('fade'), endEl = $('end'), dialog = $('dialog'), say = $('say');
+const caption = $('caption'), cap1 = $('cap1'), cap2 = $('cap2');
+// Diálogo: quién habla, texto, y tramo en que se escribe (ts→te). La línea queda visible hasta la siguiente.
+const DLG = [
+  {who:'pil', tag:'Piloto · Escuadrón Compuconta', text:'Comandante Gerardo, llegó el momento de irnos.', ts:14.2, te:16.8},
+  {who:'cmd', tag:'Cmdte. Gerardo', text:'¿Y la misión, piloto?', ts:18.2, te:19.4},
+  {who:'pil', tag:'Piloto · Escuadrón Compuconta', text:'Cumplida, señor. Gracias a usted, toda la tripulación vuelve a casa.', ts:20.6, te:23.4},
+];
+const MSG = 'Comandante: este año nos guió en cada misión, incluso en las más difíciles. Gracias por cuidar siempre a su tripulación. Que esta Navidad descanse, celebre con los suyos y recargue energía para el 2027.';
+const MSG_TS = END + 7.0, MSG_TE = END + 15.5;
+const DLG_END = FREEZE + EXTRA;   // se cierra justo cuando el comandante saluda
+const dlgAt = T => { let k = -1; DLG.forEach((l, i) => { if (T >= l.ts - .3) k = i; }); return k; };
+// Día del año que corresponde al próximo 11 de diciembre (345 en años normales, 346 en bisiestos)
+const DAY = (() => {
+  const now = new Date();
+  let y = now.getFullYear();
+  if (now.getMonth() === 11 && now.getDate() > 11) y++;
+  return Math.round((Date.UTC(y, 11, 11) - Date.UTC(y, 0, 0)) / 864e5);
+})();
+$('days').textContent = DAY;
+const CAP1 = 'ESTACIÓN CIERRE-12', CAP2 = 'Plataforma sur · Día ' + DAY + ' · −87 °C';
+
+// Título letra por letra
+(() => {
+  const title = $('title'); let i = 0;
+  for (const word of ['FELIZ', 'NAVIDAD']){
+    const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+    for (const ch of word){ const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = ch; w.appendChild(s); }
+    title.appendChild(w);
+  }
+})();
+
+const CUES = [
+  [.6,  () => { caption.classList.add('show'); sfxRadio(); }],
+  [4.6, () => { caption.classList.remove('show'); sfxRadioOut(); }],
+  [8.4, () => { addShake(8.4, 1.6, .4); vib(70); sfxBoom(0, 2, .5); for (let i = 0; i < 40; i++){ const ex = SX + (rand() < .5 ? 31 : 77); front.push({type:'dust', x: ex + (rand() - .5) * 10, y: GR - 1, vx: (rand() < .5 ? -1 : 1) * (30 + rand() * 70), vy: -rand() * 14, g: 8, drag: .3, age: 0, life: 1 + rand(), r0: 1, r1: 3 + rand() * 4, c: rand() < .5 ? '#f2f6ff' : '#c9d8ee', d: .85}); } }],
+  [9.2,  () => sfxHydraulic(1.4)],
+  [10.6, () => sfxBoom(0, 1, .7)],
+  [13.9, () => { dialog.classList.add('show'); sfxRadio(); }],
+  [DLG[1].ts - .3, () => sfxRadio()],
+  [DLG[2].ts - .3, () => sfxRadio()],
+  [DLG_END, () => { dialog.classList.remove('show'); sfxRadioOut(); }],
+  [22.1 + EXTRA, () => sfxHydraulic(1.0)],
+  [23.1 + EXTRA, () => sfxBoom(0, 1, .7)],
+  [23.3 + EXTRA, () => addShake(23.3 + EXTRA, .8, 2.2)],
+  [FLARE - .6, () => { sfxSnowBurst(FLARE_IN); addShake(FLARE - .6, 1.6, FLARE_IN + .2); vib([60, 40, 120, 40, 200, 40, 500]); }],
+  [END,  () => { back = []; front = []; tops = []; }],
+  [END + .6,  () => jingle()],
+  [END + .8,  () => { endEl.classList.add('t0'); sfxRadio(); }],
+  [END + 1.4, () => { endEl.classList.add('t1'); sfxTitleLetters(12); }],
+  [END + 3.0, () => { endEl.classList.add('t2'); sfxWhoosh(); sfxShimmer(); }],
+  [END + 4.0, () => { endEl.classList.add('t3'); sfxSoft(); }],
+  [END + 6.2, () => { endEl.classList.add('t5'); sfxRadio(); }],
+  [MSG_TE + .4, () => { endEl.classList.add('t6'); sfxShimmer(); }],
+  [MSG_TE + 1.6, () => { endEl.classList.add('t7'); sfxRadioOut(); }],
+];
+CUES.sort((a, b) => a[0] - b[0]);
+
+let mode = 'idle', t0 = 0, T = 0, cueIdx = 0, last = performance.now(), typed = -1, capTyped = -1, msgTyped = -1, hiddenAt = 0;
+
+function setText(el, text, n){ el.textContent = text.slice(0, n); }
+// En iPhone el interruptor de silencio apaga Web Audio; estas dos medidas lo hacen sonar igual.
+// Mantener la pantalla encendida durante la animación (si el navegador lo permite)
+let wakeLock = null;
+function keepAwake(){
+  try { if (navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {}); } catch (e) {}
+}
+// Vibración en Android; en iPhone no existe y simplemente no pasa nada
+function vib(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+let unlockEl = null;
+function unlockAudio(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!unlockEl){
+    const n = 4410, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, n * 2, true);
+    unlockEl = new Audio(URL.createObjectURL(new Blob([buf], {type: 'audio/wav'})));
+    unlockEl.loop = true; unlockEl.setAttribute('playsinline', '');
+  }
+  const p = unlockEl.play(); if (p && p.catch) p.catch(() => {});
+}
+function start(){
+  unlockAudio();
+  audioInit();
+  A.on = !!A.ctx;
+  mode = 'play'; t0 = performance.now(); T = 0; cueIdx = 0; typed = -1; capTyped = -1; msgTyped = -1;
+  $('msg').textContent = '';
+  keepAwake();
+  back = []; front = []; shakes = []; snow = []; tops = [];
+  endEl.className = 'end'; fade.classList.remove('on'); dialog.classList.remove('show'); caption.classList.remove('show');
+  say.textContent = ''; cap1.textContent = ''; cap2.textContent = '';
+  intro.classList.add('gone');
+  if (A.on){
+    A.ctx.resume(); A.master.gain.setTargetAtTime(.9, A.ctx.currentTime, .05);
+    const t = A.ctx.currentTime;   // «clic» de consola al presionar
+    tone(1046, t, .06, 'square', .05); tone(1568, t + .06, .1, 'square', .04);
+  }
+}
+$('playSound').addEventListener('click', start);
+$('replay').addEventListener('click', start);
+// Si el navegador suspendió el audio, cualquier toque lo reactiva.
+document.addEventListener('pointerdown', () => { if (A.ctx && A.ctx.state !== 'running') A.ctx.resume(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ hiddenAt = performance.now(); if (A.ctx) A.ctx.suspend(); }
+  else { if (mode === 'play' && hiddenAt) t0 += performance.now() - hiddenAt; hiddenAt = 0; last = performance.now(); if (A.ctx) A.ctx.resume(); if (mode === 'play') keepAwake(); }
+});
+
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const C = now / 1000;
+  if (mode === 'play'){
+    T = (now - t0) / 1000;
+    while (cueIdx < CUES.length && CUES[cueIdx][0] <= T) CUES[cueIdx++][1](T);
+    // textos escritos a máquina
+    const nc = Math.floor(seg(T, .8, 2.2) * (CAP1.length + CAP2.length));
+    if (nc !== capTyped){
+      const full = CAP1 + CAP2;
+      if (nc > capTyped && nc > 0 && full[nc - 1] !== ' ') sfxType();
+      capTyped = nc; setText(cap1, CAP1, nc); setText(cap2, CAP2, Math.max(0, nc - CAP1.length));
+    }
+    const nm = Math.floor(seg(T, MSG_TS, MSG_TE) * MSG.length);
+    if (nm !== msgTyped){ if (nm > msgTyped && nm > 0 && MSG[nm - 1] !== ' ') sfxType(); msgTyped = nm; setText($('msg'), MSG, nm); }
+    const li = dlgAt(T);
+    if (li >= 0 && T < DLG_END + .5){
+      const L = DLG[li], n = Math.floor(seg(T, L.ts, L.te) * L.text.length), key = li * 1000 + n;
+      if (key !== typed){
+        if (li !== Math.floor(typed / 1000)){ $('tag').textContent = L.tag; dialog.classList.toggle('cmd', L.who === 'cmd'); }
+        if (key > typed && n > 0 && L.text[n - 1] !== ' ') sfxBlip(L.who === 'cmd');
+        typed = key; setText(say, L.text, n);
+      }
+    }
+    // sonido continuo
+    const sh = shipAt(T);
+    const edge = sh.vis ? clamp01(Math.min(sh.x + 100 - X0, X1 + 60 - sh.x) / 60) : 0;
+    setEngine(T < END ? Math.max(sh.lift, sh.rear) * edge : 0);
+  }
+  stepParts(back, dt); stepParts(front, dt); stepParts(tops, dt);
+  if (mode === 'play' && T >= END) drawEnd(T - END, C, dt);
+  else drawStory(mode === 'play' ? T : 0, C, dt);
+
+  // temblor de cámara
+  const a = (!RM && mode === 'play') ? shakeAmp(T) : 0;
+  if (a > .05){
+    const px = PX;
+    cv.style.transform = `translate(${((rand() * 2 - 1) * a * px).toFixed(1)}px, ${((rand() * 2 - 1) * a * px).toFixed(1)}px) scale(${1 + Math.min(a, 6) * .012})`;
+  } else if (cv.style.transform) cv.style.transform = '';
+  requestAnimationFrame(frame);
+}
+layout();
+let resizeTimer = 0;
+const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 120); };
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+
+// Atajo para revisar una escena concreta: index.html?t=15
+const jump = parseFloat(new URLSearchParams(location.search).get('t'));
+// Atajo para generar la imagen de vista previa (preview.png): index.html?t=13&og
+if (new URLSearchParams(location.search).has('og')) setTimeout(() => {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 630;
+  const g = c.getContext('2d'), s = Math.ceil(Math.max(1200 / W, 630 / H));
+  g.imageSmoothingEnabled = false;
+  g.drawImage(cv, Math.round((1200 - W * s) / 2), 630 - H * s, W * s, H * s);
+  document.body.setAttribute('data-og', c.toDataURL('image/png'));
+}, 900);
+if (jump >= 0){
+  const st = document.createElement('style');
+  st.textContent = '*{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}';
+  document.head.appendChild(st);
+  start(false); t0 -= jump * 1000; }
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
