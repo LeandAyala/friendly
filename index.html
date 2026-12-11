@@ -413,7 +413,7 @@ let X0 = 0, X1 = CW, Y0 = 0, Y1 = CH;   // límites del lienzo en coordenadas de
 const SX = 58, SY = GR - 41;           // posición de la nave aterrizada
 // El diálogo dura EXTRA segundos más que la coreografía original: durante ese tramo los personajes
 // y la nave se quedan quietos (FREEZE) y todo lo posterior se corre EXTRA segundos.
-const FREEZE = 18.6, EXTRA = 9.5;
+const FREEZE = 18.6, EXTRA = 11.8;
 const chor = T => T < FREEZE ? T : T < FREEZE + EXTRA ? FREEZE : T - EXTRA;
 const FLARE = 24.6 + EXTRA, END = FLARE + 1.6;   // llamarada de los propulsores y comienzo del cierre
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -981,12 +981,16 @@ function person(x, y, o, C){
   if (o.salute){
     R(1, -14 + b, 2, 5, P.armorD);
     R(2, -15 + b, 2, 1, P.boot);
+  } else if (o.gift){
+    // brazos estirados sosteniendo el regalo
+    R(1, -9 + b, 2, 3, P.armorD); R(2, -7 + b, 1, 1, P.boot);
+    giftParts(R, 2, -4 + b, false, 0, 0);
   } else {
     const sw = o.moving ? (lb > 0 ? 1 : 0) : 0;
     R(1 + sw, -9 + b, 2, 4, P.armorD);
     R(1 + sw, -5 + b, 2, 1, P.boot);
   }
-  if (!cmd) R(2, -7 + b, 4, 1, P.gun);
+  if (!cmd && !o.gift) R(2, -7 + b, 4, 1, P.gun);
   R(-2, -14 + b, 5, 4, P.helm);
   R(-1, -14 + b, 3, 1, P.helmL);
   R(-2, -11 + b, 5, 1, P.helmD);
@@ -1043,23 +1047,57 @@ function portrait(g, who, talk, C){
 }
 
 /* ───────────── El gatito negro del comandante ───────────── */
-// Baja de la nave por la rampa detrás del soldado, corre hasta el comandante, se le restriega en las botas
-// y en la última línea del diálogo salta a su hombro (con un corazón). Luego sube con él a la nave.
-const CAT_OUT = 11.5, CAT_DOWN = 12.3;    // baja por la rampa justo detrás del soldado
-const CAT_IN = 14.0, CAT_X = 22;          // llega a los pies del comandante (borde izquierdo del sprite)
-const CAT_JUMP = 23.9, CAT_UP = 24.35;    // salto al hombro, mientras el soldado dice la última línea
+// El soldado baja con un regalo, lo deja en el suelo tras decir «¡Feliz Navidad!» y de la caja sale el gatito.
+// Corre hasta el comandante, se le restriega en las botas y en la última línea del diálogo salta a su hombro
+// (con un corazón). Luego sube con él a la nave. Todos los tiempos son reales (el diálogo congela la coreografía).
+const GIFT_X = 41;                        // borde izquierdo de la caja en el suelo, justo delante del soldado
+const GIFT_DOWN = 15.9, GIFT_SET = 16.2, GIFT_OPEN = 16.6, LID_LAND = 17.0;
+const CAT_OUT = 16.85, CAT_LAND = 17.25;  // asoma la cabeza y salta fuera de la caja
+const CAT_IN = 18.1, CAT_X = 22;          // llega a los pies del comandante (borde izquierdo del sprite)
+const CAT_RUB = 21.6;                     // se restriega en sus botas mientras habla el comandante
+const CAT_JUMP = 26.3, CAT_UP = 26.75;    // salto al hombro, mientras el soldado dice la última línea
+function giftParts(R, gx, gy, open, lx, ly){
+  R(gx, gy - 4, 5, 4, '#c62f3f'); R(gx, gy - 1, 5, 1, '#8e1f30');
+  R(gx + 2, gy - 4, 1, 4, '#f2c14e');
+  if (open) R(gx, gy - 4, 5, 1, '#4a1020');   // interior de la caja
+  const x = gx + lx, y = gy - 4 + ly;          // tapa con moño
+  R(x, y - 1, 5, 1, '#e0435a'); R(x + 2, y - 1, 1, 1, '#f2c14e');
+  R(x + 1, y - 2, 1, 1, '#f2c14e'); R(x + 3, y - 2, 1, 1, '#f2c14e');
+}
+function drawGift(T){
+  if (T < GIFT_DOWN) return;
+  const parts = [], R = (x, y, w, h, c) => parts.push([x, y, w, h, c]);
+  const gy = Math.round(lerp(GR - 4, GR, eIOS(seg(T, GIFT_DOWN, GIFT_SET))));
+  const open = T >= GIFT_OPEN, p = seg(T, GIFT_OPEN, LID_LAND);
+  // la tapa salta hacia la derecha y cae junto a la caja
+  const lx = Math.round(p * 7), ly = Math.round(p * 4 - Math.sin(p * Math.PI) * 9);
+  giftParts(R, GIFT_X, gy, open, lx, ly);
+  ctx.fillStyle = OUT;
+  for (const q of parts) ctx.fillRect(q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2);
+  for (const q of parts){ ctx.fillStyle = q[4]; ctx.fillRect(q[0], q[1], q[2], q[3]); }
+}
+function giftPop(){
+  // confeti y chispas al abrirse la caja
+  const cols = ['#ff4f7b', '#ffd166', '#7dff9a', '#8ff6ff', '#ffffff'];
+  for (let i = 0; i < 26; i++) front.push({type:'confetti', x: GIFT_X + 2 + (rand() - .5) * 4, y: GR - 5, vx: (rand() - .5) * 40, vy: -25 - rand() * 35, g: 60, drag: .4, age: 0, life: .9 + rand() * .7, c: cols[i % cols.length]});
+}
 const HEART_LIFE = 1.9;
 const CATC = {K:'#17131f', r:'#8279b0', Y:'#ffd84a', c:'#d23b3b', b:'#f2c14e', P:'#e58aa8'};
 const CAT_SIT = ['.....r.r', '.....KKK', '.....YKY', '.....cbc', '...KKKK.', '..KKKKK.', '..KKKKKK'];
 const CAT_RUN = ['......r.r', '......KKY', '.KKKKKcKK', '..KKKKK..'];
 const CAT_LEGS = {a:'..K...K..', b:'...K.K...', j:'.K.....K.'};
 function catAt(T, C){
-  if (T < CAT_OUT) return null;
-  if (T < CAT_DOWN){ const r = rampWalk(seg(T, CAT_OUT, CAT_DOWN), false); return {pose:'run', x: r.x - 4, y: r.y, dir: -1, ramp: true}; }
-  if (T < CAT_IN) return {pose:'run', x: lerp(TIPX - 4, CAT_X, eIOS(seg(T, CAT_DOWN, CAT_IN))), y: GR, dir: -1};
+  if (T < GIFT_OPEN) return null;
+  // asoma desde dentro de la caja (lo que queda bajo el borde no se dibuja)
+  if (T < CAT_OUT) return {pose:'sit', x: GIFT_X - 2, y: GR + 4 - Math.round(eOutC(seg(T, GIFT_OPEN, CAT_OUT)) * 5), dir: -1, clipY: GR - 4};
+  if (T < CAT_LAND){
+    const p = seg(T, CAT_OUT, CAT_LAND);
+    return {pose:'jump', x: lerp(GIFT_X - 2, GIFT_X - 11, p), y: lerp(GR - 3, GR, p) - Math.sin(p * Math.PI) * 8, dir: -1};
+  }
+  if (T < CAT_IN) return {pose:'run', x: lerp(GIFT_X - 11, CAT_X, eIOS(seg(T, CAT_LAND, CAT_IN))), y: GR, dir: -1};
   if (T < CAT_JUMP - .45){
-    if (T > 19.6 && T < 21){   // se restriega en las botas del comandante y vuelve a su sitio
-      const p = seg(T, 19.6, 21);
+    if (T > CAT_RUB && T < CAT_RUB + 1.4){   // se restriega en las botas del comandante y vuelve a su sitio
+      const p = seg(T, CAT_RUB, CAT_RUB + 1.4);
       return {pose:'walk', x: CAT_X + Math.sin(p * Math.PI) * 5, y: GR, dir: p < .5 ? 1 : -1};
     }
     return {pose:'sit', x: CAT_X, y: GR, dir: 1};
@@ -1104,6 +1142,7 @@ function drawCat(k, C){
     const ch = rows[ry][rx], c = CATC[ch];
     if (!c) continue;
     const px = k.dir === 1 ? x + rx : x + w - 1 - rx, py = y - h + ry;
+    if (k.clipY !== undefined && py >= k.clipY) continue;
     ctx.fillStyle = c; ctx.fillRect(px, py, 1, 1);
     if (ch === 'Y' || ch === 'b') GLOWQ.push({x: px, y: py, w: 1, h: 1, c, clip: k.ramp});   // ojos y cascabel brillan de noche
   }
@@ -1192,7 +1231,7 @@ function rampWalk(p, up){
 }
 function pilotAt(T){
   T = chor(T);
-  const o = {kind:'pil', dir:-1, moving:false, ramp:false, y:GR};
+  const o = {kind:'pil', dir:-1, moving:false, ramp:false, y:GR, gift: T < GIFT_DOWN};   // baja con el regalo en las manos
   if (T < 10.8 || T >= 20.9) return null;
   if (T < 11.9){ Object.assign(o, rampWalk(seg(T, 10.8, 11.9), false), {moving:true, ramp:true}); }
   else if (T < 12.6){ o.x = lerp(TIPX, 48, seg(T, 11.9, 12.6)); o.moving = true; }
@@ -1334,6 +1373,8 @@ function drawParts(arr, glow){
       ctx.fillRect(p.x | 0, p.y | 0, 1, 1);
     } else if (p.type === 'smoke' || p.type === 'dust'){
       if (!glow) ditherDisc(p.x, p.y, lerp(p.r0, p.r1, eOutC(k)), p.c, p.d * (1 - k));
+    } else if (p.type === 'confetti'){
+      if (glow){ ctx.fillStyle = p.c; ctx.fillRect(p.x | 0, p.y | 0, 1, (p.age * 9 | 0) % 2 + 1); }
     } else if (p.type === 'breath' || p.type === 'steam'){
       if (glow) ditherDisc(p.x, p.y, lerp(p.r0, p.r1, eOutC(k)), p.c, p.d * (1 - k));
     }
@@ -1582,6 +1623,7 @@ function drawStory(T, C, dt){
   }
   const kitty = mode === 'play' ? catAt(T, C) : null;
   if (kitty) drawCat(kitty, C);
+  if (mode === 'play') drawGift(T);
   drawParts(front, false);
 
   // ── noche: a partir de aquí sólo lo que emite luz ──
@@ -1843,9 +1885,10 @@ const faceG = $('face').getContext('2d');
 const caption = $('caption'), cap1 = $('cap1'), cap2 = $('cap2');
 // Diálogo: quién habla, texto, y tramo en que se escribe (ts→te). La línea queda visible hasta la siguiente.
 const DLG = [
-  {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Comandante Gerardo, es momento de irnos. La misión aquí ha terminado.', ts:14.2, te:17.4},
-  {who:'cmd', tag:'Cmdte. Gerardo', text:'Hemos hecho un gran trabajo, soldado. Es hora de otra gran conquista.', ts:18.8, te:22.2},
-  {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Así es, comandante. Un nuevo planeta nos espera. Vamos a bordo.', ts:23.5, te:26.3},
+  {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'¡Feliz Navidad, comandante Gerardo!', ts:14.2, te:15.8},
+  {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Es momento de irnos. La misión aquí ha terminado.', ts:17.5, te:19.7},
+  {who:'cmd', tag:'Cmdte. Gerardo', text:'Hemos hecho un gran trabajo, soldado. Es hora de otra gran conquista.', ts:21.0, te:24.4},
+  {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Así es, comandante. Un nuevo planeta nos espera. Vamos a bordo.', ts:25.7, te:28.5},
 ];
 const MSG = 'INFORME FINAL · Misión 2026: cumplida. Bajas: ninguna. Moral de la tripulación: alta, gracias a su liderazgo. Próximo destino: 2027. Orden directa: descansar y celebrar la Navidad con los suyos.';
 const MSG_TS = END + 7.0, MSG_TE = END + 15.5;
@@ -1878,9 +1921,9 @@ const CUES = [
   [9.2,  () => sfxHydraulic(1.4)],
   [10.6, () => sfxBoom(0, 1, .7)],
   [13.9, () => { dialog.classList.add('show'); sfxRadio(); }],
-  [DLG[1].ts - .3, () => sfxRadio()],
-  [DLG[2].ts - .3, () => sfxRadio()],
-  [CAT_IN + .3, () => sfxMeow()],
+  ...DLG.slice(1).map(l => [l.ts - .3, () => sfxRadio()]),
+  [GIFT_OPEN, () => { giftPop(); sfxSoft(); }],
+  [CAT_OUT, () => sfxMeow()],
   [CAT_UP, () => { sfxMeow(1.15); sfxSoft(); vib(30); }],
   [DLG_END, () => { dialog.classList.remove('show'); sfxRadioOut(); }],
   [22.1 + EXTRA, () => sfxHydraulic(1.0)],
