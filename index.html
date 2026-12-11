@@ -339,7 +339,7 @@ canvas{
 </head>
 <body>
 <main class="stage" id="stage">
-  <canvas id="scene" width="180" height="320" role="img" aria-label="Animación pixel art: una nave llega a una estación espacial helada a rescatar al comandante Gerardo."></canvas>
+  <canvas id="scene" width="180" height="320" role="img" aria-label="Animación pixel art: una nave llega a una estación espacial helada a rescatar al comandante Gerardo y a su gatito negro."></canvas>
   <div class="fx" aria-hidden="true"></div>
 
   <div class="core">
@@ -1041,6 +1041,95 @@ function portrait(g, who, talk, C){
   for (const p of parts){ g.fillStyle = p[4]; g.fillRect(p[0], p[1], p[2], p[3]); }
   if (!cmd){ g.fillStyle = Math.sin(C * 5) > 0 ? '#ffd166' : P.accent; g.fillRect(16, 0, 1, 1); }   // luz de la antena
 }
+
+/* ───────────── El gatito negro del comandante ───────────── */
+// Baja de la nave por la rampa detrás del soldado, corre hasta el comandante, se le restriega en las botas
+// y en la última línea del diálogo salta a su hombro (con un corazón). Luego sube con él a la nave.
+const CAT_OUT = 11.5, CAT_DOWN = 12.3;    // baja por la rampa justo detrás del soldado
+const CAT_IN = 14.0, CAT_X = 22;          // llega a los pies del comandante (borde izquierdo del sprite)
+const CAT_JUMP = 23.9, CAT_UP = 24.35;    // salto al hombro, mientras el soldado dice la última línea
+const HEART_LIFE = 1.9;
+const CATC = {K:'#17131f', r:'#8279b0', Y:'#ffd84a', c:'#d23b3b', b:'#f2c14e', P:'#e58aa8'};
+const CAT_SIT = ['.....r.r', '.....KKK', '.....YKY', '.....cbc', '...KKKK.', '..KKKKK.', '..KKKKKK'];
+const CAT_RUN = ['......r.r', '......KKY', '.KKKKKcKK', '..KKKKK..'];
+const CAT_LEGS = {a:'..K...K..', b:'...K.K...', j:'.K.....K.'};
+function catAt(T, C){
+  if (T < CAT_OUT) return null;
+  if (T < CAT_DOWN){ const r = rampWalk(seg(T, CAT_OUT, CAT_DOWN), false); return {pose:'run', x: r.x - 4, y: r.y, dir: -1, ramp: true}; }
+  if (T < CAT_IN) return {pose:'run', x: lerp(TIPX - 4, CAT_X, eIOS(seg(T, CAT_DOWN, CAT_IN))), y: GR, dir: -1};
+  if (T < CAT_JUMP - .45){
+    if (T > 19.6 && T < 21){   // se restriega en las botas del comandante y vuelve a su sitio
+      const p = seg(T, 19.6, 21);
+      return {pose:'walk', x: CAT_X + Math.sin(p * Math.PI) * 5, y: GR, dir: p < .5 ? 1 : -1};
+    }
+    return {pose:'sit', x: CAT_X, y: GR, dir: 1};
+  }
+  if (T < CAT_JUMP) return {pose:'crouch', x: CAT_X, y: GR, dir: 1};
+  const cm = cmdAt(T);
+  if (!cm) return null;
+  const b = cm.moving && Math.abs(Math.cos(C * 9)) > .8 ? -1 : 0;
+  const sx = cm.dir === 1 ? cm.x - 9 : cm.x + 1, sy = cm.y - 10 + b;
+  if (T < CAT_UP){
+    const p = seg(T, CAT_JUMP, CAT_UP);
+    return {pose:'jump', x: lerp(CAT_X, sx, p), y: lerp(GR, sy, p) - Math.sin(p * Math.PI) * 10, dir: 1};
+  }
+  return {pose:'perch', x: sx, y: sy, dir: cm.dir, ramp: cm.ramp};
+}
+function drawCat(k, C){
+  const x = Math.round(k.x), y = Math.round(k.y);
+  let rows;
+  if (k.pose === 'sit' || k.pose === 'perch'){
+    rows = CAT_SIT.slice();
+    // cola que se mece; de vez en cuando parpadea
+    const up = Math.sin(C * 2.6) > 0;
+    const tail = up ? [[1, 3, 'r'], [1, 4, 'K'], [2, 4, 'K']] : [[0, 6, 'r'], [1, 6, 'K'], [1, 5, 'K']];
+    rows = rows.map(r => r.split(''));
+    for (const [tx, ty, ch] of tail) rows[ty][tx] = ch;
+    if ((C % 3.1) < .15){ rows[2][5] = 'K'; rows[2][7] = 'K'; }
+  } else {
+    rows = CAT_RUN.map(r => r.split(''));
+    rows[1][0] = Math.sin(C * 10) > 0 ? 'r' : '.';   // punta de la cola
+    if (k.pose === 'crouch'){ if (Math.floor(C * 12) % 2) rows[1][0] = 'r'; }
+    else rows.push(CAT_LEGS[k.pose === 'jump' ? 'j' : Math.floor(C * (k.pose === 'run' ? 14 : 8)) % 2 ? 'a' : 'b'].split(''));
+  }
+  const h = rows.length, w = rows[0].length;
+  // luz de luna en el lomo: así el gato negro se distingue sobre la capa y la armadura oscuras
+  for (let ry = 0; ry < h; ry++) for (let rx = 0; rx < w; rx++)
+    if (rows[ry][rx] === 'K' && (ry === 0 || !CATC[rows[ry - 1][rx]])) rows[ry][rx] = 'r';
+  if (k.pose !== 'perch' && k.pose !== 'jump' && !k.ramp){
+    ctx.globalAlpha = .3; ctx.fillStyle = '#4a5c8c'; ctx.fillRect(x + 1, GR - 1, w - 1, 2); ctx.globalAlpha = 1;
+  }
+  if (k.ramp){ ctx.save(); ctx.beginPath(); ctx.rect(X0, Y0, SX + 15 - X0, H); ctx.clip(); }
+  for (let ry = 0; ry < h; ry++) for (let rx = 0; rx < w; rx++){
+    const ch = rows[ry][rx], c = CATC[ch];
+    if (!c) continue;
+    const px = k.dir === 1 ? x + rx : x + w - 1 - rx, py = y - h + ry;
+    ctx.fillStyle = c; ctx.fillRect(px, py, 1, 1);
+    if (ch === 'Y' || ch === 'b') GLOWQ.push({x: px, y: py, w: 1, h: 1, c, clip: k.ramp});   // ojos y cascabel brillan de noche
+  }
+  if (k.ramp) ctx.restore();
+}
+const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+const HEART_S = ['.X.X.', 'XXXXX', '.XXX.', '..X..'];
+function drawHeart(cx, y0, e){
+  const p = e / HEART_LIFE, sh = e < .12 ? HEART_S : HEART, w = sh[0].length, h = sh.length;
+  const x = Math.round(cx - w / 2 + Math.sin(e * 4) * 1.2), y = Math.round(y0 - h - eOutC(p) * 14);
+  const a = p < .45 ? 1 : 1 - (p - .45) / .55;   // se desvanece con tramado, como el resto del pixel art
+  const on = (px, py) => bay(px + OX, py + OY) < a;
+  ctx.fillStyle = OUT;
+  for (let ry = 0; ry < h; ry++) for (let rx = 0; rx < w; rx++) if (sh[ry][rx] === 'X'){
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]){
+      const nx = rx + dx, ny = ry + dy;
+      if (!sh[ny] || sh[ny][nx] !== 'X'){ const px = x + nx, py = y + ny; if (on(px, py)) ctx.fillRect(px, py, 1, 1); }
+    }
+  }
+  for (let ry = 0; ry < h; ry++) for (let rx = 0; rx < w; rx++) if (sh[ry][rx] === 'X'){
+    const px = x + rx, py = y + ry;
+    if (!on(px, py)) continue;
+    ctx.fillStyle = (rx === 1 && ry === 1) || (rx === 2 && ry === 1 && w > 5) ? '#ffd0da' : ry >= h - 2 ? '#d8305c' : '#ff4f7b';
+    ctx.fillRect(px, py, 1, 1);
+  }
+}
 function personShadow(x){
   ctx.globalAlpha = .3; ctx.fillStyle = '#4a5c8c';
   ctx.fillRect(Math.round(x) - 4, GR - 1, 9, 2);
@@ -1491,6 +1580,8 @@ function drawStory(T, C, dt){
     else person(o.x, o.y, o, C);
     spawnBreath(o, C);
   }
+  const kitty = mode === 'play' ? catAt(T, C) : null;
+  if (kitty) drawCat(kitty, C);
   drawParts(front, false);
 
   // ── noche: a partir de aquí sólo lo que emite luz ──
@@ -1503,6 +1594,7 @@ function drawStory(T, C, dt){
     ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, q.w, q.h);
     if (q.clip) ctx.restore();
   }
+  if (kitty && T >= CAT_UP && T < CAT_UP + HEART_LIFE) drawHeart(kitty.x + 4, kitty.y - 8, T - CAT_UP);
   const li = mode === 'play' ? dlgAt(T) : -1;
   if (li >= 0 && T < DLG_END){ const sp = DLG[li].who === 'cmd' ? cm : pl; if (sp) talkBubble(sp.x, C); }
   drawParts(front, true);
@@ -1692,6 +1784,16 @@ function sfxSoft(){
   const t = A.ctx.currentTime;
   bell(NOTE('E6'), t, .05); bell(NOTE('G6'), t + .09, .045);
 }
+function sfxMeow(pitch = 1){
+  // maullido corto: diente de sierra filtrado que sube y baja
+  if (!A.on) return;
+  const c = A.ctx, t = c.currentTime, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 2.2;
+  o.frequency.setValueAtTime(560 * pitch, t); o.frequency.exponentialRampToValueAtTime(880 * pitch, t + .16); o.frequency.exponentialRampToValueAtTime(500 * pitch, t + .5);
+  f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(1900, t + .18); f.frequency.exponentialRampToValueAtTime(700, t + .5);
+  env(g, t, .05, .07, .48);
+  o.connect(f); f.connect(g); g.connect(A.master); o.start(t); o.stop(t + .6);
+}
 function setEngine(level){
   if (!A.on) return;
   const t = A.ctx.currentTime;
@@ -1778,6 +1880,8 @@ const CUES = [
   [13.9, () => { dialog.classList.add('show'); sfxRadio(); }],
   [DLG[1].ts - .3, () => sfxRadio()],
   [DLG[2].ts - .3, () => sfxRadio()],
+  [CAT_IN + .3, () => sfxMeow()],
+  [CAT_UP, () => { sfxMeow(1.15); sfxSoft(); vib(30); }],
   [DLG_END, () => { dialog.classList.remove('show'); sfxRadioOut(); }],
   [22.1 + EXTRA, () => sfxHydraulic(1.0)],
   [23.1 + EXTRA, () => sfxBoom(0, 1, .7)],
