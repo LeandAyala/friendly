@@ -101,7 +101,7 @@ canvas{
 .dialog.cmd .tag{background:#9fb06f}
 /* Retrato de quien habla: el comandante a la izquierda y el soldado a la derecha, como están en la escena. */
 .dialog .row{display:flex;align-items:flex-start;gap:3.4cqw;flex-direction:row-reverse}
-.dialog.cmd .row{flex-direction:row}
+.dialog.cmd .row,.dialog.cat .row{flex-direction:row}
 .dialog .face{
   flex:none;width:19.2cqw;height:19.2cqw;
   position:static;transform:none;
@@ -110,6 +110,10 @@ canvas{
   box-shadow:0 0 0 .6cqw #1b1240;
 }
 .dialog.cmd .face{border-color:#9fb06f}
+.dialog.cat .tag{background:#ff7a9a}
+.dialog.cat .face{border-color:#ff7a9a}
+.dialog .say .heart{display:inline-block;width:5.6cqw;height:4.8cqw;margin-left:1.4cqw;vertical-align:-.4cqw;animation:heartpop .4s steps(3)}
+@keyframes heartpop{0%{transform:scale(1.8)}100%{transform:none}}
 .dialog .say{flex:1;margin:0;font:6.4cqw/1.02 var(--f-term);min-height:4lh;color:var(--ink)}
 .caret{display:inline-block;width:2.6cqw;height:5.2cqw;background:var(--gold);margin-left:1cqw;vertical-align:-.4cqw;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -430,7 +434,7 @@ let X0 = 0, X1 = CW, Y0 = 0, Y1 = CH;   // límites del lienzo en coordenadas de
 const SX = 58, SY = GR - 41;           // posición de la nave aterrizada
 // El diálogo dura EXTRA segundos más que la coreografía original: durante ese tramo los personajes
 // y la nave se quedan quietos (FREEZE) y todo lo posterior se corre EXTRA segundos.
-const FREEZE = 18.6, EXTRA = 11.8;
+const FREEZE = 18.6, EXTRA = 15.2;
 const chor = T => T < FREEZE ? T : T < FREEZE + EXTRA ? FREEZE : T - EXTRA;
 const FLARE = 24.6 + EXTRA, END = FLARE + 1.6;   // llamarada de los propulsores y comienzo del cierre
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1029,7 +1033,19 @@ function portrait(g, who, talk, C){
   const R = (x, y, w, h, c) => parts.push([x, y, w, h, c]);
   const blink = (C % 3.4) < .14;
   const mouth = talk && Math.floor(C * 10) % 2 === 0;
-  if (cmd){
+  if (who === 'cat'){
+    const K = '#17131f', L = '#8279b0', Y = '#ffd84a', PK = '#e58aa8';
+    R(4, 19, 16, 5, K); R(5, 19, 3, 1, L); R(16, 19, 3, 1, L);
+    R(5, 3, 2, 5, K); R(7, 5, 2, 3, K); R(17, 3, 2, 5, K); R(15, 5, 2, 3, K);
+    R(5, 3, 1, 1, L); R(18, 3, 1, 1, L); R(6, 5, 1, 2, PK); R(17, 5, 1, 2, PK);
+    R(6, 7, 12, 1, K); R(5, 8, 14, 8, K); R(6, 16, 12, 1, K); R(7, 7, 4, 1, L); R(13, 7, 4, 1, L);
+    if (blink){ R(8, 12, 3, 1, Y); R(13, 12, 3, 1, Y); }
+    else { R(8, 10, 3, 3, Y); R(9, 10, 1, 3, OUT); R(13, 10, 3, 3, Y); R(14, 10, 1, 3, OUT); R(8, 10, 1, 1, '#fff3b0'); R(13, 10, 1, 1, '#fff3b0'); }
+    R(11, 13, 2, 1, PK);
+    if (mouth) R(10, 14, 4, 2, '#5a1a2a'); else R(11, 14, 2, 1, '#3a2a3a');
+    R(1, 13, 4, 1, L); R(19, 13, 4, 1, L); R(1, 15, 4, 1, L); R(19, 15, 4, 1, L);
+    R(7, 17, 10, 2, '#d23b3b'); R(11, 18, 2, 2, '#f2c14e');
+  } else if (cmd){
     R(1, 19, 22, 5, P.cape); R(1, 20, 2, 4, P.capeL); R(21, 20, 2, 4, P.capeL);
     R(3, 18, 18, 6, P.armor); R(9, 17, 6, 3, P.armorD);
     R(2, 17, 6, 4, P.armorL); R(16, 17, 6, 4, P.armorL);
@@ -1060,7 +1076,7 @@ function portrait(g, who, talk, C){
   g.fillStyle = OUT;
   for (const p of parts) g.fillRect(p[0] - 1, p[1] - 1, p[2] + 2, p[3] + 2);
   for (const p of parts){ g.fillStyle = p[4]; g.fillRect(p[0], p[1], p[2], p[3]); }
-  if (!cmd){ g.fillStyle = Math.sin(C * 5) > 0 ? '#ffd166' : P.accent; g.fillRect(16, 0, 1, 1); }   // luz de la antena
+  if (who === 'pil'){ g.fillStyle = Math.sin(C * 5) > 0 ? '#ffd166' : P.accent; g.fillRect(16, 0, 1, 1); }   // luz de la antena
 }
 
 /* ───────────── El gatito negro del comandante ───────────── */
@@ -1098,7 +1114,7 @@ function giftPop(){
   const cols = ['#ff4f7b', '#ffd166', '#7dff9a', '#8ff6ff', '#ffffff'];
   for (let i = 0; i < 26; i++) front.push({type:'confetti', x: GIFT_X + 2 + (rand() - .5) * 4, y: GR - 5, vx: (rand() - .5) * 40, vy: -25 - rand() * 35, g: 60, drag: .4, age: 0, life: .9 + rand() * .7, c: cols[i % cols.length]});
 }
-const HEART_LIFE = 1.9;
+const HEART_LIFE = 1.9, HEART_T = 32.1;   // el corazón sale al terminar los maullidos
 const CATC = {K:'#17131f', r:'#8279b0', Y:'#ffd84a', c:'#d23b3b', b:'#f2c14e', P:'#e58aa8'};
 const CAT_SIT = ['.....r.r', '.....KKK', '.....YKY', '.....cbc', '...KKKK.', '..KKKKK.', '..KKKKKK'];
 const CAT_RUN = ['......r.r', '......KKY', '.KKKKKcKK', '..KKKKK..'];
@@ -1653,9 +1669,12 @@ function drawStory(T, C, dt){
     ctx.fillStyle = q.c; ctx.fillRect(q.x, q.y, q.w, q.h);
     if (q.clip) ctx.restore();
   }
-  if (kitty && T >= CAT_UP && T < CAT_UP + HEART_LIFE) drawHeart(kitty.x + 4, kitty.y - 8, T - CAT_UP);
+  if (kitty && T >= HEART_T && T < HEART_T + HEART_LIFE) drawHeart(kitty.x + 4, kitty.y - 8, T - HEART_T);
   const li = mode === 'play' ? dlgAt(T) : -1;
-  if (li >= 0 && T < DLG_END){ const sp = DLG[li].who === 'cmd' ? cm : pl; if (sp) talkBubble(sp.x, C); }
+  if (li >= 0 && T < DLG_END){
+    const who = DLG[li].who, sp = who === 'cmd' ? cm : who === 'cat' ? (kitty && T < HEART_T ? {x: kitty.x + 4} : null) : pl;
+    if (sp) talkBubble(sp.x, C);
+  }
   drawParts(front, true);
   spawnSteam(sh, T, dt);
   drawParts(tops, true);
@@ -1913,6 +1932,7 @@ const DLG = [
   {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Es momento de irnos. La misión aquí ha terminado.', ts:17.5, te:19.7},
   {who:'cmd', tag:'Cmdte. Gerardo', text:'Hemos hecho un gran trabajo, soldado. Es hora de otra gran conquista.', ts:21.0, te:24.4},
   {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Así es, comandante. Un nuevo planeta nos espera. Vamos a bordo.', ts:25.7, te:28.5},
+  {who:'cat', tag:'Gatito de Gerardo', text:'¡Miau! Miau, miau… ¡Miaaau!', ts:29.8, te:31.9, heart:true},
 ];
 // Informe final: cada objetivo se escribe en su línea y, al terminar, su casilla queda marcada.
 const REPORT = [
@@ -1984,7 +2004,8 @@ const CUES = [
   ...DLG.slice(1).map(l => [l.ts - .3, () => sfxRadio()]),
   [GIFT_OPEN, () => { giftPop(); sfxSoft(); }],
   [CAT_OUT, () => sfxMeow()],
-  [CAT_UP, () => { sfxMeow(1.15); sfxSoft(); vib(30); }],
+  [CAT_UP, () => sfxBoom(0, .3, .2)],
+  [HEART_T, () => { sfxSoft(); vib(30); }],
   [DLG_END, () => { dialog.classList.remove('show'); sfxRadioOut(); }],
   [22.1 + EXTRA, () => sfxHydraulic(1.0)],
   [23.1 + EXTRA, () => sfxBoom(0, 1, .7)],
@@ -2072,10 +2093,17 @@ function frame(now){
     if (li >= 0 && T < DLG_END + .5){
       const L = DLG[li], n = Math.floor(seg(T, L.ts, L.te) * L.text.length), key = li * 1000 + n;
       if (key !== typed){
-        if (li !== Math.floor(typed / 1000)){ $('tag').textContent = L.tag; dialog.classList.toggle('cmd', L.who === 'cmd'); }
-        if (key > typed && n > 0 && L.text[n - 1] !== ' ') sfxBlip(L.who === 'cmd');
+        if (li !== Math.floor(typed / 1000)){ $('tag').textContent = L.tag; dialog.classList.toggle('cmd', L.who === 'cmd'); dialog.classList.toggle('cat', L.who === 'cat'); }
+        if (key > typed && n > 0){
+          const ch = L.text[n - 1];
+          if (L.who === 'cat'){ if (ch === 'M' || ch === 'm') sfxMeow(.9 + rand() * .35); }   // un maullido por cada «miau»
+          else if (ch !== ' ') sfxBlip(L.who === 'cmd');
+        }
         typed = key; setText(say, L.text, n);
       }
+      // corazón al final de la línea del gato
+      if (L.heart && T >= HEART_T && !say.querySelector('.heart'))
+        say.insertAdjacentHTML('beforeend', '<svg class="heart" viewBox="0 0 7 6" aria-hidden="true"><path fill="#ff4f7b" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#ffd0da" d="M1 1h1v1H1z"/></svg>');
       portrait(faceG, L.who, T >= L.ts && T < L.te, C);
     }
     // sonido continuo
