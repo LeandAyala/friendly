@@ -192,7 +192,23 @@ canvas{
   font:2.1cqw/1 var(--f-pixel);letter-spacing:.06em;
   padding:1.6cqw 2.2cqw;box-shadow:.6cqw .6cqw 0 #1b1240;
 }
-.end .msg-text{margin:0;font:5.2cqw/1.08 var(--f-term);color:var(--ink);min-height:7lh}
+/* Informe final: lista de objetivos que se van escribiendo y marcando como cumplidos */
+.end .rep-title{margin:0 0 2.6cqw;font:2.6cqw/1.4 var(--f-pixel);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.end .obj{list-style:none;margin:0;padding:0;display:grid;gap:1.6cqw;font:4.9cqw/1.04 var(--f-term);color:var(--ink)}
+.end .obj li{display:flex;gap:2.4cqw;align-items:flex-start;visibility:hidden}
+.end .obj li.on{visibility:visible}
+.end .obj .box{
+  flex:none;width:3.8cqw;height:3.8cqw;margin-top:.5cqw;
+  border:.6cqw solid var(--steel);display:grid;place-items:center;
+}
+.end .obj .box svg{width:100%;height:100%;fill:#1a0f2e;visibility:hidden}
+.end .obj li.done .box{background:#5dff8a;border-color:#5dff8a;box-shadow:0 0 2cqw rgba(93,255,138,.55);animation:tick .35s steps(3)}
+.end .obj li.done .box svg{visibility:visible}
+.end .obj li.done .t{color:#c8ffd8}
+.end .obj .g{visibility:hidden}
+.end .obj .caret{display:none;width:2cqw;height:4cqw}
+.end .obj li.cur .caret{display:inline-block}
+@keyframes tick{0%{transform:scale(1.6)}100%{transform:none}}
 .end .sign{margin:2.4cqw 0 0;text-align:right;font:2.3cqw/1.4 var(--f-pixel);color:var(--gold);opacity:0;transition:opacity 1s}
 .end.t6 .sign{opacity:1}
 .end.t6 .msg .caret{visibility:hidden}
@@ -369,8 +385,9 @@ canvas{
       </div>
       <section class="msg" aria-live="polite">
         <span class="tag">Transmisión personal</span>
-        <p class="msg-text"><span id="msg"></span><span class="caret" aria-hidden="true"></span></p>
-        <p class="sign">— Tu amigo secreto</p>
+        <p class="rep-title">Informe final</p>
+        <ul class="obj" id="report"></ul>
+        <p class="sign">Misión cumplida</p>
       </section>
       <button class="btn alt" id="replay" type="button">
         <span class="edge"><span class="face">
@@ -1055,7 +1072,7 @@ const GIFT_DOWN = 15.9, GIFT_SET = 16.2, GIFT_OPEN = 16.6, LID_LAND = 17.0;
 const CAT_OUT = 16.85, CAT_LAND = 17.25;  // asoma la cabeza y salta fuera de la caja
 const CAT_IN = 18.1, CAT_X = 22;          // llega a los pies del comandante (borde izquierdo del sprite)
 const CAT_RUB = 21.6;                     // se restriega en sus botas mientras habla el comandante
-const CAT_JUMP = 26.3, CAT_UP = 26.75;    // salto al hombro, mientras el soldado dice la última línea
+const CAT_JUMP = 28.95, CAT_UP = 29.4;    // salto al hombro justo al terminar la última línea del diálogo (te = 28.5)
 function giftParts(R, gx, gy, open, lx, ly){
   R(gx, gy - 4, 5, 4, '#c62f3f'); R(gx, gy - 1, 5, 1, '#8e1f30');
   R(gx + 2, gy - 4, 1, 4, '#f2c14e');
@@ -1821,6 +1838,13 @@ function sfxShimmer(){
   const t = A.ctx.currentTime;
   ['C6','E6','G6','C7','E7','G7','C8'].forEach((n, i) => bell(NOTE(n), t + i * .06, .05));
 }
+function sfxCheck(i){
+  // «objetivo cumplido»: dos notas que suben un poco con cada casilla
+  if (!A.on) return;
+  const t = A.ctx.currentTime, sc = ['C6','D6','E6','G6','A6','C7'];
+  tone(NOTE(sc[i % 6]), t, .08, 'square', .035); tone(NOTE(sc[(i + 2) % 6]) * (i + 2 >= 6 ? 2 : 1), t + .08, .16, 'square', .03);
+  bell(NOTE(sc[(i + 2) % 6]) * 2, t + .08, .03);
+}
 function sfxSoft(){
   if (!A.on) return;
   const t = A.ctx.currentTime;
@@ -1890,8 +1914,44 @@ const DLG = [
   {who:'cmd', tag:'Cmdte. Gerardo', text:'Hemos hecho un gran trabajo, soldado. Es hora de otra gran conquista.', ts:21.0, te:24.4},
   {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Así es, comandante. Un nuevo planeta nos espera. Vamos a bordo.', ts:25.7, te:28.5},
 ];
-const MSG = 'INFORME FINAL · Misión 2026: cumplida. Bajas: ninguna. Moral de la tripulación: alta, gracias a su liderazgo. Próximo destino: 2027. Orden directa: descansar y celebrar la Navidad con los suyos.';
-const MSG_TS = END + 7.0, MSG_TE = END + 15.5;
+// Informe final: cada objetivo se escribe en su línea y, al terminar, su casilla queda marcada.
+const REPORT = [
+  'Misión 2026: cumplida',
+  'Bajas: ninguna',
+  'Moral de la tripulación: alta, gracias a su liderazgo',
+  'Próximo destino: 2027',
+  'Orden directa: descansar y celebrar la Navidad con los suyos',
+];
+const MSG_TS = END + 7.0, REP_CPS = 22, REP_GAP = .5;
+const REP = [];
+{
+  let t = MSG_TS;
+  const ul = $('report');
+  for (const text of REPORT){
+    const d = text.length / REP_CPS;
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="box"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM0 3h1v1H0zM1 4h1v1H1zM3 4h1v1H3zM2 5h1v1H2z"/></svg></span><span><span class="t"></span><span class="caret" aria-hidden="true"></span><span class="g"></span></span>';
+    ul.appendChild(li);
+    REP.push({text, ts: t, te: t + d, li, t: li.querySelector('.t'), g: li.querySelector('.g'), n: -1, done: false});
+    t += d + REP_GAP;
+  }
+}
+const MSG_TE = REP[REP.length - 1].te;
+function resetReport(){ for (const it of REP){ it.n = -1; it.done = false; it.li.className = ''; it.t.textContent = ''; it.g.textContent = it.text; } }
+resetReport();
+function stepReport(T){
+  for (let i = 0; i < REP.length; i++){
+    const it = REP[i], n = Math.floor(seg(T, it.ts, it.te) * it.text.length);
+    if (n !== it.n){
+      if (n > it.n && n > 0 && it.text[n - 1] !== ' ') sfxType();
+      it.n = n; it.t.textContent = it.text.slice(0, n); it.g.textContent = it.text.slice(n);
+    }
+    const on = T >= it.ts - .15, done = T >= it.te + .15;
+    if (done && !it.done) sfxCheck(i);
+    it.done = done;
+    it.li.className = (on ? 'on' : '') + (done ? ' done' : on ? ' cur' : '');
+  }
+}
 const DLG_END = FREEZE + EXTRA;   // se cierra justo cuando el comandante saluda
 const dlgAt = T => { let k = -1; DLG.forEach((l, i) => { if (T >= l.ts - .3) k = i; }); return k; };
 // Día del año que corresponde al próximo 11 de diciembre (345 en años normales, 346 en bisiestos)
@@ -1973,7 +2033,7 @@ function start(){
   audioInit();
   A.on = !!A.ctx;
   mode = 'play'; t0 = performance.now(); T = 0; cueIdx = 0; typed = -1; capTyped = -1; msgTyped = -1;
-  $('msg').textContent = '';
+  resetReport();
   keepAwake();
   back = []; front = []; shakes = []; snow = []; tops = [];
   endEl.className = 'end'; fade.classList.remove('on'); dialog.classList.remove('show'); caption.classList.remove('show');
@@ -2007,8 +2067,7 @@ function frame(now){
       if (nc > capTyped && nc > 0 && full[nc - 1] !== ' ') sfxType();
       capTyped = nc; setText(cap1, CAP1, nc); setText(cap2, CAP2, Math.max(0, nc - CAP1.length));
     }
-    const nm = Math.floor(seg(T, MSG_TS, MSG_TE) * MSG.length);
-    if (nm !== msgTyped){ if (nm > msgTyped && nm > 0 && MSG[nm - 1] !== ' ') sfxType(); msgTyped = nm; setText($('msg'), MSG, nm); }
+    stepReport(T);
     const li = dlgAt(T);
     if (li >= 0 && T < DLG_END + .5){
       const L = DLG[li], n = Math.floor(seg(T, L.ts, L.te) * L.text.length), key = li * 1000 + n;
