@@ -434,7 +434,7 @@ let X0 = 0, X1 = CW, Y0 = 0, Y1 = CH;   // límites del lienzo en coordenadas de
 const SX = 58, SY = GR - 41;           // posición de la nave aterrizada
 // El diálogo dura EXTRA segundos más que la coreografía original: durante ese tramo los personajes
 // y la nave se quedan quietos (FREEZE) y todo lo posterior se corre EXTRA segundos.
-const FREEZE = 18.6, EXTRA = 15.2;
+const FREEZE = 18.6, EXTRA = 19.5;
 const chor = T => T < FREEZE ? T : T < FREEZE + EXTRA ? FREEZE : T - EXTRA;
 const FLARE = 24.6 + EXTRA, END = FLARE + 1.6;   // llamarada de los propulsores y comienzo del cierre
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1084,11 +1084,14 @@ function portrait(g, who, talk, C){
 // Corre hasta el comandante, se le restriega en las botas y en la última línea del diálogo salta a su hombro
 // (con un corazón). Luego sube con él a la nave. Todos los tiempos son reales (el diálogo congela la coreografía).
 const GIFT_X = 41;                        // borde izquierdo de la caja en el suelo, justo delante del soldado
-const GIFT_DOWN = 15.9, GIFT_SET = 16.2, GIFT_OPEN = 16.6, LID_LAND = 17.0;
-const CAT_OUT = 16.85, CAT_LAND = 17.25;  // asoma la cabeza y salta fuera de la caja
-const CAT_IN = 18.1, CAT_X = 22;          // llega a los pies del comandante (borde izquierdo del sprite)
-const CAT_RUB = 21.6;                     // se restriega en sus botas mientras habla el comandante
-const CAT_JUMP = 28.95, CAT_UP = 29.4;    // salto al hombro justo al terminar la última línea del diálogo (te = 28.5)
+// La caja queda cerrada en el suelo durante los diálogos; al terminar el soldado se cierra el cuadro de
+// diálogo y el gatito tiene la escena para él solo. Después vuelve el cuadro para sus maullidos.
+const DLG_GAP = [29.0, 33.75];            // cuadro de diálogo oculto mientras actúa el gatito
+const GIFT_DOWN = 15.9, GIFT_SET = 16.2, GIFT_OPEN = 29.6, LID_LAND = 30.0;
+const CAT_OUT = 29.85, CAT_LAND = 30.25;  // asoma la cabeza y salta fuera de la caja
+const CAT_IN = 31.0, CAT_X = 22;          // llega a los pies del comandante (borde izquierdo del sprite)
+const CAT_RUB = 31.3;                     // se restriega en sus botas
+const CAT_JUMP = 33.2, CAT_UP = 33.65;    // salto al hombro
 function giftParts(R, gx, gy, open, lx, ly){
   R(gx, gy - 4, 5, 4, '#c62f3f'); R(gx, gy - 1, 5, 1, '#8e1f30');
   R(gx + 2, gy - 4, 1, 4, '#f2c14e');
@@ -1114,7 +1117,7 @@ function giftPop(){
   const cols = ['#ff4f7b', '#ffd166', '#7dff9a', '#8ff6ff', '#ffffff'];
   for (let i = 0; i < 26; i++) front.push({type:'confetti', x: GIFT_X + 2 + (rand() - .5) * 4, y: GR - 5, vx: (rand() - .5) * 40, vy: -25 - rand() * 35, g: 60, drag: .4, age: 0, life: .9 + rand() * .7, c: cols[i % cols.length]});
 }
-const HEART_LIFE = 1.9, HEART_T = 32.1;   // el corazón sale al terminar los maullidos
+const HEART_LIFE = 1.9, HEART_T = 36.2;   // el corazón sale al terminar los maullidos
 const CATC = {K:'#17131f', r:'#8279b0', Y:'#ffd84a', c:'#d23b3b', b:'#f2c14e', P:'#e58aa8'};
 const CAT_SIT = ['.....r.r', '.....KKK', '.....YKY', '.....cbc', '...KKKK.', '..KKKKK.', '..KKKKKK'];
 const CAT_RUN = ['......r.r', '......KKY', '.KKKKKcKK', '..KKKKK..'];
@@ -1671,7 +1674,7 @@ function drawStory(T, C, dt){
   }
   if (kitty && T >= HEART_T && T < HEART_T + HEART_LIFE) drawHeart(kitty.x + 4, kitty.y - 8, T - HEART_T);
   const li = mode === 'play' ? dlgAt(T) : -1;
-  if (li >= 0 && T < DLG_END){
+  if (li >= 0 && T < DLG_END && !(T > DLG_GAP[0] && T < DLG_GAP[1])){
     const who = DLG[li].who, sp = who === 'cmd' ? cm : who === 'cat' ? (kitty && T < HEART_T ? {x: kitty.x + 4} : null) : pl;
     if (sp) talkBubble(sp.x, C);
   }
@@ -1932,7 +1935,7 @@ const DLG = [
   {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Es momento de irnos. La misión aquí ha terminado.', ts:17.5, te:19.7},
   {who:'cmd', tag:'Cmdte. Gerardo', text:'Hemos hecho un gran trabajo, soldado. Es hora de otra gran conquista.', ts:21.0, te:24.4},
   {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Así es, comandante. Un nuevo planeta nos espera. Vamos a bordo.', ts:25.7, te:28.5},
-  {who:'cat', tag:'Gatito de Gerardo', text:'¡Miau! Miau, miau… ¡Miaaau!', ts:29.8, te:31.9, heart:true},
+  {who:'cat', tag:'Gatito de Gerardo', text:'¡Miau! Miau, miau… ¡Miaaau!', ts:34.0, te:36.1, heart:true},
 ];
 // Informe final: cada objetivo se escribe en su línea y, al terminar, su casilla queda marcada.
 const REPORT = [
@@ -2001,6 +2004,8 @@ const CUES = [
   [9.2,  () => sfxHydraulic(1.4)],
   [10.6, () => sfxBoom(0, 1, .7)],
   [13.9, () => { dialog.classList.add('show'); sfxRadio(); }],
+  [DLG_GAP[0], () => { dialog.classList.remove('show'); sfxRadioOut(); }],
+  [DLG_GAP[1], () => dialog.classList.add('show')],
   ...DLG.slice(1).map(l => [l.ts - .3, () => sfxRadio()]),
   [GIFT_OPEN, () => { giftPop(); sfxSoft(); }],
   [CAT_OUT, () => sfxMeow()],
