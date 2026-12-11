@@ -99,7 +99,18 @@ canvas{
   box-shadow:.6cqw .6cqw 0 #1b1240;
 }
 .dialog.cmd .tag{background:#9fb06f}
-.dialog .say{margin:0;font:7.6cqw/1.02 var(--f-term);min-height:15.6cqw;color:var(--ink)}
+/* Retrato de quien habla: el comandante a la izquierda y el soldado a la derecha, como están en la escena. */
+.dialog .row{display:flex;align-items:flex-start;gap:3.4cqw;flex-direction:row-reverse}
+.dialog.cmd .row{flex-direction:row}
+.dialog .face{
+  flex:none;width:19.2cqw;height:19.2cqw;
+  position:static;transform:none;
+  background:repeating-linear-gradient(to bottom, #1a2850 0 .8cqw, #131d3d .8cqw 1.6cqw);
+  border:.6cqw solid var(--ember);
+  box-shadow:0 0 0 .6cqw #1b1240;
+}
+.dialog.cmd .face{border-color:#9fb06f}
+.dialog .say{flex:1;margin:0;font:6.4cqw/1.02 var(--f-term);min-height:4lh;color:var(--ink)}
 .caret{display:inline-block;width:2.6cqw;height:5.2cqw;background:var(--gold);margin-left:1cqw;vertical-align:-.4cqw;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 
@@ -338,8 +349,11 @@ canvas{
     </div>
 
     <section class="dialog" id="dialog" aria-live="polite">
-      <span class="tag" id="tag">Piloto · Escuadrón Compuconta</span>
-      <p class="say"><span id="say"></span><span class="caret" aria-hidden="true"></span></p>
+      <span class="tag" id="tag">Soldado · Escuadrón Compuconta</span>
+      <div class="row">
+        <canvas class="face" id="face" width="24" height="24" aria-hidden="true"></canvas>
+        <p class="say"><span id="say"></span><span class="caret" aria-hidden="true"></span></p>
+      </div>
     </section>
   </div>
 
@@ -399,7 +413,7 @@ let X0 = 0, X1 = CW, Y0 = 0, Y1 = CH;   // límites del lienzo en coordenadas de
 const SX = 58, SY = GR - 41;           // posición de la nave aterrizada
 // El diálogo dura EXTRA segundos más que la coreografía original: durante ese tramo los personajes
 // y la nave se quedan quietos (FREEZE) y todo lo posterior se corre EXTRA segundos.
-const FREEZE = 18.6, EXTRA = 6;
+const FREEZE = 18.6, EXTRA = 9.5;
 const chor = T => T < FREEZE ? T : T < FREEZE + EXTRA ? FREEZE : T - EXTRA;
 const FLARE = 24.6 + EXTRA, END = FLARE + 1.6;   // llamarada de los propulsores y comienzo del cierre
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -988,6 +1002,45 @@ function person(x, y, o, C){
   if (cmd && Math.sin(C * 2.2) > .2) GLOWQ.push({x: f === 1 ? x + 2 : x - 3, y: y - 12 + b, w: 1, h: 1, c: '#ffb0a8', clip: o.ramp});
 }
 const GLOWQ = [];
+/* Retrato de quien habla en el cuadro de diálogo (24×24, mismo contorno y paleta que los muñecos). */
+function portrait(g, who, talk, C){
+  const cmd = who === 'cmd', P = cmd ? PAL.cmd : PAL.pil, parts = [];
+  const R = (x, y, w, h, c) => parts.push([x, y, w, h, c]);
+  const blink = (C % 3.4) < .14;
+  const mouth = talk && Math.floor(C * 10) % 2 === 0;
+  if (cmd){
+    R(1, 19, 22, 5, P.cape); R(1, 20, 2, 4, P.capeL); R(21, 20, 2, 4, P.capeL);
+    R(3, 18, 18, 6, P.armor); R(9, 17, 6, 3, P.armorD);
+    R(2, 17, 6, 4, P.armorL); R(16, 17, 6, 4, P.armorL);
+    R(4, 18, 1, 1, P.gold); R(19, 18, 1, 1, P.gold); R(11, 21, 2, 2, P.gold);
+    R(10, 15, 4, 3, P.armorD);
+    R(10, 1, 4, 4, P.crest); R(11, 1, 2, 1, '#ff7a6e');
+    R(7, 4, 10, 1, P.helm); R(6, 5, 12, 10, P.helm); R(7, 15, 10, 1, P.helmD);
+    R(16, 6, 2, 9, P.helmD); R(8, 5, 3, 2, P.helmL); R(7, 7, 1, 2, P.helmL);
+    R(7, 9, 10, 2, P.visor); R(11, 11, 2, 2, P.visor);
+    if (!blink){ R(9, 9, 1, 1, '#ffd2cc'); R(14, 9, 1, 1, '#ffd2cc'); }
+    R(9, 14, 6, 1, P.helmD);
+    if (mouth) R(10, 14, 4, 1, '#ff7a6e');
+  } else {
+    R(3, 18, 18, 6, P.armor); R(9, 17, 6, 2, P.armorD);
+    R(2, 17, 6, 4, P.armorL); R(16, 17, 6, 4, P.armorL);
+    R(3, 21, 18, 1, P.accent);
+    R(10, 15, 4, 3, P.belt);
+    R(16, 1, 1, 4, P.helmD);
+    R(7, 4, 10, 1, P.helm); R(6, 5, 12, 10, P.helm); R(7, 15, 10, 1, P.helmD);
+    R(16, 6, 2, 9, P.helmD); R(8, 5, 4, 1, P.helmL);
+    R(5, 9, 1, 4, P.accent); R(18, 9, 1, 4, P.accent);
+    R(7, 8, 10, 5, P.visor); R(7, 12, 10, 1, '#1a8f8a');
+    if (!blink){ R(9, 9, 2, 1, '#bffaf5'); R(9, 10, 1, 1, '#bffaf5'); }
+    R(10, 14, 4, 1, P.helmD);
+    if (mouth) R(10, 14, 4, 1, P.accent);
+  }
+  g.clearRect(0, 0, 24, 24);
+  g.fillStyle = OUT;
+  for (const p of parts) g.fillRect(p[0] - 1, p[1] - 1, p[2] + 2, p[3] + 2);
+  for (const p of parts){ g.fillStyle = p[4]; g.fillRect(p[0], p[1], p[2], p[3]); }
+  if (!cmd){ g.fillStyle = Math.sin(C * 5) > 0 ? '#ffd166' : P.accent; g.fillRect(16, 0, 1, 1); }   // luz de la antena
+}
 function personShadow(x){
   ctx.globalAlpha = .3; ctx.fillStyle = '#4a5c8c';
   ctx.fillRect(Math.round(x) - 4, GR - 1, 9, 2);
@@ -1684,14 +1737,15 @@ function jingle(){
 /* ───────────── Interfaz y línea de tiempo ───────────── */
 const $ = id => document.getElementById(id);
 const intro = $('intro'), fade = $('fade'), endEl = $('end'), dialog = $('dialog'), say = $('say');
+const faceG = $('face').getContext('2d');
 const caption = $('caption'), cap1 = $('cap1'), cap2 = $('cap2');
 // Diálogo: quién habla, texto, y tramo en que se escribe (ts→te). La línea queda visible hasta la siguiente.
 const DLG = [
-  {who:'pil', tag:'Piloto · Escuadrón Compuconta', text:'Comandante Gerardo, llegó el momento de irnos.', ts:14.2, te:16.8},
-  {who:'cmd', tag:'Cmdte. Gerardo', text:'¿Y la misión, piloto?', ts:18.2, te:19.4},
-  {who:'pil', tag:'Piloto · Escuadrón Compuconta', text:'Cumplida, señor. Gracias a usted, toda la tripulación vuelve a casa.', ts:20.6, te:23.4},
+  {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Comandante Gerardo, es momento de irnos. La misión aquí ha terminado.', ts:14.2, te:17.4},
+  {who:'cmd', tag:'Cmdte. Gerardo', text:'Hemos hecho un gran trabajo, soldado. Es hora de otra gran conquista.', ts:18.8, te:22.2},
+  {who:'pil', tag:'Soldado · Escuadrón Compuconta', text:'Así es, comandante. Un nuevo planeta nos espera. Vamos a bordo.', ts:23.5, te:26.3},
 ];
-const MSG = 'Comandante: este año nos guió en cada misión, incluso en las más difíciles. Gracias por cuidar siempre a su tripulación. Que esta Navidad descanse, celebre con los suyos y recargue energía para el 2027.';
+const MSG = 'INFORME FINAL · Misión 2026: cumplida. Bajas: ninguna. Moral de la tripulación: alta, gracias a su liderazgo. Próximo destino: 2027. Orden directa: descansar y celebrar la Navidad con los suyos.';
 const MSG_TS = END + 7.0, MSG_TE = END + 15.5;
 const DLG_END = FREEZE + EXTRA;   // se cierra justo cuando el comandante saluda
 const dlgAt = T => { let k = -1; DLG.forEach((l, i) => { if (T >= l.ts - .3) k = i; }); return k; };
@@ -1816,6 +1870,7 @@ function frame(now){
         if (key > typed && n > 0 && L.text[n - 1] !== ' ') sfxBlip(L.who === 'cmd');
         typed = key; setText(say, L.text, n);
       }
+      portrait(faceG, L.who, T >= L.ts && T < L.te, C);
     }
     // sonido continuo
     const sh = shipAt(T);
