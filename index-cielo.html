@@ -297,7 +297,7 @@ canvas{
 </head>
 <body>
 <main class="stage" id="stage">
-  <canvas id="scene" width="180" height="320" role="img" aria-label="Animación pixel art: en el cielo, don Nacho recibe una licencia para bajar a la Tierra en Navidad, hace su maleta, carga a la Osita, se despide de los pájaros del jardín y sale por las puertas del cielo en un taxi amarillo."></canvas>
+  <canvas id="scene" width="180" height="320" role="img" aria-label="Animación pixel art: en su cuarto del cielo, lleno de cuadros pintados por él, con su caballete y su estante de discos, don Nacho recibe una licencia para bajar a la Tierra en Navidad, saca de su ropero un hermoso traje blanco, hace su maleta, carga a la Osita, se despide de los pájaros del jardín y sale por las puertas del cielo en un taxi amarillo."></canvas>
   <div class="fx" aria-hidden="true"></div>
 
   <div class="core">
@@ -443,16 +443,20 @@ const radial = (x, y, cx, cy, r) => { const d = Math.hypot(x - cx, y - cy) / r; 
 
 /* ───────────── Línea de tiempo (segundos) ───────────── */
 // Escena 1: la habitación de don Nacho en el cielo
-const ENV0 = 10.4, ENV1 = 13.8, ENV_X = 139, ENV_Y = 243;     // el sobre baja flotando
+const ENV0 = 10.4, ENV1 = 13.8, ENV_X = 132, ENV_Y = 243;     // el sobre baja flotando
 const GRAB = 14.4, LET_SHOW = 15.0, LET_TS = 15.6, LET_TE = 22.4, LET_SIGN = 22.8, LET_HIDE = 25.4;
-const JOY = [28.8, 30.2], TURN = 30.3;
-const WAKE = 33.8, RUN = [34.4, 35.4];
-const HEART1 = 37.0, BAG_IN = 37.8, BAG_X = 96;
-const ITEMS = [{t: 38.8, kind: 'scarf', dx: -14}, {t: 40.2, kind: 'gift', dx: 0}, {t: 41.6, kind: 'photo', dx: 14}];
-const BAG_SHUT = 43.0, STEP1 = [43.2, 43.6], HUG = [43.6, 44.0];
-const STEP2 = [47.0, 47.4], WALK = [47.5, 50.9], DOOR1 = 49.4;
+const JOY = [28.8, 30.2];
+// El ropero: don Nacho se pone sus mejores ropas
+const CL_WALK = [33.4, 34.6], CL_X = 153, CL_OPEN = [34.8, 35.3], SUIT_FLY = [35.5, 36.1], DRESS = 36.4;
+const SWEATER_FLY = [36.9, 37.4], CL_SHUT = [37.6, 37.9], SHOW = [38.0, 38.8], CL_BACK = [39.0, 40.2];
+const TURN = 41.3;
+const WAKE = 44.8, RUN = [45.4, 46.4];
+const HEART1 = 48.0, BAG_IN = 48.8, BAG_X = 96;
+const ITEMS = [{t: 49.8, kind: 'scarf', dx: -14}, {t: 51.2, kind: 'gift', dx: 0}, {t: 52.6, kind: 'photo', dx: 14}];
+const BAG_SHUT = 54.0, STEP1 = [54.2, 54.6], HUG = [54.6, 55.0];
+const STEP2 = [58.0, 58.4], WALK = [58.5, 61.9], DOOR1 = 60.4;
 // El jardín: los pájaros se despiden de don Nacho (t relativo a SG)
-const SG = 51.6, GY = 262;
+const SG = 62.6, GY = 262;
 const G_SING = [7.0, 16.6];
 // Escena 2: las puertas del cielo
 const S2 = SG + 20.4;
@@ -461,9 +465,11 @@ const ROOF = [S2 + 15.3, S2 + 15.8], BOARD = [S2 + 15.9, S2 + 16.5], SHUT = S2 +
 const TAXI_X = 128, TAXI_Y = 289;
 // Escena 3: el camino de nubes
 const S3 = S2 + 20.8, HEART2 = S3 + 14.8;
-const END = S3 + 18.0;
+// Al terminar los diálogos la cámara sube entre las nubes y se aleja: el camino que les queda es larguísimo
+const VEIL = [S3 + 15.4, S3 + 16.2, S3 + 17.4], AER = [S3 + 16.2, S3 + 25.4];
+const END = S3 + 26.6;
 // Fundidos a negro: [empieza a oscurecer, negro total, vuelve la imagen]
-const FADES = [[-1, 0, 1.8], [50.6, SG, SG + 1.0], [SG + 19.4, S2, S2 + 1.0], [S2 + 19.8, S3, S3 + 1.2], [S3 + 16.4, END, END + .01]];
+const FADES = [[-1, 0, 1.8], [SG - 1.0, SG, SG + 1.0], [SG + 19.4, S2, S2 + 1.0], [S2 + 19.8, S3, S3 + 1.2], [END - 1.4, END, END + .01]];
 function blackAt(T){
   for (const [a, m, b] of FADES){
     if (T >= a && T < m) return eIOS(seg(T, a, m));
@@ -595,20 +601,440 @@ const MANSION = (() => {
 const SKY = ST([[0,'#1c2860'],[.3,'#33509c'],[.6,'#7896d4'],[.82,'#c9d6f2'],[1,'#fff2e0']]);
 
 /* ───────────── Escena 1: la habitación ───────────── */
-const WIN_CX = 133, WIN_Y = 150, WIN_R = 29, WIN_B = 244;     // ventana en arco
+const WIN_CX = 122, WIN_Y = 150, WIN_R = 22, WIN_B = 244;     // ventana en arco
 function inWindow(x, y, pad){
   if (x < WIN_CX - WIN_R - pad || x > WIN_CX + WIN_R + pad) return false;
   if (y > WIN_B + pad) return false;
   if (y >= WIN_Y) return true;
   return Math.hypot(x + .5 - WIN_CX, y + .5 - WIN_Y) <= WIN_R + pad + .3;
 }
-function curtainEdge(y){ return y < 206 ? lerp(104, 96, (y - 120) / 86) : lerp(96, 102, (y - 206) / 52); }
+function curtainEdge(y){ return y < 206 ? lerp(100, 93, (y - 120) / 86) : lerp(93, 98, (y - 206) / 52); }
+// el ropero de don Nacho, a la derecha de la ventana
+const CLO = {x0: 161, x1: 179, top: 206, mid: 170, rod: 210, hang: 217};
+// Un ropero de nácar: copete en arco con una estrella, puertas con vitrales, perillas y patas doradas
+function closetPx(x, y){
+  const {x0, x1, top, mid} = CLO;
+  if (x < x0 - 1 || x > x1 + 1 || y < top - 10 || y >= FY) return null;
+  const P = hex('#f8eee6'), PS = hex('#e2d0d6'), PD = hex('#c4acbe'), G = GOLD, GL = GOLDL, GD = GOLDS;
+  // copete en arco, con una estrellita dorada al centro
+  if (y < top - 3){
+    const e = Math.pow((x + .5 - mid - .5) / 8.5, 2) + Math.pow((y + .5 - (top - 2)) / 8, 2);
+    if (e > 1) return null;
+    const sx = x - mid, sy = y - (top - 7);
+    if ((sx === 0 && Math.abs(sy) <= 2) || (sy === 0 && Math.abs(sx) <= 2) || (Math.abs(sx) <= 1 && Math.abs(sy) <= 1)) return sx === 0 && sy === 0 ? hex('#ffffff') : Math.abs(sx) + Math.abs(sy) <= 1 ? GL : G;
+    if (e > .74) return e > .88 ? G : GL;
+    return mix(P, PS, clamp01((x - x0) / 26 + (y - top + 10) / 30));
+  }
+  // cornisa
+  if (y < top) return y === top - 3 ? GL : y === top - 2 ? mix(P, PS, .3) : G;
+  // zócalo y patas
+  if (y >= FY - 5){
+    if (y < FY - 2) return y === FY - 5 ? G : y === FY - 4 ? PD : GD;
+    if ((x >= x0 && x <= x0 + 2) || (x >= x1 - 2 && x <= x1)) return y === FY - 2 ? G : GD;
+    return null;
+  }
+  if (x < x0 || x > x1) return null;
+  // cantos: luz a la izquierda, sombra a la derecha
+  if (x === x0) return mix(P, hex('#ffffff'), .4);
+  if (x === x1) return PD;
+  if (x === mid) return mix(PD, hex('#7a5a8a'), .45);
+  // perillas
+  if ((x === mid - 2 || x === mid + 2) && (y === top + 27 || y === top + 28)) return y === top + 27 ? GL : GD;
+  const left = x < mid, px = left ? x - x0 : x1 - x, dc = Math.abs(x + .5 - (left ? x0 + 4.5 : x1 - 3.5));
+  const base = left ? P : mix(P, PS, .5);
+  // vitral superior con arco
+  const gTop = top + 3 + Math.round(dc * dc * .35);
+  if (px >= 2 && px <= 7 && y >= gTop - 1 && y <= top + 24){
+    if (px === 2 || px === 7 || y === gTop - 1 || y === top + 24) return G;
+    let c = mix(hex('#f4ecff'), hex('#b4a0da'), (y - top) / 24);
+    if ((x + y) % 9 === 0 || (x + y) % 9 === 1 && y < top + 14) c = mix(c, hex('#ffffff'), .6);
+    return left ? c : mix(c, hex('#8a74b8'), .12);
+  }
+  // panel inferior con un rombo dorado
+  if (px >= 2 && px <= 7 && y >= top + 32 && y <= FY - 9){
+    if (px === 2 || px === 7 || y === top + 32 || y === FY - 9) return G;
+    const cy = Math.round((top + 32 + FY - 9) / 2), cx = left ? x0 + 4.5 : x1 - 4.5;
+    if (Math.abs(x + .5 - cx - .5) + Math.abs(y - cy) <= 1.5) return GL;
+    return mix(base, PD, .25 + (y - top - 32) / 80);
+  }
+  return base;
+}
 function treeIn(x, y){
   const dx = Math.abs(x + .5 - 52);
   for (const [top, bot, w0, w1] of [[216, 234, 1, 8], [226, 247, 3, 12], [238, 257, 5, 15]]){
     if (y >= top && y < bot && dx <= lerp(w0, w1, (y - top) / (bot - top))) return true;
   }
   return false;
+}
+/* ── Las cosas de don Nacho: sus cuadros, su caballete y sus discos ── */
+// Cada cuadro: [x0, y0, x1, y1, motivo, marco, forma]. Tres a la izquierda y dos a la derecha.
+const PAINTINGS = [
+  [3, 110, 33, 150, 'mountains', 'wood'],
+  [38, 108, 68, 146, 'osita', 'gold', 'oval'],
+  [4, 158, 34, 189, 'sea', 'gold'],
+  [37, 158, 67, 188, 'lovebirds', 'gold'],
+  [161, 110, 180, 154, 'sunflower', 'wood'],
+  [161, 163, 179, 193, 'village', 'gold'],
+];
+// Ruido estable por pixel, para la textura de la pincelada
+const pn = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
+// El motivo de cada cuadro: u, v van de 0 a 1 dentro del lienzo; px, py son los pixeles reales
+function motif(kind, u, v, px, py){
+  const H = hex, n = pn(px, py), stroke = Math.sin(px * 1.7 + py * .6) * .5 + .5;
+  const tex = (c, k) => mix(c, n < .5 ? [0, 0, 0] : [255, 255, 255], (k || .06) * Math.abs(n - .5) * 2 + .03 * stroke);
+  switch (kind){
+    case 'sea': {   // atardecer en el mar, con un velero
+      const hz = .56;
+      if (v < hz){
+        if (Math.hypot(u - .42, (v - hz) * 1.15) < .17) return v > hz - .02 ? H('#ffb070') : mix(H('#fff6c0'), H('#ffd070'), clamp01((v - hz + .17) / .17));
+        if (v > .16 && v < .2 && u > .62 && u < .9 && (Math.round(u * 40) % 5)) return tex(H('#ffc0b8'));
+        if (v > .3 && v < .33 && u > .05 && u < .3) return tex(H('#ffd0a8'));
+        if ((Math.abs(u - .7) < .02 || Math.abs(u - .74) < .02) && Math.abs(v - .3 + Math.abs(u - .72) * .6) < .02) return H('#4a2a50');
+        return tex(grad(ST([[0, '#5a3a8a'], [.45, '#c45a8a'], [.8, '#ff9a6a'], [1, '#ffcf8a']]), v / hz));
+      }
+      // el velero
+      const bx = .74;
+      if (v > hz - .2 && v < hz && u > bx - .1 && u < bx + .01 && (u - bx + .1) / .11 > (hz - v) / .2 - .1) return H('#fff4e6');
+      if (Math.abs(u - bx - .005) < .012 && v > hz - .22 && v < hz) return H('#3a2030');
+      if (v >= hz && v < hz + .04 && Math.abs(u - bx + .02) < .09 - (v - hz) * 1.2) return H('#3a2030');
+      // reflejos dorados del sol
+      const ref = Math.abs(u - .42) < .1 * (1 - (v - hz)) && ((Math.round(v * 60) % 3) === 0) && pn(Math.round(u * 30), Math.round(v * 60)) > .3;
+      if (ref) return H('#ffd890');
+      return tex(mix(H('#4a4a9a'), H('#1a1e50'), (v - hz) / (1 - hz)), .1);
+    }
+    case 'mountains': {   // montañas nevadas con un lago y pinos
+      const far = .36 + .08 * Math.sin(u * 9) + .05 * Math.abs(Math.sin(u * 3.3));
+      const peak = .3 + Math.abs(u - .38) * 1.1, peak2 = .44 + Math.abs(u - .8) * .9;
+      const lake = .76;
+      if (v > lake){
+        if (v > .92 || (u < .14 && v > .8)) return tex(H('#3f7a4a'));
+        const rv = lake - (v - lake);   // reflejo
+        const m = rv > Math.min(peak, peak2) ? H('#6a6aa8') : H('#a8c8f0');
+        return tex(mix(m, H('#5a8ad0'), .45 + (Math.round(v * 50) % 2) * .1));
+      }
+      // pinos al frente
+      for (const tx of [.08, .16, .9]){ const tw = (v - .52) * .22; if (v > .52 && Math.abs(u - tx) < tw) return tex(H('#24503a'), .15); }
+      if (v > Math.min(peak, peak2)){
+        const p = v > peak ? peak : peak2, c = v > peak ? H('#5a4a8a') : H('#7a6aa8');
+        if (v < p + .07) return tex(H('#ffffff'));
+        if (v > .68) return tex(H('#4a7a5a'), .12);
+        return tex(mix(c, H('#3a2e60'), (u - .38) * (v > peak ? 1 : -1) * .8 + .2), .12);
+      }
+      if (v > far) return tex(H('#b8a8dc'));
+      if (Math.hypot((u - .25) * 1.4, v - .14) < .08 || Math.hypot((u - .36) * 1.4, v - .12) < .07) return tex(H('#fff8ff'));
+      return tex(mix(H('#8ac0f0'), H('#e8f0ff'), v / far));
+    }
+    case 'osita': {   // retrato de la Osita, peludita y morena, con su moño rojo
+      // fondo cálido con viñeta
+      const bg = tex(mix(H('#f6dcc0'), H('#b88a9a'), clamp01(Math.hypot(u - .5, v - .45) * 1.4)), .08);
+      // pecho y hombros
+      const chest = v > .78 && Math.abs(u - .5) < .2 + (v - .78) * .9;
+      // orejas largas y caídas a los lados de la cabeza
+      const earL = Math.hypot((u - .25) * 1.7, (v - .56) * 1.0) < .2, earR = Math.hypot((u - .75) * 1.7, (v - .56) * 1.0) < .2;
+      const head = Math.hypot(u - .5, (v - .46) * 1.08) < .25;
+      const muzzle = Math.hypot((u - .5) * 1.25, v - .6) < .13;
+      // ojos
+      for (const ex of [.41, .59]){
+        const d = Math.hypot(u - ex, v - .44);
+        if (d < .055) return Math.hypot(u - ex + .018, v - .425) < .018 ? H('#ffffff') : d < .035 ? H('#0a0710') : H('#5a3a2a');
+      }
+      // nariz y lengüita
+      if (Math.hypot((u - .5) * 1.2, v - .55) < .045) return Math.hypot(u - .49, v - .54) < .015 ? H('#7a7088') : H('#0a0710');
+      if (Math.abs(u - .5) < .04 && v > .64 && v < .72) return v > .69 ? H('#e86a8a') : H('#ff9ab4');
+      if (Math.abs(u - .5) < .07 && Math.abs(v - .635) < .008) return H('#1a1420');
+      // moño rojo sobre la oreja derecha
+      { const bx = u - .66, by = v - .26;
+        if (Math.abs(bx) < .1 && Math.abs(by) < .015 + Math.abs(bx) * .55) return Math.abs(bx) < .025 ? H('#a01a30') : tex(H('#e0435a')); }
+      if (head || earL || earR || chest){
+        let c = head ? H('#4a4258') : (earL || earR) ? H('#262030') : H('#352e40');
+        if (head && muzzle) c = H('#5c5470');
+        if ((earL || earR) && !head){
+          const ed = Math.hypot(((u < .5 ? u - .25 : u - .75)) * 1.7, v - .56);
+          if (ed > .17) c = H('#5a5070');               // borde de la oreja
+          else if (Math.sin(py * 1.3 + px * .4) > .6) c = H('#3a3246');   // rizos
+        }
+        return mix(c, H('#6e6284'), Math.max(0, stroke - .6) * (n > .5 ? 1 : .4));
+      }
+      return bg;
+    }
+    case 'lovebirds': {   // dos periquitos enamorados en una rama de cerezo
+      const lx = Math.round(u * 20), ly = Math.round(v * 20);
+      const SPR = ['..YYY..', '.YYkYo.', '.YYYco.', '.GGGG..', 'GGgGGG.', 'GwywGG.', 'GwywgG.', '.wwwG..', '..TT...', '..TT...', '...T...'];
+      const PAL = [
+        {Y: '#ffe24a', k: '#141414', o: '#f0a878', c: '#3050d0', G: '#5ccf3c', g: '#94e468', w: '#2e4a24', y: '#e4e676', T: '#2a62b0'},
+        {Y: '#f6f6ff', k: '#141414', o: '#f0a878', c: '#3050d0', G: '#4aa0f0', g: '#8ccaff', w: '#2a3048', y: '#e6eef8', T: '#23408a'},
+      ];
+      for (const [bx, by, flip, P] of [[3, 6, false, PAL[0]], [11, 4, true, PAL[1]]]){
+        const cx = lx - bx, cy = ly - by;
+        if (cx >= 0 && cx < 7 && cy >= 0 && cy < 11){ const ch = SPR[cy][flip ? 6 - cx : cx]; if (ch !== '.') return H(P[ch]); }
+      }
+      // corazoncito entre los dos
+      if ((ly === 1 && (lx === 9 || lx === 11)) || (ly === 2 && lx >= 9 && lx <= 11) || (ly === 3 && lx === 10)) return H('#e0435a');
+      // rama con flores de cerezo
+      const br = 15.2 - lx * .2;
+      for (const [fx, fy] of [[1, 14], [8, 12], [16, 10], [19, 12], [20, 8], [5, 17]]){
+        const d = Math.abs(lx - fx) + Math.abs(ly - fy);
+        if (d === 0) return H('#fff4c0');
+        if (d === 1) return H((lx + ly) % 2 ? '#ff9ab8' : '#ffc0d4');
+      }
+      if (Math.abs(ly - br) < .8) return H(lx % 3 ? '#6e4430' : '#8a5a3a');
+      if (Math.abs(ly - (br + 3 + (lx - 14) * .5)) < .6 && lx > 14) return H('#6e4430');
+      return tex(mix(H('#ffe8d8'), H('#c8b6e8'), clamp01(v * .9 + Math.abs(u - .5) * .3)), .06);
+    }
+    case 'sunflower': {   // girasoles en un florero azul
+      if (v > .84) return tex(mix(H('#c8944a'), H('#8a5a2a'), (v - .84) * 4));
+      const vase = v > .58 && Math.abs(u - .5) < .2 - Math.pow(v - .72, 2) * 2.2;
+      if (vase) return tex(mix(H('#4a7ad8'), H('#22408a'), clamp01((u - .32) * 2.5)), .1);
+      for (const [fx, fy, r] of [[.32, .22, .15], [.66, .18, .14], [.5, .42, .15], [.2, .48, .1]]){
+        const d = Math.hypot(u - fx, (v - fy) * .75);
+        if (d < r * .45) return (Math.round(px + py) % 2) ? H('#5a3418') : H('#7a4a22');
+        if (d < r && Math.cos(Math.atan2(v - fy, u - fx) * 11) > -.35) return tex(mix(H('#ffd840'), H('#e8a020'), d / r), .12);
+      }
+      if ((Math.abs(u - .45 - (v - .5) * .3) < .02 || Math.abs(u - .58 + (v - .5) * .2) < .02) && v > .25 && v < .62) return H('#3a7a40');
+      if (Math.hypot((u - .7) * 1.6, v - .55) < .07 || Math.hypot((u - .3) * 1.6, v - .62) < .06) return tex(H('#4f9a50'));
+      return tex(mix(H('#3a6a6e'), H('#1e3a44'), v), .1);
+    }
+    default: {   // un pueblito en Nochebuena, con la nieve y las ventanas encendidas
+      if (Math.hypot(u - .72, v - .16) < .1 && Math.hypot(u - .77, v - .13) > .09) return H('#fff4c0');
+      if (pn(Math.round(u * 20), Math.round(v * 30)) > .93 && v < .5) return H('#fff8e0');
+      const hill = .62 + .06 * Math.sin(u * 7 + 1);
+      for (const [hx, hw, hh] of [[.28, .22, .2], [.74, .2, .26]]){
+        const top = hill - hh, roof = top - .08 + Math.abs(u - hx) * .8;
+        if (Math.abs(u - hx) < hw && v > top && v < hill + .02){
+          if (Math.abs(u - hx + .1) < .045 && Math.abs(v - top - .08) < .045) return H('#ffd060');
+          if (Math.abs(u - hx - .1) < .04 && v > hill - .09) return H('#8a4a2a');
+          if (Math.abs(u - hx + .1) < .045 && Math.abs(v - top - .08) < .045) return H('#ffd060');
+          return tex(mix(H('#c87a6a'), H('#8a4a5a'), u > hx ? .6 : 0));
+        }
+        if (Math.abs(u - hx) < hw + .03 && v > roof && v <= top) return H(v < roof + .03 ? '#ffffff' : '#e8e8f8');
+      }
+      if (v > hill) return tex(mix(H('#f4f4ff'), H('#b8b8e0'), (v - hill) * 2.5), .05);
+      return tex(mix(H('#1a1a50'), H('#4a3a8a'), v / hill), .08);
+    }
+  }
+}
+// Marco: madera o dorado, biselado, con rosetas en las esquinas; o un óvalo dorado
+function framePx(e, x, y, x0, y0, x1, y1, fr){
+  const G = fr === 'gold';
+  const DK = G ? hex('#6a4a1e') : hex('#2e1a10');
+  if (e === 0) return DK;
+  const corner = Math.min(x - x0, x1 - x) <= 3 && Math.min(y - y0, y1 - y) <= 3;
+  if (corner && e >= 1 && e <= 3) return G ? (e === 2 ? hex('#fff6c8') : GOLDL) : (e === 2 ? hex('#e8c080') : hex('#b07a4a'));
+  if (e === 4) return G ? hex('#8a6a2a') : hex('#3e2418');   // canto interior
+  // bisel: luz arriba e izquierda, sombra abajo y derecha
+  const lit = (y - y0 <= 3 || x - x0 <= 3);
+  if (G) return e === 2 ? (lit ? GOLDL : GOLD) : (lit ? GOLD : GOLDS);
+  const grain = Math.sin((x + y * 3) * .9) > .4;
+  return e === 2 ? (lit ? hex('#b07a4a') : hex('#8a5a3a')) : grain ? hex('#6e4430') : (lit ? hex('#9a6444') : hex('#5e3a24'));
+}
+function paintingsPx(x, y){
+  for (const [x0, y0, x1, y1, kind, fr, shape] of PAINTINGS){
+    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+    if (shape === 'oval'){
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + .5, ry = (y1 - y0) / 2 + .5;
+      const r = Math.hypot((x + .5 - cx - .5) / rx, (y + .5 - cy - .5) / ry);
+      if (r > 1) continue;
+      const e = Math.floor((1 - r) * rx * 1.05);
+      if (e <= 4){
+        if (e === 0) return hex('#6a4a1e');
+        if (e === 4) return hex('#8a6a2a');
+        const lit = y < cy;
+        // perlitas en el óvalo
+        if (e === 2 && Math.round(Math.atan2(y - cy, x - cx) * 9) % 2 === 0) return hex('#fff6c8');
+        return e === 2 ? (lit ? GOLDL : GOLD) : (lit ? GOLD : GOLDS);
+      }
+      const k = 2.6 * (rx - 5);   // misma escala en los dos ejes, para que nada se estire
+      return motif(kind, .5 + (x - cx) / k, .5 + (y - cy) / k, x, y);
+    }
+    const e = Math.min(x - x0, x1 - x, y - y0, y1 - y);
+    if (e <= 4) return framePx(e, x, y, x0, y0, x1, y1, fr);
+    const c = motif(kind, (x - x0 - 5) / (x1 - x0 - 10), (y - y0 - 5) / (y1 - y0 - 10), x, y);
+    return e === 5 && (y - y0 === 5 || x - x0 === 5) ? mix(c, [30, 15, 40], .3) : c;
+  }
+  return null;
+}
+// Sombra que cada cuadro deja en la pared (abajo y a la derecha)
+function paintingShadow(x, y){
+  for (const [x0, y0, x1, y1, , , shape] of PAINTINGS){
+    if (shape === 'oval'){
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      if (Math.hypot((x - 1.5 - cx) / ((x1 - x0) / 2 + .5), (y - 2 - cy) / ((y1 - y0) / 2 + .5)) <= 1) return true;
+    } else if (x >= x0 + 1 && x <= x1 + 1 && y >= y0 + 2 && y <= y1 + 2) return true;
+  }
+  return false;
+}
+// El cuadro que don Nacho está pintando: la casa de la familia en Nochebuena (aún sin terminar)
+function canvasPx(lx, ly, x, y){
+  const H = hex, n = pn(x, y);
+  const tx = c => mix(c, n < .5 ? [0, 0, 0] : [255, 255, 255], Math.abs(n - .5) * .12);
+  // esquina derecha: solo el boceto a lápiz
+  if (lx >= 25){
+    const sk = (lx === 27 && ly >= 12 && ly <= 19) || (ly === 19 && lx >= 25) || (Math.abs(lx - 27) === Math.round((ly - 9) * .5) && ly >= 9 && ly <= 16);
+    if (lx === 25 && ly % 3 !== 0) return tx(mix(H('#27235e'), H('#fbf6ec'), .5));   // pincelada a medias
+    return sk ? H('#b8b0c0') : H(n > .85 ? '#f2ece0' : '#fbf6ec');
+  }
+  // humo de la chimenea
+  for (const [sx, sy] of [[19, 5], [20, 3], [22, 2]]) if (Math.abs(lx - sx) + Math.abs(ly - sy) <= 1) return tx(H('#c8c0dc'));
+  // casa: techo con nieve, chimenea, paredes, ventanas encendidas y puerta con corona
+  if (lx >= 18 && lx <= 19 && ly >= 6 && ly <= 9) return ly === 6 ? H('#ffffff') : tx(H('#8a3a2a'));
+  const roofTop = 7 + Math.abs(lx - 15.5) * .62;
+  if (lx >= 8 && lx <= 23 && ly >= roofTop && ly < 12) return ly < roofTop + 1 ? H('#ffffff') : tx(H(ly % 2 ? '#a8384a' : '#8a2e3e'));
+  if (lx >= 10 && lx <= 21 && ly >= 12 && ly <= 19){
+    for (const wx of [12, 19]) if (Math.abs(lx - wx) <= 1 && ly >= 13 && ly <= 15) return lx === wx ? H('#e8a840') : H(ly === 13 ? '#fff0a0' : '#ffd060');
+    if (lx >= 15 && lx <= 16 && ly >= 15){ if (ly === 16 && lx === 15) return H('#e0435a'); return H('#3a6a4a'); }
+    return tx(H(lx > 18 ? '#e8c0a0' : '#f4d4b0'));
+  }
+  // luz cálida de las ventanas sobre la nieve
+  const ground = 19 + (Math.sin(lx * .7) > .3 ? 0 : 1);
+  if (ly >= ground){
+    const warm = Math.max(0, 1 - Math.abs(lx - 15.5) / 8) * (ly < 22 ? .4 : .2);
+    return tx(mix(mix(H('#f4f4ff'), H('#b8b8e0'), (ly - 19) / 6), H('#ffd890'), warm));
+  }
+  // arbolito con lucecitas y su estrella
+  if (ly >= 9 && ly <= 18 && Math.abs(lx - 4.5) <= (ly - 9) * .4 + .5){
+    if ((lx * 5 + ly * 3) % 7 === 0) return H(['#ffd060', '#ff7a9a', '#8fd3ff'][(lx + ly) % 3]);
+    return tx(H(lx < 4.5 ? '#4f9a6a' : '#2f6a4a'));
+  }
+  if (lx === 4 && ly === 8 || lx === 5 && ly === 8) return H('#fff0a0');
+  // luna y estrellas
+  if (Math.hypot(lx - 23, ly - 4) < 2.6 && Math.hypot(lx - 24.2, ly - 3.2) > 2) return H('#fff4c0');
+  if (pn(lx * 3, ly * 7) > .93 && ly < 11) return H('#fff8e0');
+  return tx(mix(H('#1e1c54'), H('#6a4c96'), ly / 19));
+}
+// Caballete en primer plano, con el cuadro que está pintando: su casa en Navidad
+const EASEL = {x0: 8, x1: 38, top: 266, ledge: 292, foot: 318};
+function easelPx(x, y){
+  const {x0, x1, top, ledge, foot} = EASEL, cx = (x0 + x1) / 2;
+  const WD = hex('#8a5a3a'), WL = hex('#b07a4a'), WK = hex('#4e2e1e');
+  // el lienzo
+  if (x >= x0 && x <= x1 && y >= top && y < ledge){
+    if (x === x0 || x === x1 || y === top || y === ledge - 1) return hex('#e8dcc8');
+    return canvasPx(x - x0, y - top, x, y);
+  }
+  // repisa, con la paleta encima
+  if (y >= ledge && y <= ledge + 1 && x >= x0 - 2 && x <= x1 + 2) return y === ledge ? WL : WD;
+  if (y >= ledge - 3 && y < ledge && x >= x1 - 9 && x <= x1 - 1){
+    const px = x - (x1 - 9);
+    if (y === ledge - 3 && (px === 0 || px === 8)) return null;
+    return [hex('#e0435a'), hex('#ffd84a'), hex('#3f6ac8'), hex('#f2e0c0'), hex('#4f9a6a'), hex('#f2e0c0'), hex('#ffffff'), hex('#f2e0c0'), hex('#c9b6ff')][px];
+  }
+  // mástil y patas
+  if (Math.abs(x + .5 - cx) <= 1 && y >= top - 6 && y < foot) return x + .5 < cx ? WL : WD;
+  if (y >= top - 7 && y < top - 5 && Math.abs(x + .5 - cx) <= 2) return WK;
+  if (y > ledge + 1 && y < foot){
+    const k = (y - ledge) / (foot - ledge);
+    if (Math.abs(x - lerp(x0 + 4, x0 - 2, k)) < 1 || Math.abs(x - lerp(x1 - 4, x1 + 2, k)) < 1) return WD;
+    if (y === ledge + 14 && x > lerp(x0 + 4, x0 - 2, k) && x < lerp(x1 - 4, x1 + 2, k)) return WK;
+  }
+  // frascos de pintura y pinceles a sus pies
+  for (const [jx, c] of [[42, '#e0435a'], [48, '#3f6ac8'], [54, '#ffd84a']]){
+    if (x >= jx && x <= jx + 4 && y >= foot - 7 && y < foot){ if (y === foot - 7) return hex('#f4f0f8'); return y < foot - 4 ? hex(c) : mix(hex(c), [255, 255, 255], .5); }
+  }
+  if ((x === 44 && y >= foot - 14 && y < foot - 7) || (x === 50 && y >= foot - 12 && y < foot - 7)) return y < foot - 12 ? hex('#2b2433') : WL;
+  // un lienzo terminado, apoyado detrás
+  if (x >= 60 && x <= 76 && y >= foot - 24 && y < foot - 1){
+    const u = (x - 60) / 16, v = (y - foot + 24) / 22;
+    if (x === 60 || x === 76 || y === foot - 24 || y === foot - 2) return hex('#3e2418');
+    return motif('sunflower', u, v, x, y);
+  }
+  return null;
+}
+// Estante con muchos discos y un tocadiscos encima
+const SHELF = {x0: 120, x1: 178, top: 284, foot: 318};
+function shelfPx(x, y){
+  const {x0, x1, top, foot} = SHELF;
+  const WD = hex('#6e4430'), WL = hex('#9a6444'), WK = hex('#3e2418');
+  // tocadiscos
+  if (y >= top - 7 && y < top && x >= x0 + 6 && x <= x0 + 30){
+    if (y >= top - 3) return y === top - 3 ? hex('#c8a070') : hex('#8a5a3a');
+    const d = Math.hypot((x + .5 - (x0 + 16)) / 2.4, y + .5 - (top - 5));
+    if (d < 4.2) return d < 1 ? hex('#e0435a') : (Math.round(d * 2) % 2 ? hex('#1a1420') : hex('#2b2433'));
+    if (x >= x0 + 26 && x <= x0 + 27 && y >= top - 7) return hex('#d8d0e0');
+    if (x >= x0 + 22 && x <= x0 + 26 && y === top - 7) return hex('#d8d0e0');
+    return null;
+  }
+  // una portada de disco apoyada arriba
+  if (x >= x1 - 16 && x <= x1 - 3 && y >= top - 14 && y < top){
+    if (x === x1 - 16 || x === x1 - 3 || y === top - 14) return hex('#2b2433');
+    const u = (x - x1 + 16) / 13, v = (y - top + 14) / 14;
+    if (Math.hypot(u - .5, v - .5) < .32) return Math.hypot(u - .5, v - .5) < .1 ? hex('#ffd84a') : hex('#1a1420');
+    return mix(hex('#ff8fab'), hex('#7a4a9a'), v);
+  }
+  if (x < x0 || x > x1 || y < top || y >= foot) return null;
+  // mueble
+  if (y <= top + 1) return y === top ? WL : WD;
+  if (x <= x0 + 1 || x >= x1 - 1) return x === x0 || x === x1 ? WK : WD;
+  if (y >= foot - 3) return y === foot - 3 ? WL : WK;
+  const mid = top + 16;
+  if (y === mid || y === mid + 1) return y === mid ? WL : WD;
+  // filas de discos: lomos de colores, unos más altos que otros y alguno inclinado
+  const row = y < mid ? 0 : 1, r0 = row ? mid + 2 : top + 2, r1 = row ? foot - 3 : mid;
+  // algunos vinilos asomados entre las fundas
+  for (const [dx, rw, lab] of [[12, 0, '#ffd84a'], [33, 0, '#e0435a'], [47, 0, '#8fd0ff'], [22, 1, '#ff8fab'], [41, 1, '#c6ff9a']]){
+    if (rw !== row) continue;
+    const d = Math.hypot(x + .5 - (x0 + dx), y + .5 - (r0 + 7));
+    if (d < 5.6) return d < 1.2 ? hex('#fff4e0') : d < 2.4 ? hex(lab) : (Math.round(d * 1.6) % 2 ? hex('#1a1420') : hex('#3a3046'));
+  }
+  const COLS = ['#e0435a', '#ffd84a', '#3f6ac8', '#f4f0f8', '#2b2433', '#4f9a6a', '#ff8fab', '#c9b6ff', '#f2a05a', '#1a1420', '#8fd0ff', '#a8384a'];
+  const h = (x * 7 + row * 13) % 11, gap = (x * 5 + row * 3) % 17 === 0;
+  if (gap) return hex('#2a1a22');
+  if (y < r0 + (h % 4)) return hex('#2a1a22');
+  const c = hex(COLS[(x * 5 + row * 7 + (x >> 2)) % COLS.length]);
+  return (x % 2) ? c : mix(c, [30, 20, 40], .2);
+}
+// La puerta de salida: doble hoja con paneles en relieve, vitral en abanico y una corona de Navidad
+function doorPx(x, y, PEARL, PEARLD){
+  const CX = 21.5, AY = 208, R = 12.5;
+  const inD = pad => x >= 9 - pad && x <= 33 + pad && (y >= AY || Math.hypot(x + .5 - CX, y + .5 - AY) <= R + pad) && y < FY;
+  const W = hex('#ffffff');
+  // clave dorada en lo alto del arco
+  if (y >= AY - R - 5 && y <= AY - R - 1 && Math.abs(x + .5 - CX) <= 1.5 + (y - (AY - R - 5)) * .25) return y === AY - R - 5 ? GOLDL : GOLD;
+  // pilastras a los lados, con capitel dorado
+  if ((x >= 5 && x <= 7) || (x >= 35 && x <= 37)){
+    if (y >= AY - 3 && y < FY){
+      if (y <= AY - 1) return y === AY - 3 ? GOLDL : GOLD;
+      if (y >= FY - 3) return GOLD;
+      return x === 5 || x === 35 ? mix(PEARL, W, .4) : x === 7 || x === 37 ? PEARLD : PEARL;
+    }
+  }
+  if (!inD(2)) return null;
+  if (!inD(0)) return inD(1) ? ((x + y) % 3 === 0 ? GOLDL : GOLD) : mix(PEARL, W, .3);
+  // vitral en abanico dentro del arco
+  if (y < AY){
+    if (y === AY - 1) return GOLD;
+    const dx = x + .5 - CX, dy = AY - (y + .5), r = Math.hypot(dx, dy), an = Math.atan2(dy, dx);
+    if (r < 3.2) return r < 2 ? hex('#fff6c8') : GOLDL;                       // solcito al centro
+    const seg6 = an / Math.PI * 6, k = Math.min(5, Math.floor(seg6)), ring = r > 7.5;
+    if (Math.abs(seg6 - Math.round(seg6)) * Math.PI / 6 * r < .55 || Math.abs(r - 7.5) < .5) return hex('#6a4a1e');   // plomo
+    const cols = ring ? ['#c9b6ff', '#ffb0c8', '#8fd0ff', '#8fd0ff', '#ffb0c8', '#c9b6ff'] : ['#ffe8a8', '#fff0c8', '#ffe8a8', '#fff0c8', '#ffe8a8', '#fff0c8'];
+    return mix(hex(cols[Math.max(0, k)]), W, (1 - y / AY) * .15 + .1);
+  }
+  // dos hojas: la izquierda x 9..21, la derecha x 22..33
+  if (x === 21 || x === 22) return x === 21 ? PEARLD : mix(PEARLD, hex('#8a6a98'), .35);
+  // corona navideña al centro
+  { const d = Math.hypot(x + .5 - 22, y + .5 - 219);
+    if (d >= 3 && d <= 5.4){
+      if ((x * 7 + y * 3) % 9 === 0) return hex('#e0435a');
+      return (x + y) % 2 ? hex('#3a8f52') : hex('#2a6a40');
+    }
+    if (y >= 223 && y <= 226 && Math.abs(x + .5 - 22) <= 2 + (y - 223) * .3 && (y < 225 || Math.abs(x + .5 - 22) >= 1)) return y === 223 ? hex('#ff7a8a') : hex('#e0435a'); }
+  // manijas doradas
+  if ((x === 19 || x === 24) && y >= 233 && y <= 238) return y === 233 ? GOLDL : GOLD;
+  if ((x === 18 || x === 25) && y === 233) return GOLD;
+  // zócalo dorado
+  if (y >= FY - 5) return y === FY - 5 ? GOLDL : y === FY - 1 ? hex('#8a6a2a') : GOLD;
+  // paneles en relieve: luz arriba e izquierda, sombra abajo y derecha
+  const left = x < 21, px = left ? x - 9 : x - 22, wpx = left ? 12 : 11;
+  for (const [t0, t1] of [[212, 229], [242, FY - 8]]){
+    if (px >= 2 && px <= wpx - 2 && y >= t0 && y <= t1){
+      if (y === t0 || px === 2) return mix(PEARL, W, .55);
+      if (y === t1 || px === wpx - 2) return PEARLD;
+      if (y === t0 + 1 || px === 3 || y === t1 - 1 || px === wpx - 3) return mix(PEARL, PEARLD, .25);
+      if (((y === t0 + 3 || y === t1 - 3) && px >= 5 && px <= wpx - 5) || ((px === 5 || px === wpx - 5) && y >= t0 + 3 && y <= t1 - 3)) return GOLD;   // filete dorado
+      return mix(PEARL, PEARLD, .12 + (y - t0) / (t1 - t0) * .1);
+    }
+  }
+  return left ? PEARL : mix(PEARL, PEARLD, .12);
 }
 function makeRoomBG(){
   const WALL = ST([[0,'#24183a'],[.5,'#5e4478'],[.82,'#a87e9e'],[1,'#c99aa6']]);
@@ -620,26 +1046,30 @@ function makeRoomBG(){
   const WARM = [255, 190, 120];
   return paint((x, y) => {
     // barra dorada de las cortinas
-    if (y >= 116 && y <= 117 && x >= 84 && x <= 182) return y === 116 ? GOLDL : GOLD;
-    if (Math.hypot(x - 84, y - 116.5) < 2.2 || Math.hypot(x - 182, y - 116.5) < 2.2) return GOLD;
+    if (y >= 116 && y <= 117 && x >= 84 && x <= 158) return y === 116 ? GOLDL : GOLD;
+    if (Math.hypot(x - 84, y - 116.5) < 2.2 || Math.hypot(x - 158, y - 116.5) < 2.2) return GOLD;
     // cortinas recogidas a los lados de la ventana
     if (y >= 118 && y <= 258){
       const e = curtainEdge(y);
-      const L = x >= 88 && x < e, Rr = x > 266 - e && x <= 178;
+      const L = x >= 87 && x < e, Rr = x > 2 * WIN_CX - e && x <= 2 * WIN_CX - 87;
       if (L || Rr){
         if (y >= 205 && y <= 207) return y === 205 ? GOLDL : GOLD;
         if (y >= 255) return GOLD;
-        const f = Math.sin((L ? x - 88 : 178 - x) * 1.15 + (y > 206 ? (y - 206) * .05 : 0));
+        const f = Math.sin((L ? x - 87 : 2 * WIN_CX - 87 - x) * 1.15 + (y > 206 ? (y - 206) * .05 : 0));
         return mix(CURD, CURL, .5 + .5 * f);
       }
     }
+    // sus cuadros, su caballete y sus discos
+    { const c = paintingsPx(x, y) || easelPx(x, y) || shelfPx(x, y); if (c) return c; }
+    // el ropero de don Nacho
+    { const c = closetPx(x, y); if (c) return c; }
     // ventana: marco, cielo nocturno, nubes y la Tierra a lo lejos
     if (inWindow(x, y, 3)){
       if (!inWindow(x, y, 0)) return inWindow(x, y, 1) ? GOLD : PEARL;
       if (x === WIN_CX || x === WIN_CX - 1 || y === 196) return mix(PEARL, GOLD, .3);
       let c = grad(WSKY, (y - 120) / (WIN_B - 120));
-      c = addGlow(c, [120, 80, 200], radial(x, y, 112, 150, 30) * .5);
-      const ex = 148, ey = 232, er = 9, d = Math.hypot(x + .5 - ex, y + .5 - ey);
+      c = addGlow(c, [120, 80, 200], radial(x, y, WIN_CX - 10, 150, 26) * .5);
+      const ex = WIN_CX + 9, ey = 232, er = 8, d = Math.hypot(x + .5 - ex, y + .5 - ey);
       if (d <= er){
         const land = Math.sin(x * .9 + 1) + Math.cos(y * 1.1 + x * .4) > .7;
         c = land ? hex('#5aa060') : hex('#3a6fc6');
@@ -651,29 +1081,9 @@ function makeRoomBG(){
       return c;
     }
     // alféizar
-    if (y >= 245 && y <= 248 && x >= 98 && x <= 168) return y === 245 ? GOLD : mix(PEARL, PEARLD, (y - 245) / 3);
+    if (y >= 245 && y <= 248 && x >= WIN_CX - 28 && x <= WIN_CX + 28) return y === 245 ? GOLD : mix(PEARL, PEARLD, (y - 245) / 3);
     // puerta de salida (arco a la izquierda)
-    { const inD = (pad) => x >= 9 - pad && x <= 33 + pad && (y >= 208 || Math.hypot(x + .5 - 21.5, y + .5 - 208) <= 12.5 + pad) && y < FY;
-      if (inD(2)){
-        if (!inD(0)) return inD(1) ? GOLD : PEARL;
-        if (x === 21 || x === 22) return PEARLD;
-        const px = x < 21 ? x - 9 : x - 23, panel = px >= 2 && px <= 8 && ((y >= 214 && y <= 234) || (y >= 240 && y <= 256));
-        const edge = panel && (px === 2 || px === 8 || y === 214 || y === 234 || y === 240 || y === 256);
-        if (edge) return GOLD;
-        if ((x === 19 || x === 24) && y >= 237 && y <= 238) return GOLDL;
-        return panel ? mix(PEARL, PEARLD, .45) : PEARL;
-      }
-    }
-    // cuadro con la foto de la familia, sobre el arbolito
-    if (x >= 37 && x <= 67 && y >= 158 && y <= 188){
-      if (x <= 39 || x >= 65 || y <= 160 || y >= 186) return (x + y) % 3 === 0 ? GOLDL : GOLD;
-      for (const [fx, hair, body] of [[45, '#d8d2de', '#a8384a'], [51, '#5a3a2a', '#7a5aa6'], [57, '#3a2420', '#e07a9a'], [62, '#2a1e24', '#3f6a9a']]){
-        if (Math.hypot(x + .5 - fx, y + .5 - 169) <= 2.7) return hex(y < 168 ? hair : '#f1c4a0');
-        if (Math.abs(x + .5 - fx) <= 2.5 && y >= 173 && y <= 185) return hex(body);
-      }
-      if (Math.hypot((x + .5 - 53) / 1.6, y + .5 - 182) <= 2.4) return hex('#2b2433');
-      return mix(hex('#f6d6dc'), hex('#d8a8c0'), (y - 161) / 25);
-    }
+    { const c = doorPx(x, y, PEARL, PEARLD); if (c) return c; }
     // arbolito de Navidad
     if (treeIn(x, y)){
       if ((x + y * .7) % 9 < 1) return GOLD;   // guirnalda
@@ -688,6 +1098,7 @@ function makeRoomBG(){
       let c = grad(WALL, (y - (Y0 - 20)) / (FY - (Y0 - 20)));
       // empapelado de rayas muy suaves
       if (((x % 8) + 8) % 8 === 0) c = mix(c, PEARL, .05);
+      if (paintingShadow(x, y)) c = mix(c, [40, 20, 56], .3);
       // zócalo con moldura dorada
       if (y >= FY - 27){ c = mix(c, hex('#4a3060'), .22); if (y <= FY - 26) c = mix(GOLD, PEARL, .3); if (y >= FY - 3) c = mix(hex('#e2c6d2'), hex('#b08aa6'), (y - FY + 3) / 3); }
       // luz cálida de la ventana y del arbolito
@@ -701,7 +1112,7 @@ function makeRoomBG(){
     const u = (x - 90) / (fy + 10) * 7;
     if (Math.abs(u - Math.round(u)) < .05 * (1 + 8 / (fy + 6))) c = mix(c, hex('#8a6a98'), .25);
     if ([3, 8, 15, 25, 39].includes(fy)) c = mix(c, hex('#8a6a98'), .22);
-    if (x > 100 && x < 166) c = mix(c, hex('#ffe0c0'), Math.pow(clamp01(1 - fy / 34), 2) * .45);
+    if (x > WIN_CX - 26 && x < WIN_CX + 26) c = mix(c, hex('#ffe0c0'), Math.pow(clamp01(1 - fy / 34), 2) * .45);
     c = addGlow(c, WARM, radial(x, y, 52, FY + 4, 34) * .2);
     return c;
   }, 26);
@@ -1076,7 +1487,7 @@ let BG1, BGG, BG2, FG2, BG3, ENDBG, STARS_W = [], STARS_S = [], STARS_G = [], ST
 function buildStars(){
   const r = rng(3);
   STARS_W = []; STARS_S = []; STARS_E = [];
-  for (let i = 0; i < 40; i++){ const x = 104 + r() * 58, y = 122 + r() * 108; if (inWindow(x | 0, y | 0, -1) && Math.hypot(x - 148, y - 232) > 13) STARS_W.push({x: x | 0, y: y | 0, sp: 1 + r() * 3, ph: r() * 7, big: r() < .15}); }
+  for (let i = 0; i < 40; i++){ const x = WIN_CX - WIN_R + r() * WIN_R * 2, y = 122 + r() * 108; if (inWindow(x | 0, y | 0, -1) && Math.hypot(x - WIN_CX - 9, y - 232) > 12) STARS_W.push({x: x | 0, y: y | 0, sp: 1 + r() * 3, ph: r() * 7, big: r() < .15}); }
   const n = Math.floor(W * 140 / 180);
   for (let i = 0; i < n; i++){
     const x = X0 + r() * W, y = Y0 + r() * (84 - Y0);
@@ -1171,6 +1582,9 @@ function halo(x, y, w, C, ph){
 /* ───────────── Personajes ───────────── */
 const NP = {hair:'#cfc8d6', hairL:'#f2eef6', hairD:'#8e879a', skin:'#f1c4a0', skinD:'#d6997a', blush:'#f29a9a', eye:'#2a1a2e',
   sw:'#a8384a', swL:'#d0606e', swD:'#74233a', col:'#fff1dc', btn:'#f2c46a', pant:'#5b4a6e', pantD:'#40345a', shoe:'#3a2a2c', mouth:'#8a3040'};
+// sus mejores ropas: un traje blanco con corbatín y botones dorados
+const NPW = Object.assign({}, NP, {sw:'#f8f4fc', swL:'#ffffff', swD:'#cbc2de', col:'#f2c46a', btn:'#e0a84a', pant:'#ece6f4', pantD:'#cdc4dc', shoe:'#fffaf0'});
+let NPN = NP;   // la ropa que lleva puesta en este momento
 const OP = {out:'#0c0814', b:'#2b2433', m:'#3b3346', l:'#5e5472', eye:'#f6ecff', nose:'#0a0710', tg:'#ff8fab', bow:'#e0435a'};
 const BAG = {b:'#8a5a3a', l:'#a8744a', d:'#5e3a24', s:'#f2c46a', in:'#e8cfa0'};
 
@@ -1181,35 +1595,35 @@ function nacho(x, y, o, C){
   const b = o.moving && Math.abs(Math.cos(ph)) > .7 ? -1 : 0;
   const blink = (C % 3.7) < .13;
   // piernas
-  R(-3 + lb, -6, 2, 5, NP.pantD); R(-3 + lb, -1, 3, 1, NP.shoe);
-  R(0 + la, -6, 2, 5, NP.pant); R(0 + la, -1, 3, 1, NP.shoe);
+  R(-3 + lb, -6, 2, 5, NPN.pantD); R(-3 + lb, -1, 3, 1, NPN.shoe);
+  R(0 + la, -6, 2, 5, NPN.pant); R(0 + la, -1, 3, 1, NPN.shoe);
   // maleta en la mano de atrás
-  if (o.bag){ R(-11, -8 + b, 8, 6, BAG.b); R(-11, -6 + b, 8, 1, BAG.s); R(-8, -10 + b, 3, 2, BAG.d); R(-11, -8 + b, 8, 1, BAG.l); R(-5, -13 + b, 2, 5, NP.swD); }
+  if (o.bag){ R(-11, -8 + b, 8, 6, BAG.b); R(-11, -6 + b, 8, 1, BAG.s); R(-8, -10 + b, 3, 2, BAG.d); R(-11, -8 + b, 8, 1, BAG.l); R(-5, -13 + b, 2, 5, NPN.swD); }
   // suéter
-  R(-4, -14 + b, 8, 8, NP.sw); R(-4, -13 + b, 1, 7, NP.swD); R(1, -13 + b, 2, 2, NP.swL); R(-4, -7 + b, 8, 1, NP.swD);
-  R(-1, -14 + b, 3, 1, NP.col); R(1, -11 + b, 1, 1, NP.btn); R(1, -9 + b, 1, 1, NP.btn);
+  R(-4, -14 + b, 8, 8, NPN.sw); R(-4, -13 + b, 1, 7, NPN.swD); R(1, -13 + b, 2, 2, NPN.swL); R(-4, -7 + b, 8, 1, NPN.swD);
+  R(-1, -14 + b, 3, 1, NPN.col); R(1, -11 + b, 1, 1, NPN.btn); R(1, -9 + b, 1, 1, NPN.btn);
   // brazos según la pose
   const arm = [];
-  if (o.arms === 'reach'){ R(1, -14 + b, 5, 2, NP.swD); R(6, -15 + b, 2, 2, NP.skin); }
-  else if (o.arms === 'letter'){ R(1, -12 + b, 4, 2, NP.swD); R(4, -17 + b, 4, 6, '#fbf0d9'); R(5, -15 + b, 2, 1, '#c9a27a'); R(5, -13 + b, 2, 1, '#c9a27a'); R(4, -12 + b, 2, 1, NP.skin); }
-  else if (o.arms === 'up'){ R(-6, -21 + b, 2, 7, NP.swD); R(4, -21 + b, 2, 7, NP.swD); R(-6, -22 + b, 2, 1, NP.skin); R(4, -22 + b, 2, 1, NP.skin); }
-  else if (o.arms === 'carry'){ arm.push([-1, -11 + b, 7, 2, NP.swD], [6, -12 + b, 1, 3, NP.skin]); }
-  else { R(0, -13 + b, 2, 6, NP.swD); R(0, -7 + b, 2, 1, NP.skin); }
+  if (o.arms === 'reach'){ R(1, -14 + b, 5, 2, NPN.swD); R(6, -15 + b, 2, 2, NPN.skin); }
+  else if (o.arms === 'letter'){ R(1, -12 + b, 4, 2, NPN.swD); R(4, -17 + b, 4, 6, '#fbf0d9'); R(5, -15 + b, 2, 1, '#c9a27a'); R(5, -13 + b, 2, 1, '#c9a27a'); R(4, -12 + b, 2, 1, NPN.skin); }
+  else if (o.arms === 'up'){ R(-6, -21 + b, 2, 7, NPN.swD); R(4, -21 + b, 2, 7, NPN.swD); R(-6, -22 + b, 2, 1, NPN.skin); R(4, -22 + b, 2, 1, NPN.skin); }
+  else if (o.arms === 'carry'){ arm.push([-1, -11 + b, 7, 2, NPN.swD], [6, -12 + b, 1, 3, NPN.skin]); }
+  else { R(0, -13 + b, 2, 6, NPN.swD); R(0, -7 + b, 2, 1, NPN.skin); }
   // cabeza
-  R(-1, -15 + b, 2, 1, NP.skinD);
-  R(-4, -23 + b, 8, 8, NP.skin);
-  R(-4, -24 + b, 8, 2, NP.hair); R(-3, -25 + b, 6, 1, NP.hair); R(-2, -25 + b, 3, 1, NP.hairL);
-  R(-5, -23 + b, 2, 6, NP.hair); R(-5, -21 + b, 1, 3, NP.hairD); R(-4, -22 + b, 1, 1, NP.hairL);
-  R(-3, -20 + b, 1, 2, NP.skinD);
-  R(0, -21 + b, 2, 1, NP.hairD); R(3, -21 + b, 1, 1, NP.hairD);
-  if (o.joy){ R(0, -19 + b, 1, 1, NP.eye); R(1, -20 + b, 1, 1, NP.eye); R(3, -20 + b, 1, 1, NP.eye); }
-  else if (blink){ R(0, -19 + b, 2, 1, NP.eye); R(3, -19 + b, 1, 1, NP.eye); }
-  else { R(0, -20 + b, 1, 2, NP.eye); R(3, -20 + b, 1, 2, NP.eye); }
-  R(4, -18 + b, 1, 2, NP.skinD);
-  R(-1, -18 + b, 1, 1, NP.blush); R(3, -17 + b, 1, 1, NP.blush);
-  if (o.talk && Math.floor(C * 9) % 2 === 0) R(1, -17 + b, 2, 2, NP.mouth);
-  else if (o.joy) R(0, -17 + b, 3, 1, NP.mouth);
-  else R(1, -17 + b, 2, 1, NP.mouth);
+  R(-1, -15 + b, 2, 1, NPN.skinD);
+  R(-4, -23 + b, 8, 8, NPN.skin);
+  R(-4, -24 + b, 8, 2, NPN.hair); R(-3, -25 + b, 6, 1, NPN.hair); R(-2, -25 + b, 3, 1, NPN.hairL);
+  R(-5, -23 + b, 2, 6, NPN.hair); R(-5, -21 + b, 1, 3, NPN.hairD); R(-4, -22 + b, 1, 1, NPN.hairL);
+  R(-3, -20 + b, 1, 2, NPN.skinD);
+  R(0, -21 + b, 2, 1, NPN.hairD); R(3, -21 + b, 1, 1, NPN.hairD);
+  if (o.joy){ R(0, -19 + b, 1, 1, NPN.eye); R(1, -20 + b, 1, 1, NPN.eye); R(3, -20 + b, 1, 1, NPN.eye); }
+  else if (blink){ R(0, -19 + b, 2, 1, NPN.eye); R(3, -19 + b, 1, 1, NPN.eye); }
+  else { R(0, -20 + b, 1, 2, NPN.eye); R(3, -20 + b, 1, 2, NPN.eye); }
+  R(4, -18 + b, 1, 2, NPN.skinD);
+  R(-1, -18 + b, 1, 1, NPN.blush); R(3, -17 + b, 1, 1, NPN.blush);
+  if (o.talk && Math.floor(C * 9) % 2 === 0) R(1, -17 + b, 2, 2, NPN.mouth);
+  else if (o.joy) R(0, -17 + b, 3, 1, NPN.mouth);
+  else R(1, -17 + b, 2, 1, NPN.mouth);
   ctx.globalAlpha = o.a === undefined ? 1 : o.a;
   blit(parts, x, y, f, OUT);
   if (o.dog){ osita(x + f * 2, y - 7 + b, {pose: 'held', dir: f, happy: true, wag: true}, C); blit(arm, x, y, f, OUT); }
@@ -1256,17 +1670,17 @@ function portrait(g, who, talk, C){
   const blink = (C % 3.4) < .14, mouth = talk && Math.floor(C * 9) % 2 === 0;
   g.clearRect(0, 0, 24, 24);
   if (who === 'nacho'){
-    R(2, 19, 20, 5, NP.sw); R(2, 20, 2, 4, NP.swD); R(20, 20, 2, 4, NP.swD); R(9, 18, 6, 2, NP.col); R(11, 21, 1, 1, NP.btn); R(11, 23, 1, 1, NP.btn);
-    R(10, 16, 4, 2, NP.skinD);
-    R(6, 6, 12, 11, NP.skin); R(7, 17, 10, 1, NP.skinD);
-    R(6, 4, 12, 3, NP.hair); R(8, 3, 8, 1, NP.hair); R(9, 3, 4, 1, NP.hairL); R(4, 6, 3, 7, NP.hair); R(17, 6, 3, 7, NP.hair); R(7, 5, 3, 1, NP.hairL); R(4, 10, 1, 3, NP.hairD); R(19, 10, 1, 3, NP.hairD);
-    R(5, 10, 1, 3, NP.skinD); R(18, 10, 1, 3, NP.skinD);
-    R(8, 8, 3, 1, NP.hairD); R(13, 8, 3, 1, NP.hairD);
-    if (blink){ R(8, 11, 3, 1, NP.eye); R(13, 11, 3, 1, NP.eye); }
-    else { R(9, 10, 2, 2, NP.eye); R(13, 10, 2, 2, NP.eye); R(9, 10, 1, 1, '#ffffff'); R(13, 10, 1, 1, '#ffffff'); }
-    R(11, 12, 2, 2, NP.skinD);
-    R(7, 13, 2, 1, NP.blush); R(15, 13, 2, 1, NP.blush);
-    if (mouth) R(10, 15, 4, 2, NP.mouth); else { R(10, 15, 4, 1, NP.mouth); R(9, 14, 1, 1, NP.mouth); R(14, 14, 1, 1, NP.mouth); }
+    R(2, 19, 20, 5, NPN.sw); R(2, 20, 2, 4, NPN.swD); R(20, 20, 2, 4, NPN.swD); R(9, 18, 6, 2, NPN.col); R(11, 21, 1, 1, NPN.btn); R(11, 23, 1, 1, NPN.btn);
+    R(10, 16, 4, 2, NPN.skinD);
+    R(6, 6, 12, 11, NPN.skin); R(7, 17, 10, 1, NPN.skinD);
+    R(6, 4, 12, 3, NPN.hair); R(8, 3, 8, 1, NPN.hair); R(9, 3, 4, 1, NPN.hairL); R(4, 6, 3, 7, NPN.hair); R(17, 6, 3, 7, NPN.hair); R(7, 5, 3, 1, NPN.hairL); R(4, 10, 1, 3, NPN.hairD); R(19, 10, 1, 3, NPN.hairD);
+    R(5, 10, 1, 3, NPN.skinD); R(18, 10, 1, 3, NPN.skinD);
+    R(8, 8, 3, 1, NPN.hairD); R(13, 8, 3, 1, NPN.hairD);
+    if (blink){ R(8, 11, 3, 1, NPN.eye); R(13, 11, 3, 1, NPN.eye); }
+    else { R(9, 10, 2, 2, NPN.eye); R(13, 10, 2, 2, NPN.eye); R(9, 10, 1, 1, '#ffffff'); R(13, 10, 1, 1, '#ffffff'); }
+    R(11, 12, 2, 2, NPN.skinD);
+    R(7, 13, 2, 1, NPN.blush); R(15, 13, 2, 1, NPN.blush);
+    if (mouth) R(10, 15, 4, 2, NPN.mouth); else { R(10, 15, 4, 1, NPN.mouth); R(9, 14, 1, 1, NPN.mouth); R(14, 14, 1, 1, NPN.mouth); }
     blit(parts, 0, 0, 1, OUT, g);
   } else if (who === 'osita'){
     const P = OP;
@@ -1327,6 +1741,8 @@ function drawItem(kind, x, y){
   const parts = [], R = (dx, dy, w, h, c) => parts.push([dx, dy, w, h, c]);
   if (kind === 'scarf'){ R(-3, -1, 7, 2, '#d23b4f'); R(-1, -1, 1, 2, '#fff1dc'); R(2, -1, 1, 2, '#fff1dc'); R(3, 1, 2, 2, '#d23b4f'); }
   else if (kind === 'gift'){ R(-2, -2, 5, 4, '#3f9a6a'); R(0, -2, 1, 4, '#f2c46a'); R(-1, -3, 3, 1, '#e0435a'); }
+  else if (kind === 'suit'){ R(0, -6, 1, 2, '#f2c46a'); R(-3, -4, 7, 1, '#f2c46a'); R(-3, -3, 7, 6, NPW.sw); R(-3, -3, 1, 6, NPW.swD); R(0, -3, 1, 1, NPW.col); R(0, -1, 1, 1, NPW.btn); R(0, 1, 1, 1, NPW.btn); R(-2, 3, 2, 3, NPW.pant); R(1, 3, 2, 3, NPW.pant); }
+  else if (kind === 'sweater'){ R(0, -6, 1, 2, '#f2c46a'); R(-3, -4, 7, 1, '#f2c46a'); R(-3, -3, 7, 6, NP.sw); R(-3, -3, 1, 6, NP.swD); R(-1, -3, 3, 1, NP.col); R(0, 0, 1, 1, NP.btn); R(-3, 2, 7, 1, NP.swD); }
   else { R(-3, -2, 6, 5, '#f2c46a'); R(-2, -1, 4, 3, '#f6c8d8'); R(-1, 0, 1, 1, '#5e3a6e'); R(1, 0, 1, 1, '#2b2433'); }
   blit(parts, x, y, 1, OUT);
 }
@@ -1349,7 +1765,28 @@ function heartSprite(x, y, a){
 const BUD_C = [
   {b:'#5ccf3c', l:'#94e468', h:'#ffe24a', w:'#e4e676', d:'#2a3420', t:'#2a62b0'},
   {b:'#4aa0f0', l:'#8ccaff', h:'#f6f6ff', w:'#e6eef8', d:'#2a3048', t:'#23408a'},
+  {b:'#ffe04a', l:'#fff28a', h:'#fff6c0', w:'#fff0a0', d:'#e0c040', t:'#f6e8b0'},   // lutino
+  {b:'#f4f4fa', l:'#ffffff', h:'#ffffff', w:'#d8e0f0', d:'#a8b0c8', t:'#c8d0e8'},   // blanco
+  {b:'#8a6ae0', l:'#b49aff', h:'#f6f6ff', w:'#e6e0f8', d:'#3a2a58', t:'#4a3290'},   // violeta
+  {b:'#9ab0a0', l:'#c0d0c4', h:'#f0f0e8', w:'#e0e4dc', d:'#3a403c', t:'#4a5450'},   // gris
+  {b:'#40c8b0', l:'#80e8d4', h:'#fff3a0', w:'#e8eec0', d:'#24403a', t:'#2a7088'},   // turquesa
 ];
+// los pajaritos bengalíes: uno negro y uno blanco
+const FINCH_C = [
+  {b:'#2e2428', l:'#4e3e44', h:'#241c20', k:'#c4c4d4', e:'#f0e8f0'},
+  {b:'#fbf8f4', l:'#ffffff', h:'#f4f0ea', k:'#f0b8a0', e:'#2a1a2e'},
+];
+function finch(x, y, f, fly, flap, P){
+  const parts = [], R = (dx, dy, w, h, c) => parts.push([dx, dy, w, h, c]);
+  R(-5, -3, 2, 1, P.h); R(-6, -2, 2, 1, P.h);
+  R(-3, -5, 5, 4, P.b); R(-2, -3, 4, 2, P.l);
+  R(0, -7, 4, 3, P.h); R(1, -8, 2, 1, P.h);
+  R(2, -6, 1, 1, P.e === '#2a1a2e' ? '#141414' : '#0a0a0a'); R(4, -6, 2, 2, P.k);
+  if (!fly){ R(-3, -5, 3, 2, P.h); R(-1, -1, 1, 1, '#e8a0a0'); R(1, -1, 1, 1, '#e8a0a0'); }
+  else if (flap){ R(-3, -9, 3, 4, P.h); }
+  else { R(-3, -3, 3, 3, P.h); }
+  blit(parts, Math.round(x), Math.round(y), f, OUT);
+}
 function budgie(x, y, f, fly, flap, P){
   const parts = [], R = (dx, dy, w, h, c) => parts.push([dx, dy, w, h, c]);
   R(-6, -3, 3, 1, P.t); R(-7, -2, 2, 1, P.t);
@@ -1402,7 +1839,7 @@ function taxiSide(x, y, o, C){
   const I = (dx, dy, w, h, c) => inner.push([dx, dy, w, h, c]);
   I(30, -25, 6, 2, '#2b2a4a'); I(31, -23, 4, 4, NP.skin); I(34, -22, 1, 1, NP.eye); I(32, -20, 3, 1, '#5a3a2a'); I(30, -19, 6, 1, '#f4f0ff');
   if (o.nacho){
-    I(14, -24, 6, 2, NP.hair); I(14, -22, 5, 4, NP.skin); I(17, -21, 1, 1, NP.eye); I(13, -22, 1, 3, NP.hair); I(14, -19, 6, 1, NP.sw);
+    I(14, -24, 6, 2, NP.hair); I(14, -22, 5, 4, NP.skin); I(17, -21, 1, 1, NP.eye); I(13, -22, 1, 3, NP.hair); I(14, -19, 6, 1, NPN.sw);
     I(19, -21, 3, 3, OP.b); I(20, -22, 2, 1, OP.b); I(21, -20, 1, 1, OP.eye);
   }
   blit(inner, x, y, 1, null);
@@ -1436,7 +1873,7 @@ function taxiFront(cx, y, C){
   // dentro del parabrisas
   const I = [], P = (dx, dy, w, h, c) => I.push([dx, dy, w, h, c]);
   P(-12, -31, 8, 2, '#2b2a4a'); P(-11, -29, 6, 5, NP.skin); P(-10, -27, 1, 1, NP.eye); P(-7, -27, 1, 1, NP.eye); P(-11, -25, 6, 1, '#5a3a2a'); P(-12, -24, 8, 1, '#f4f0ff');
-  P(4, -32, 9, 3, NP.hair); P(3, -30, 2, 4, NP.hair); P(5, -30, 7, 6, NP.skin); P(6, -28, 1, 1, NP.eye); P(10, -28, 1, 1, NP.eye); P(7, -26, 3, 1, NP.mouth); P(5, -27, 1, 1, NP.blush); P(11, -27, 1, 1, NP.blush); P(4, -24, 10, 1, NP.sw);
+  P(4, -32, 9, 3, NP.hair); P(3, -30, 2, 4, NP.hair); P(5, -30, 7, 6, NP.skin); P(6, -28, 1, 1, NP.eye); P(10, -28, 1, 1, NP.eye); P(7, -26, 3, 1, NP.mouth); P(5, -27, 1, 1, NP.blush); P(11, -27, 1, 1, NP.blush); P(4, -24, 10, 1, NPN.sw);
   P(12, -28, 4, 4, OP.b); P(12, -30, 3, 2, OP.b); P(13, -27, 1, 1, OP.eye); P(13, -31, 2, 1, OP.bow); P(15, -25, 1, 1, OP.tg);
   blit(I, cx, y, 1, null);
   // reflejos del vidrio
@@ -1489,7 +1926,11 @@ function nachoAt1(T){
   if (T >= GRAB - .5 && T < GRAB) o.arms = 'reach';
   else if (T >= GRAB && T < JOY[0]) o.arms = 'letter';
   if (T >= JOY[0] && T < JOY[1]){ const k = seg(T, JOY[0], JOY[1]); o.hop = Math.abs(Math.sin(k * Math.PI * 2)) * 6; o.arms = 'up'; }
-  if (T >= JOY[0] && T < 44) o.joy = true;
+  if (T >= JOY[0] && T < 55) o.joy = true;
+  // al ropero y de vuelta, ya de blanco
+  if (T >= CL_WALK[0]){ o.x = lerp(128, CL_X, seg(T, CL_WALK[0], CL_WALK[1])); o.moving = T < CL_WALK[1]; }
+  if (T >= SHOW[0] && T < SHOW[1]){ const k = seg(T, SHOW[0], SHOW[1]); o.hop = Math.abs(Math.sin(k * Math.PI * 2)) * 4; o.arms = 'up'; o.dir = k < .5 ? -1 : 1; }
+  if (T >= CL_BACK[0]){ o.x = lerp(CL_X, 128, seg(T, CL_BACK[0], CL_BACK[1])); o.moving = T < CL_BACK[1]; o.dir = -1; }
   if (T >= TURN) o.dir = -1;
   if (T >= STEP1[0]){ o.x = lerp(128, 118, seg(T, STEP1[0], STEP1[1])); o.moving = T < STEP1[1]; }
   if (T >= HUG[1]){ o.arms = 'carry'; o.dog = true; }
@@ -1505,7 +1946,7 @@ function ositaAt1(T, n){
   if (T < WAKE) return {x: 78, y: 258, pose: 'sleep', dir: 1};
   if (T < RUN[0]) return {x: 78, y: 257, pose: 'stand', dir: 1, wag: T > WAKE + .2};
   if (T < RUN[1]){ const k = seg(T, RUN[0], RUN[1]); return {x: lerp(78, 110, eIOS(k)), y: lerp(257, FY, clamp01(k * 3)) - (k < .33 ? Math.sin(k * 3 * Math.PI) * 3 : 0), pose: 'run', dir: 1}; }
-  const happyHop = T > 35.5 && T < 37.4 ? Math.round(Math.abs(Math.sin((T - 35.5) * 7)) * 2) : 0;
+  const happyHop = T > RUN[1] + .1 && T < HEART1 + .4 ? Math.round(Math.abs(Math.sin((T - RUN[1] - .1) * 7)) * 2) : 0;
   return {x: 110, y: FY - happyHop, pose: 'stand', dir: 1, wag: true, happy: true};
 }
 // El jardín: don Nacho llega, los pájaros se le acercan a cantarle y luego se despiden
@@ -1517,15 +1958,28 @@ function nachoAtG(T){
   return o;
 }
 // p0: rama del árbol de la izquierda; to: junto a don Nacho (en el aire o en el pasto)
+// 10 periquitos y los 2 bengalíes: salen de los árboles, rodean a don Nacho y luego se despiden
 const BUDS = [
   {c: 0, p0: [4, 182], to: [58, 226], hover: true},
   {c: 1, p0: [16, 177], to: [68, 211], hover: true},
   {c: 0, p0: [28, 186], to: [92, 212], hover: true},
-  {c: 1, p0: [31, 201], to: [97, GY], hover: false},
-  {c: 0, p0: [3, 200], to: [59, GY], hover: false},
+  {c: 1, p0: [31, 201], to: [106, GY], hover: false},
+  {c: 0, p0: [3, 200], to: [52, GY], hover: false},
+  {c: 2, p0: [156, 182], to: [104, 224], hover: true},
+  {c: 3, p0: [166, 176], to: [84, 198], hover: true},
+  {c: 5, p0: [152, 200], to: [114, 206], hover: true},
+  {c: 3, p0: [22, 196], to: [118, GY], hover: false},
+  {c: 6, p0: [160, 206], to: [148, GY], hover: false},
+  {finch: 0, p0: [8, 205], to: [89, GY], hover: false},
+  {finch: 1, p0: [20, 206], to: [96, GY], hover: false},
 ];
+function drawBird(b, i, fly, flap){
+  const B = BUDS[i];
+  if (B.finch !== undefined) finch(b.x, b.y, b.f, fly, flap, FINCH_C[B.finch]);
+  else budgie(b.x, b.y, b.f, fly, flap, BUD_C[B.c]);
+}
 function budAt(t, i, C){
-  const b = BUDS[i], t0 = 3.6 + i * .3, t1 = t0 + 1.6, tl = 16.8 + i * .15, te = tl + 1.8;
+  const b = BUDS[i], t0 = 3.4 + (i * 7 % BUDS.length) * .2, t1 = t0 + 1.6, tl = 16.6 + (i * 5 % BUDS.length) * .07, te = tl + 1.8;
   if (t >= te) return null;
   if (t < t0) return {x: b.p0[0], y: b.p0[1] - (Math.sin(C * 3 + i * 2) > .9 ? 1 : 0), f: 1, fly: false};
   if (t < t1){
@@ -1538,7 +1992,7 @@ function budAt(t, i, C){
     const sing = t >= G_SING[0] && t < G_SING[1];
     return {x: b.to[0], y: b.to[1] - (sing ? Math.round(Math.max(0, Math.sin(C * 6 + i * 2)) * 2) : 0), f: face, fly: false};
   }
-  const k = seg(t, tl, te), out = [i % 2 ? X1 + 20 : X0 - 20, 120 - i * 14];
+  const k = seg(t, tl, te), out = [i % 2 ? X1 + 20 : X0 - 20, 130 - (i % 6) * 16];
   return {x: lerp(b.to[0], out[0], k * k), y: lerp(b.to[1], out[1], k) - Math.sin(k * Math.PI) * 10, f: out[0] > b.to[0] ? 1 : -1, fly: true};
 }
 function macAt(t, C){
@@ -1571,6 +2025,37 @@ function nachoAt2(T){
 function taxiX(T){ return T < DRIVE[0] ? TAXI_X : TAXI_X + Math.pow(seg(T, DRIVE[0], DRIVE[1]), 2.2) * (X1 + 40 - TAXI_X); }
 
 /* ───────────── Dibujo de cada escena ───────────── */
+// El ropero abierto: por dentro, el traje blanco colgado (y después, el suéter)
+function drawCloset(T){
+  const k = T < CL_OPEN[0] || T >= CL_SHUT[1] ? 0 : T < CL_SHUT[0] ? eOutC(seg(T, CL_OPEN[0], CL_OPEN[1])) : 1 - seg(T, CL_SHUT[0], CL_SHUT[1]);
+  if (k <= 0) return;
+  const {x0, x1, top, mid, rod, hang} = CLO, y0 = top, y1 = FY - 5, iw = x1 - x0 - 1;
+  // el interior, con su lucecita cálida
+  ctx.fillStyle = '#3a2a4e'; ctx.fillRect(x0 + 1, y0, iw, y1 - y0);
+  ctx.fillStyle = '#4a3862'; ctx.fillRect(x0 + 1, y0, 2, y1 - y0);
+  ctx.fillStyle = '#241a34'; ctx.fillRect(x0 + 1, y0, iw, 2);
+  glow(mid, rod + 8, 10, '#ffe8c0', .3 * k);
+  ctx.fillStyle = '#f2c46a'; ctx.fillRect(x0 + 1, rod, iw, 1);   // barra para colgar
+  // repisa con zapatos y una caja de sombrero
+  ctx.fillStyle = '#c4acbe'; ctx.fillRect(x0 + 1, y1 - 10, iw, 1);
+  ctx.fillStyle = '#f2c46a'; ctx.fillRect(x0 + 3, y1 - 3, 3, 2); ctx.fillRect(x0 + 7, y1 - 3, 3, 2);
+  ctx.fillStyle = '#c9b6ff'; ctx.fillRect(x1 - 7, y1 - 16, 6, 5); ctx.fillStyle = '#e0435a'; ctx.fillRect(x1 - 7, y1 - 14, 6, 1);
+  // camisas de repuesto y lo que cuelga al centro
+  ctx.fillStyle = '#c9b6ff'; ctx.fillRect(x0 + 2, rod + 1, 3, 11);
+  ctx.fillStyle = '#9fd0ff'; ctx.fillRect(x1 - 4, rod + 1, 3, 12);
+  if (T < SUIT_FLY[0]) drawItem('suit', mid, hang);
+  else if (T >= SWEATER_FLY[1]) drawItem('sweater', mid, hang);
+  // las puertas giran hacia afuera, con su vitral y su moldura dorada
+  const door = (xl, w, flip) => {
+    if (w <= 0) return;
+    ctx.fillStyle = flip ? '#e6d4dc' : '#f8eee6'; ctx.fillRect(xl, y0 - 1, w, y1 - y0 + 2);
+    ctx.fillStyle = '#f2c46a'; ctx.fillRect(xl, y0 - 1, w, 1); ctx.fillRect(xl, y1, w, 1);
+    if (w >= 3){ ctx.fillStyle = '#c8b4e6'; ctx.fillRect(xl + 1, y0 + 4, w - 2, 18); ctx.fillStyle = '#f2c46a'; ctx.fillRect(xl + 1, y0 + 30, w - 2, 1); }
+  };
+  const w = Math.round(8 * (1 - k)), o = Math.round(4 * Math.sin(k * Math.PI / 2));
+  door(x0 + 1, w, false); door(x1 - w, w, true);
+  door(x0 - o, o, false); door(x1 + 1, o, true);
+}
 let zTimer = 0;
 function drawRoom(T, C, dt, idle){
   ctx.drawImage(BG1, X0, Y0);
@@ -1580,12 +2065,23 @@ function drawRoom(T, C, dt, idle){
   for (let i = 0; i < 3; i++){
     const a = .045 + .02 * Math.sin(C * .7 + i * 2);
     ctx.globalAlpha = a; ctx.fillStyle = '#ffd8a8';
-    ctx.beginPath(); ctx.moveTo(108 + i * 16, 150 + i * 6); ctx.lineTo(118 + i * 16, 150 + i * 6); ctx.lineTo(70 + i * 22, FY + 40); ctx.lineTo(48 + i * 22, FY + 40); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(WIN_CX - 20 + i * 13, 150 + i * 6); ctx.lineTo(WIN_CX - 12 + i * 13, 150 + i * 6); ctx.lineTo(70 + i * 22, FY + 40); ctx.lineTo(48 + i * 22, FY + 40); ctx.fill();
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   // luces del arbolito y su estrella
   for (const l of TREE_LIGHTS){ const v = Math.sin(C * 2.4 + l.ph); ctx.fillStyle = v > -.2 ? l.c : '#3a5a40'; ctx.fillRect(l.x, l.y, 1, 1); if (v > .6) glow(l.x, l.y, 3, l.c, .25); }
   { const tw = .8 + .2 * Math.sin(C * 3); glow(52, 214, 6 * tw, '#ffd98a', .4); ctx.fillStyle = '#fff0b4'; ctx.fillRect(51, 213, 3, 3); ctx.fillRect(52, 211, 1, 7); ctx.fillRect(50, 214, 5, 1); }
+  // el disco gira en el tocadiscos y van saliendo notitas
+  { const cx = SHELF.x0 + 16, cy = SHELF.top - 5, an = C * 5;
+    ctx.fillStyle = '#8a7aa8'; ctx.fillRect(Math.round(cx + Math.cos(an) * 6), Math.round(cy + Math.sin(an) * 2.2), 1, 1);
+    for (let i = 0; i < 3; i++){
+      const p = (C * .32 + i / 3) % 1, x = Math.round(cx + 4 + p * 10 + Math.sin(p * 9 + i) * 3), y = Math.round(cy - 4 - p * 26);
+      ctx.globalAlpha = Math.sin(p * Math.PI) * .9; ctx.fillStyle = ['#ffd98a', '#ffb0c8', '#b0e8ff'][i];
+      ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 1, y - 4, 1, 4);
+      if (i !== 1) ctx.fillRect(x + 2, y - 4, 1, 1); else { ctx.fillRect(x + 4, y - 1, 2, 2); ctx.fillRect(x + 5, y - 5, 1, 4); ctx.fillRect(x + 2, y - 5, 3, 1); }
+      ctx.globalAlpha = 1;
+    }
+  }
   // polvo dorado flotando en la luz
   for (const m of MOTES){
     const x = Math.round(m.x + Math.sin(C * m.sp + m.ph) * 6), y = Math.round(m.y + Math.cos(C * m.sp * .8 + m.ph) * 5);
@@ -1615,6 +2111,7 @@ function drawRoom(T, C, dt, idle){
       drawItem(it.kind, lerp(sx, BAG_X, eIOS(k)), lerp(sy, FY - 8, k * k) - Math.sin(k * Math.PI) * 8);
     }
   }
+  if (!idle) drawCloset(T);
   // sombras suaves
   ctx.globalAlpha = .18; ctx.fillStyle = '#3a2048';
   ctx.fillRect(Math.round(n.x) - 5, FY, 11, 1);
@@ -1622,7 +2119,15 @@ function drawRoom(T, C, dt, idle){
   ctx.globalAlpha = 1;
   if (os) osita(os.x, os.y, os, C);
   n.talk = !idle && talking(T, 'nacho');
-  nacho(n.x, n.y, n, C);
+  // el cambio de ropa: un destello blanco envuelve a don Nacho
+  const flash = idle || T < SUIT_FLY[1] || T >= DRESS + .7 ? 0 : T < DRESS ? seg(T, SUIT_FLY[1], DRESS) : 1 - seg(T, DRESS, DRESS + .7);
+  if (flash > 0){
+    bloom(n.x, n.y - 13, 22, flash * .8, .5);
+    drawTinted(() => nacho(n.x, n.y, n, C), 1 - flash, '#fffaf0');
+  } else nacho(n.x, n.y, n, C);
+  // traje y suéter volando entre el ropero y don Nacho
+  if (!idle && T >= SUIT_FLY[0] && T < SUIT_FLY[1]){ const k = seg(T, SUIT_FLY[0], SUIT_FLY[1]); drawItem('suit', lerp(CLO.mid, n.x, eIOS(k)), lerp(CLO.hang, n.y - 12, k) - Math.sin(k * Math.PI) * 10); }
+  if (!idle && T >= SWEATER_FLY[0] && T < SWEATER_FLY[1]){ const k = seg(T, SWEATER_FLY[0], SWEATER_FLY[1]); drawItem('sweater', lerp(n.x, CLO.mid, eIOS(k)), lerp(n.y - 12, CLO.hang, k) - Math.sin(k * Math.PI) * 10); }
   // el sobre que baja flotando
   if (!idle && T >= ENV0 && T < GRAB){
     const k = seg(T, ENV0, ENV1);
@@ -1681,15 +2186,15 @@ function drawGarden(T, C, dt){
   buds.forEach(b => { if (b && !b.fly && b.y >= GY - 2) ctx.fillRect(Math.round(b.x) - 3, GY, 6, 1); });
   ctx.globalAlpha = 1;
   if (mac) macaw(mac.x, mac.y, mac.f, mac.fly, Math.floor(C * 8) % 2 === 0);
-  buds.forEach((b, i) => { if (b && !b.fly) budgie(b.x, b.y, b.f, false, false, BUD_C[BUDS[i].c]); });
+  buds.forEach((b, i) => { if (b && !b.fly) drawBird(b, i, false, false); });
   n.talk = talking(T, 'nacho');
   nacho(n.x, n.y, n, C);
-  buds.forEach((b, i) => { if (b && b.fly) budgie(b.x, b.y, b.f, true, Math.floor(C * 14 + i * 3) % 2 === 0, BUD_C[BUDS[i].c]); });
+  buds.forEach((b, i) => { if (b && b.fly) drawBird(b, i, true, Math.floor(C * 14 + i * 3) % 2 === 0); });
   // le cantan: notitas que suben y trinos
   if (sing){
     const singers = buds.filter(Boolean).map(b => [b.x, b.y - 10]);
     if (mac) singers.push([mac.x + 2, mac.y - 18]);
-    for (const [x, y] of singers) if (rand() < dt * .9) PS.push({type: 'note', x, y, vx: (rand() - .5) * 8, vy: -9 - rand() * 5, g: 0, drag: .3, age: 0, life: 1.8, c: NOTE_C[Math.floor(rand() * NOTE_C.length)]});
+    for (const [x, y] of singers) if (rand() < dt * .45) PS.push({type: 'note', x, y, vx: (rand() - .5) * 8, vy: -9 - rand() * 5, g: 0, drag: .3, age: 0, life: 1.8, c: NOTE_C[Math.floor(rand() * NOTE_C.length)]});
     if (!talking(T, 'nacho') && !talking(T, 'aves') && rand() < dt * 4) sfxChirp(.85 + rand() * .45);
   }
 }
@@ -1784,6 +2289,145 @@ function drawRoad(T, C, dt){
   taxiFront(90, 301 + bob, C);
   if (rand() < .6) PS.push({type: 'dot', x: 90 + (rand() - .5) * 56, y: 302, vx: (rand() - .5) * 24, vy: -10 - rand() * 10, g: 0, drag: 1, age: 0, life: 1.2, c: '#ffffff'});
 }
+// El taxi visto desde atrás (se pinta una vez y luego se escala)
+let TAXI_B = null;
+function taxiBackSprite(){
+  if (TAXI_B) return TAXI_B;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 56;
+  const g = c.getContext('2d'), parts = [], R = (dx, dy, w, h, col) => parts.push([dx, dy, w, h, col]);
+  R(-22, -7, 7, 7, TX.t); R(15, -7, 7, 7, TX.t);
+  R(-24, -19, 48, 12, TX.y); R(-24, -9, 48, 2, TX.yd); R(-20, -19, 40, 1, TX.yd);
+  R(-25, -8, 50, 2, TX.ch); R(-25, -7, 50, 1, '#a8a8b8');
+  R(-23, -17, 6, 4, '#c8283e'); R(17, -17, 6, 4, '#c8283e'); R(-22, -17, 4, 1, '#ff8a9a'); R(18, -17, 4, 1, '#ff8a9a');
+  R(-6, -16, 12, 5, '#f4f0ff'); R(-4, -14, 8, 1, TX.g);
+  R(-18, -35, 36, 16, TX.y); R(-16, -37, 32, 2, TX.y); R(-14, -38, 28, 1, TX.yl);
+  R(-15, -33, 30, 11, TX.g); R(-1, -33, 2, 11, TX.y);
+  // por la ventana de atrás: don Nacho, la Osita y el taxista
+  R(-13, -31, 9, 8, NP.hair); R(-12, -32, 7, 1, NP.hairL); R(-12, -30, 2, 3, NP.hairL); R(-13, -23, 9, 1, NPW.sw);
+  R(-4, -28, 4, 5, OP.b); R(-4, -29, 2, 1, OP.b); R(-2, -29, 2, 1, OP.bow);
+  R(5, -31, 8, 2, '#2b2a4a'); R(6, -29, 6, 6, '#3a2a20'); R(5, -23, 8, 1, '#f4f0ff');
+  R(-5, -42, 10, 4, '#fff2a8'); R(-3, -41, 6, 1, '#b07a20'); R(-3, -39, 6, 1, '#b07a20');
+  R(6, -41, 9, 3, BAG.b); R(6, -40, 9, 1, BAG.s);
+  blit(parts, 32, 50, 1, OUT, g);
+  return TAXI_B = c;
+}
+// La cámara sube y se aleja: el taxi, cada vez más chiquito, en un camino de nubes que no se acaba
+function roadX(s){ return 150 * Math.sin(s * .0021) + 60 * Math.sin(s * .0057 + 1.3) + 20 * Math.sin(s * .013 + .4); }
+function drawAerial(T, C){
+  const k = eIOS(seg(T, AER[0], AER[1])), t = T - AER[0];
+  const hy = Math.round(lerp(150, 46, k)), ty = lerp(298, 238, k), ts = lerp(1.05, .3, k);
+  const f = 100, zt = f / ts, h = (ty - hy) * zt / f, travel = t * 70, sT = zt + travel, camX = roadX(sT);
+  const RW = 34, FOGC = [242, 228, 240], FAR = 9000;
+  const fogAt = z => clamp01(Math.pow(z / FAR, .55));
+  const proj = (s, off) => { const z = s - travel; return {z, sc: f / z, x: 90 + (roadX(s) - camX + off) * f / z, y: hy + f * h / z}; };
+  // cielo: noche arriba, amanecer dorado en el horizonte
+  const gS = ctx.createLinearGradient(0, Y0, 0, hy);
+  gS.addColorStop(0, '#141c4e'); gS.addColorStop(.5, '#3e4f9c'); gS.addColorStop(.8, '#b6a6d8'); gS.addColorStop(.93, '#ffc8a8'); gS.addColorStop(1, '#fff0d4');
+  ctx.fillStyle = gS; ctx.fillRect(X0, Y0, W, hy - Y0);
+  twinkle(STARS_S.filter(st => st.y < hy - 24), C);
+  // una estrella fugaz
+  { const q = seg(t, 3.2, 4.0); if (q > 0 && q < 1){ const sx = lerp(150, 60, q), sy = lerp(Y0 + 30, Y0 + 60, q);
+    for (let i = 0; i < 12; i++){ ctx.globalAlpha = (1 - i / 12) * Math.sin(q * Math.PI); ctx.fillStyle = '#fff6d8'; ctx.fillRect(Math.round(sx + i * 2.2), Math.round(sy - i * .7), 1, 1); }
+    ctx.globalAlpha = 1; } }
+  rays(90, hy, 14, 260, .035, C, '#ffe8c8');
+  bloom(90, hy, 80, .45, .12);
+  // nubes del horizonte
+  for (let i = 0; i < 26; i++){
+    const x = X0 + ((i * 47.3) % (W + 40)) - 20, w = 14 + (i * 13 % 7) * 4;
+    if (Math.abs(x - 90) < w / 2 + 9) continue;
+    drawPuff(x, hy + 2, w, .85);
+  }
+  // allá lejos, al final del camino, la Tierra
+  { const ex = 90, ey = hy - 2, er = Math.round(4 + k * 3);
+    glow(ex, ey, er + 10, '#9fd0ff', .3);
+    disc(ex, ey, er + 1, '#bfe4ff'); disc(ex, ey, er, '#3a6fc6');
+    ctx.fillStyle = '#5aa060'; ctx.fillRect(ex - 2, ey - er + 2, 3, 2); ctx.fillRect(ex + 1, ey - 1, 2, 2); ctx.fillRect(ex - er + 1, ey - 2, 2, 1);
+    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .5; ctx.fillRect(ex - er + 1, ey - er + 2, 2, 1); ctx.globalAlpha = 1; }
+  // el mar de nubes y la cinta del camino, fila por fila
+  for (let y = hy + 1; y < Y1; y++){
+    const d = y - hy, z = f * h / d, s = z + travel, sc = f / z, fog = fogAt(z);
+    let g = mix(mix([214, 202, 240], [170, 156, 220], clamp01(d / 240)), FOGC, fog);
+    g = addGlow(g, [80, 50, 30], Math.max(0, 1 - d / 60) * .5);            // el reflejo del amanecer
+    ctx.fillStyle = rgb(g); ctx.fillRect(X0, y, W, 1);
+    const cx = 90 + (roadX(s) - camX) * sc, hw = Math.max(.6, RW * sc);
+    let c = Math.floor(s / 22) % 2 ? [255, 250, 255] : [240, 232, 252];
+    // la luz de los faros del taxi sobre el camino
+    const lit = z > zt - 10 ? Math.max(0, 1 - (z - zt) / 260) : 0;
+    c = mix(c, [255, 244, 210], lit * .6);
+    c = mix(c, FOGC, fog * .8);
+    ctx.fillStyle = rgb(c); ctx.fillRect(Math.round(cx - hw), y, Math.max(1, Math.round(hw * 2)), 1);
+    if (hw > 1.5){
+      const e = Math.max(1, Math.round(hw * .08));
+      ctx.fillStyle = rgb(mix([242, 196, 106], FOGC, fog * .7)); ctx.fillRect(Math.round(cx - hw), y, e, 1); ctx.fillRect(Math.round(cx + hw) - e, y, e, 1);
+      if (hw > 6 && Math.floor(s / 40) % 2){ ctx.fillStyle = rgb(mix([255, 226, 160], FOGC, fog)); ctx.fillRect(Math.round(cx), y, 1, 1); }
+    }
+  }
+  // de lejos hacia cerca: nubes a los lados y faroles dorados que marcan el camino
+  const step = 70, s0 = Math.ceil((travel + 30) / step) * step;
+  for (let s = s0 + step * 200; s >= s0; s -= step){
+    const i = Math.round(s / step), base = proj(s, 0);
+    if (base.y > Y1 + 60) continue;
+    const fog = fogAt(base.z), a = 1 - fog * .9;
+    if (i % 2 === 0) for (const side of [-1, 1]){
+      const big = (i / 2 + (side > 0 ? 1 : 0)) % 3 === 0, off = side * (RW + (big ? 80 : 40) + 22 * Math.sin(i * 2.3 + side));
+      const P = proj(s, off), w = (big ? 130 : 64) * P.sc;
+      drawPuff(P.x, P.y + w * .1, w, a);
+      if (i % 4 === 0){ const Q = proj(s, side * (RW + 200 + 120 * Math.sin(i * 1.7))); drawPuff(Q.x, Q.y, (110 + 60 * Math.sin(i)) * Q.sc, a * .9); }
+      if (i % 6 === 2){ const Q = proj(s, side * (RW + 420 + 160 * Math.cos(i))); drawPuff(Q.x, Q.y, 180 * Q.sc, a * .85); }
+    }
+    if (i % 3 === 0) for (const side of [-1, 1]){
+      const P = proj(s, side * (RW + 7)), ph = 30 * P.sc;
+      if (ph < .8){ ctx.globalAlpha = a; ctx.fillStyle = '#ffe8a8'; ctx.fillRect(Math.round(P.x), Math.round(P.y - 1), 1, 1); ctx.globalAlpha = 1; continue; }
+      ctx.globalAlpha = a; ctx.fillStyle = '#c8943e'; ctx.fillRect(Math.round(P.x), Math.round(P.y - ph), Math.max(1, Math.round(1.6 * P.sc)), Math.round(ph));
+      ctx.globalAlpha = 1;
+      const fl = .8 + .2 * Math.sin(C * 6 + i);
+      glow(P.x, P.y - ph, Math.max(2, 9 * P.sc), '#ffd98a', .45 * a * fl);
+      disc(P.x, P.y - ph, Math.max(.6, 2.6 * P.sc), '#fff4c8');
+    }
+  }
+  // el taxi, siempre a la vista
+  const tw = 64 * ts, th = 56 * ts, tx = 90, bob = Math.sin(C * 9) > .7 ? -Math.max(1, ts) : 0;
+  ctx.globalAlpha = .3; ctx.fillStyle = '#6a5a9a'; ctx.fillRect(Math.round(tx - 25 * ts), Math.round(ty), Math.max(2, Math.round(50 * ts)), Math.max(1, Math.round(2 * ts))); ctx.globalAlpha = 1;
+  glow(tx, ty - 8 * ts, Math.max(4, 30 * ts), '#fff0c8', .18);
+  ctx.imageSmoothingEnabled = ts < .8;
+  ctx.drawImage(taxiBackSprite(), Math.round(tx - 32 * ts), Math.round(ty - 50 * ts + bob), Math.max(1, Math.round(tw)), Math.max(1, Math.round(th)));
+  ctx.imageSmoothingEnabled = false;
+  for (const sx of [-20, 20]) glow(tx + sx * ts, ty - 15 * ts, Math.max(2, 7 * ts), '#ff5a6a', .4);
+  glow(tx, ty - 40 * ts, Math.max(2, 7 * ts), '#fff2a8', .3);
+  halo(tx - 8 * ts, ty - 36 * ts, Math.max(3, Math.round(6 * ts)), C);
+  // estela de brillitos que dejan las ruedas
+  drawMist(T);
+  if (rand() < .9 * (1 - smooth(seg(T, AER[0] + 3.0, END - 3)))){ const sd = rand() < .5 ? -1 : 1; PS.push({type: 'spark', x: tx + sd * 19 * ts + (rand() - .5) * 4 * ts, y: ty - rand() * 2, vx: sd * rand() * 6, vy: 8 + rand() * 10, g: 0, drag: 1, age: 0, life: .9, c: rand() < .6 ? '#ffffff' : '#ffd98a'}); }
+}
+// Mientras la cámara se aleja, una neblina sube y termina cubriendo toda la pantalla
+function drawMist(T){
+  const m = smooth(seg(T, AER[0] + 3.0, END - 1.6));
+  if (m <= 0) return;
+  // velo parejo que se espesa de abajo hacia arriba
+  const g = ctx.createLinearGradient(0, Y1, 0, Y0);
+  g.addColorStop(0, `rgba(244,238,250,${Math.min(1, m * 1.25)})`);
+  g.addColorStop(clamp01(m * 1.1), `rgba(244,238,250,${m * .95})`);
+  g.addColorStop(1, `rgba(236,228,246,${m * m})`);
+  ctx.fillStyle = g; ctx.fillRect(X0, Y0, W, H);
+  // jirones de niebla que se desplazan despacio
+  const C = T * .6;
+  for (let i = 0; i < 16; i++){
+    const y = Y1 - ((i * 41) % (H + 60)) + 30 - m * 40, x = X0 + (((i * 67 + C * (6 + i % 4) * 4) % (W + 160)) - 80);
+    drawPuff(x, y, 130 + (i % 4) * 45, m * .38);
+  }
+  if (m >= .98){ ctx.fillStyle = '#f4eefa'; ctx.fillRect(X0, Y0, W, H); }
+}
+// Nubes que pasan hacia abajo mientras la cámara sube
+function drawVeil(T){
+  if (T < VEIL[0] || T >= VEIL[2]) return;
+  const a = T < VEIL[1] ? eIOS(seg(T, VEIL[0], VEIL[1])) : 1 - eIOS(seg(T, VEIL[1], VEIL[2]));
+  ctx.globalAlpha = a * .92; ctx.fillStyle = '#f4eefa'; ctx.fillRect(X0, Y0, W, H); ctx.globalAlpha = 1;
+  const p = seg(T, VEIL[0], VEIL[2]);
+  for (let i = 0; i < 14; i++){
+    const x = X0 + ((i * 53) % (W + 60)) - 30, y = lerp(Y0 - 120, Y1 + 160, p) - (i % 5) * 70 + (i * 37) % 50;
+    drawPuff(x, y, 90 + (i % 3) * 30, a);
+  }
+}
 function drawEnd(e, C){
   ctx.drawImage(ENDBG, X0, Y0);
   twinkle(STARS_E, C);
@@ -1867,13 +2511,17 @@ const MUSIC = (() => {
   const ev = [], t0 = 1.0, mel = parseMel(MEL);
   // dos vueltas del villancico; entre ellas, en el jardín, solo acordes suaves (cantan los pájaros)
   const P2 = SG + 15.6;
-  ['C', 'F', 'C', 'F', 'C', 'G7'].forEach((c, i) => ev.push({t: t0 + 72 * Q + i * 6 * Q, k: 'c', c, d: 6 * Q}));
+  { const a = t0 + 72 * Q, n = Math.max(2, Math.round((P2 - a) / (6 * Q))), d = (P2 - a) / n;
+    for (let i = 0; i < n; i++) ev.push({t: a + i * d, k: 'c', c: i === n - 1 ? 'G7' : i % 2 ? 'F' : 'C', d}); }
   for (let pass = 0; pass < 2; pass++){
     const base = pass ? P2 : t0;
     let t = base;
     for (const [n, b] of mel){ ev.push({t, k: 'm', f: NOTE(n), v: .15}); t += b * Q; }
     CHORDS.forEach((c, i) => ev.push({t: base + i * 3 * Q, k: 'c', c, d: 3 * Q}));
   }
+  // mientras la cámara se aleja, acordes suaves hasta el cierre
+  { const a = P2 + 72 * Q, b = END + 1.4, seq = ['C', 'F', 'C', 'G7'];
+    if (b - a > 1) seq.forEach((c, i) => ev.push({t: a + i * (b - a) / 4, k: 'c', c, d: (b - a) / 4})); }
   // cierre: la última frase, más lenta
   const q = .82; let t = END + 1.4;
   for (const [n, b] of parseMel('C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 6')){ ev.push({t, k: 'm', f: NOTE(n), v: .15}); t += b * q; }
@@ -2065,21 +2713,23 @@ const TAGS = {nacho: 'Don Nacho', osita: 'La Osita', taxi: 'Taxista del cielo', 
 const DLG = [
   {who: 'nacho', text: 'Mi primera Navidad lejos de casa… ¿Cómo estarán mis amores?', ts: 6.0, te: 9.8},
   {who: 'nacho', text: '¿Una licencia para bajar a la Tierra…? ¡Me voy a casa por Navidad!', ts: 25.6, te: 28.6},
-  {who: 'nacho', text: '¡Osita! ¡Despierta, mi niña! ¡Nos vamos a ver a la familia!', ts: 30.6, te: 33.6},
-  {who: 'osita', text: '¡Guau! ¡Guau, guau!', ts: 35.6, te: 37.0, heart: HEART1},
-  {who: 'nacho', text: 'Mi bufanda, un regalito y nuestra foto. Lo demás va en el corazón.', ts: 38.2, te: 42.8},
-  {who: 'nacho', text: 'Vamos, Osita. Nuestra familia nos está esperando.', ts: 44.4, te: 46.8},
+  {who: 'nacho', text: '¡Para volver a casa me pondré mis mejores ropas!', ts: 30.6, te: 33.2},
+  {who: 'nacho', text: '¡Listo! Blanquito como las nubes del cielo.', ts: 38.6, te: 40.8},
+  {who: 'nacho', text: '¡Osita! ¡Despierta, mi niña! ¡Nos vamos a ver a la familia!', ts: 41.6, te: 44.6},
+  {who: 'osita', text: '¡Guau! ¡Guau, guau!', ts: 46.6, te: 48.0, heart: HEART1},
+  {who: 'nacho', text: 'Mi bufanda, un regalito y nuestra foto. Lo demás va en el corazón.', ts: 49.2, te: 53.8},
+  {who: 'nacho', text: 'Vamos, Osita. Nuestra familia nos está esperando.', ts: 55.4, te: 57.8},
   {who: 'aves', text: '¡Pío, pío, pío! ¡Pirí, pirí, piriií! ¡Cruaaac!', ts: SG + 8.0, te: SG + 10.2},
   {who: 'nacho', text: '¡Claro que sí, plumíferos! Yo le diré a su madre cuánto la aman. Nos vemos pronto.', ts: SG + 10.9, te: SG + 15.4, heart: SG + 15.6},
   {who: 'taxi', text: 'Bonsoir, monsieur Nacho. Me avisaron que esta noche baja a la Tierra.', ts: S2 + 8.0, te: S2 + 11.6},
   {who: 'nacho', text: 'Así es, amigo. Esta Navidad me esperan en casa.', ts: S2 + 12.4, te: S2 + 15.0},
   {who: 'nacho', text: 'Adiós por ahora, cielito. Volvemos antes del amanecer.', ts: S3 + 1.8, te: S3 + 5.0},
   {who: 'osita', text: '¿Guau?', ts: S3 + 5.8, te: S3 + 6.5},
-  {who: 'nacho', text: 'Sí, mi Osita. Vamos a ver a Rosita, a Karen y al Leopoldo.', ts: S3 + 7.3, te: S3 + 10.8},
+  {who: 'nacho', text: 'Así es, Osita. Vamos a ver a la mamá, a la hermana y al novio.', ts: S3 + 7.3, te: S3 + 10.8},
   {who: 'nacho', text: 'Esta Nochebuena… volvemos a casa, mi niña.', ts: S3 + 11.8, te: S3 + 14.6, heart: HEART2},
 ];
 // tramos en que el cuadro de diálogo está a la vista
-const DLG_ON = [[5.6, 10.8], [25.3, 47.4], [SG + 7.7, SG + 16.6],[S2 + 7.7, S2 + 15.2], [S3 + 1.5, S3 + 16.4]];
+const DLG_ON = [[5.6, 10.8], [25.3, 58.4], [SG + 7.7, SG + 16.6],[S2 + 7.7, S2 + 15.2], [S3 + 1.5, S3 + 15.8]];
 const dlgVisible = T => DLG_ON.some(([a, b]) => T >= a && T < b);
 const dlgAt = T => { let k = -1; DLG.forEach((l, i) => { if (T >= l.ts - .3) k = i; }); return k; };
 function talking(T, who){ const i = dlgAt(T); return i >= 0 && DLG[i].who === who && T >= DLG[i].ts && T < DLG[i].te && dlgVisible(T); }
@@ -2109,6 +2759,12 @@ const CUES = [
   [LET_SIGN, () => { letter.classList.add('signed'); sfxSoft(); }],
   [LET_HIDE, () => { letter.classList.remove('show'); sfxPaper(); }],
   [JOY[0], () => { sfxSparkle(); burst(128, FY - 20, 30, {v: 40, life: 1.4, g: 10}); }],
+  [CL_OPEN[0], () => sfxClick()],
+  [SUIT_FLY[0], () => { burst(CLO.mid, CLO.hang, 10, {v: 16, life: .8}); sfxWhoosh(); }],
+  [DRESS, () => { sfxSparkle(); burst(CL_X, FY - 14, 36, {v: 34, life: 1.3, g: 6}); }],
+  [SWEATER_FLY[0], () => sfxWhoosh()],
+  [CL_SHUT[1], () => sfxClick()],
+  [SHOW[0], () => burst(CL_X, FY - 20, 14, {v: 22, life: 1.1, g: 8})],
   [WAKE, () => { burst(84, 250, 6, {v: 14, life: .8, c: '#e8dcff'}); sfxBark(1.15); }],
   [HEART1, () => { PS.push({type: 'heart', x: 112, y: 236, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2, c: ''}); sfxSoft(); }],
   [BAG_IN, () => { burst(BAG_X, FY - 4, 18, {v: 30, life: .9}); sfxWhoosh(); }],
@@ -2235,14 +2891,15 @@ function frame(now){
     stepTexts(T, C);
     stepMusic(T);
     setWind(T >= SG && T < S2 ? .25 : T >= S2 && T < END ?(T < S3 ? .7 : .9) : T >= END ? .35 : 0);
-    setEngine(T >= S2 + 3 && T < S3 ? (T < DRIVE[0] ? .35 : .35 + .65 * seg(T, DRIVE[0], DRIVE[0] + 1.5)) * (1 - seg(T, S2 + 19.8, S3)) : T >= S3 && T < END ? .5 * (1 - seg(T, S3 + 16, END)) : 0);
+    setEngine(T >= S2 + 3 && T < S3 ? (T < DRIVE[0] ? .35 : .35 + .65 * seg(T, DRIVE[0], DRIVE[0] + 1.5)) * (1 - seg(T, S2 + 19.8, S3)) : T >= S3 && T < END ? .5 * (1 - .4 * seg(T, AER[0], AER[1]) - .6 * seg(T, END - 1.6, END)) : 0);
   }
+  NPN = mode === 'play' && T >= DRESS ? NPW : NP;
   stepParts(dt);
   if (mode !== 'play') drawRoom(0, C, dt, true);
   else if (T < SG) drawRoom(T, C, dt, false);
   else if (T < S2) drawGarden(T, C, dt);
   else if (T < S3) drawGate(T, C, dt);
-  else if (T < END) drawRoad(T, C, dt);
+  else if (T < END){ if (T < AER[0]) drawRoad(T, C, dt); else drawAerial(T, C); drawVeil(T); }
   else drawEnd(T - END, C);
   drawParts();
   if (mode === 'play'){
