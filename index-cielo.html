@@ -2013,145 +2013,143 @@ function macaw1x(x, y, f, fly, flap){
   blit(parts, Math.round(x), Math.round(y), f, OUT);
 }
 
-/* Taxi amarillo de estilo francés, de perfil (mira a la derecha). x: parachoques trasero, y: suelo. */
-const TX = {y:'#ffcc3a', yl:'#ffe27a', yh:'#fff2b8', yd:'#d99a22', yk:'#a86a14', g:'#2c2f5e', gl:'#5a64a8', ch:'#ecebf4', chd:'#a8a8b8', t:'#231c2a',
+/* Taxi clásico de los años 50: sedán amarillo de trompa larga, parrilla cromada, faros redondos,
+   franja de cuadritos y parrilla de techo con el letrero. Tiene tres vistas (perfil, frente y tres cuartos)
+   que se arman con polígonos de pixeles nítidos sobre un mismo modelo. */
+const TX = {y:'#ffc22e', yl:'#ffdc6a', yh:'#fff0b0', yd:'#d8941c', yk:'#a86a14', g:'#2c2f5e', gl:'#5a64a8', ch:'#ecebf4', chd:'#a0a0b4', t:'#1c1622',
             sign:'#fff2a8', signd:'#c8902a', ink:'#7a3a1c', beret:'#2b2a4a', scarf:'#d8404a', wing:'#ffffff', wingm:'#efe8ff', wingd:'#d2c6f0'};
 // letrero «TAXI» en pixeles de 3×3 (13 de ancho)
 const TAXI_TXT = ['111 010 101 1', '010 111 010 1', '010 101 101 1'];
-function taxiLetters(list, dx, dy, col){
-  TAXI_TXT.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '1') list.push([dx + i, dy + j, 1, 1, col]); });
-}
-// alitas de ángel (dx: borde de la bisagra; s = 1 hacia la izquierda, -1 hacia la derecha)
-function taxiWing(list, dx, dy, s, flap){
-  const W = (ox, oy, w, h, c) => list.push([s > 0 ? dx - ox - w : dx + ox, dy + oy + (ox > 4 ? flap : 0), w, h, c]);
-  W(0, 0, 4, 6, TX.wing); W(3, -2, 4, 6, TX.wing); W(6, -3, 3, 5, TX.wingm); W(8, -2, 2, 3, TX.wingd);
-  W(1, 5, 5, 1, TX.wingd); W(4, 3, 4, 1, TX.wingd);
-}
-function taxiSide1x(x, y, o, C){
-  x = Math.round(x); y = Math.round(y);
-  const flap = Math.sin(C * (o.roll ? 16 : 3.2)) > 0 ? -1 : 0;
-  // alita trasera, detrás de la carrocería
-  const wing = [];
-  taxiWing(wing, 4, -24, 1, flap);
-  blit(wing, x, y, 1, OUT);
-  const parts = [], R = (dx, dy, w, h, c) => parts.push([dx, dy, w, h, c]);
-  // carrocería redondeada: trompa larga, cola corta
-  R(3, -17, 46, 10, TX.y); R(1, -15, 2, 7, TX.y); R(49, -16, 2, 8, TX.y); R(51, -14, 1, 5, TX.y);
-  R(38, -19, 11, 2, TX.y); R(41, -20, 6, 1, TX.y);
-  // cabina con techo curvo
-  R(9, -28, 30, 11, TX.y); R(11, -29, 25, 1, TX.y); R(14, -30, 19, 1, TX.y); R(7, -25, 2, 8, TX.y); R(39, -26, 2, 9, TX.y);
-  // parachoques cromados
-  R(-1, -9, 6, 2, TX.ch); R(47, -9, 7, 2, TX.ch);
-  // letrero «TAXI» y la maleta en el techo
-  R(19, -35, 15, 5, TX.sign); R(21, -30, 11, 1, TX.signd);
-  if (o.bag){ R(10, -32, 8, 3, BAG.b); }
-  blit(parts, x, y, 1, OUT);
-  const D = [], P = (dx, dy, w, h, c) => D.push([dx, dy, w, h, c]);
-  // luces y sombras de la pintura
-  P(12, -29, 22, 1, TX.yh); P(10, -28, 6, 1, TX.yl); P(4, -17, 34, 1, TX.yl); P(39, -19, 9, 1, TX.yl);
-  P(2, -9, 47, 1, TX.yd); P(3, -10, 45, 1, TX.yd); P(49, -10, 3, 1, TX.yd);
-  // marcos cromados de las ventanas y vidrios con reflejo
-  P(10, -27, 14, 10, TX.ch); P(24, -27, 15, 10, TX.ch);
-  P(11, -26, 12, 8, TX.g); P(25, -26, 13, 8, TX.g);
-  P(12, -26, 2, 1, TX.gl); P(26, -26, 2, 1, TX.gl); P(21, -24, 1, 1, TX.gl); P(36, -24, 1, 1, TX.gl);
-  // costura de la puerta, manijas y moldura
-  P(24, -17, 1, 8, TX.yd); P(38, -17, 1, 7, TX.yd);
-  P(19, -15, 3, 1, TX.ch); P(33, -15, 3, 1, TX.ch);
-  P(1, -11, 50, 1, TX.ch);
-  // franja de cuadritos
-  for (let i = 0; i < 46; i += 2) P(3 + i, -14, 2, 1, (i / 2) % 2 ? OUT : '#fff6e0'), P(3 + i, -13, 2, 1, (i / 2) % 2 ? '#fff6e0' : OUT);
-  // faro redondo y piloto trasero
-  P(48, -16, 3, 3, TX.ch); P(49, -15, 2, 1, '#fff6c8'); P(51, -14, 1, 1, '#fff6c8');
-  P(1, -14, 1, 2, '#ff6a6a');
-  P(-1, -8, 6, 1, TX.chd); P(47, -8, 7, 1, TX.chd);
-  // letrero
-  P(19, -35, 15, 1, '#fffbe0'); taxiLetters(D, 20, -34, TX.ink);
-  if (o.bag) P(10, -31, 8, 1, BAG.s);
-  blit(D, x, y, 1, null);
-  // ocupantes: el taxista (boina y bigote) adelante; don Nacho y la Osita atrás
-  const inner = [];
-  const I = (dx, dy, w, h, c) => inner.push([dx, dy, w, h, c]);
-  I(30, -26, 7, 2, TX.beret); I(33, -27, 1, 1, TX.beret); I(31, -24, 4, 4, NP.skin); I(34, -23, 1, 1, NP.eye); I(33, -21, 3, 1, '#4a2a1a'); I(30, -20, 6, 2, '#f4f0ff'); I(32, -20, 2, 1, TX.scarf);
-  if (o.nacho){
-    I(14, -24, 6, 2, NP.hair); I(14, -22, 5, 4, NP.skin); I(17, -21, 1, 1, NP.eye); I(13, -22, 1, 3, NP.hair); I(14, -19, 6, 1, NPN.sw);
-    I(19, -21, 3, 3, OP.b); I(20, -22, 2, 1, OP.b); I(21, -20, 1, 1, OP.eye);
-  }
-  blit(inner, x, y, 1, null);
-  if (o.door > 0){ ctx.fillStyle = '#1a1230'; ctx.fillRect(x + 11, y - 26, 13, 18); const w = Math.round(9 * o.door); ctx.fillStyle = TX.y; ctx.fillRect(x + 11 - w, y - 26, w, 18); ctx.fillStyle = TX.g; ctx.fillRect(x + 11 - w, y - 25, Math.max(0, w - 1), 7); }
-  // ruedas con banda blanca y tapacubos que gira
-  for (const wx of [11, 41]){
-    disc(x + wx, y - 5, 6.4, '#3a2440');
-    disc(x + wx, y - 5, 5, OUT); disc(x + wx, y - 5, 4, TX.t); disc(x + wx, y - 5, 3, '#f4f0ff'); disc(x + wx, y - 5, 2.4, TX.ch);
-    // al avanzar a la derecha la rueda gira en sentido horario: ángulo = distancia / radio
-    const a = (o.roll || 0) / 5 + wx;
-    for (let r3 = 0; r3 < 3; r3++){
-      const an = a + r3 * 2.0944;
-      ctx.fillStyle = '#6a6a86';
-      for (const rr of [1, 2]) ctx.fillRect(x + wx + Math.round(Math.cos(an) * rr), y - 5 + Math.round(Math.sin(an) * rr), 1, 1);
-      ctx.fillStyle = '#5a5070'; ctx.fillRect(x + wx + Math.round(Math.cos(an + 1.05) * 3.6), y - 5 + Math.round(Math.sin(an + 1.05) * 3.6), 1, 1);
+// Polígono relleno con pixeles enteros (sin antialias), muestreado en el centro de cada fila
+function pxPoly(pts, col){
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of pts){ if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  ctx.fillStyle = col;
+  for (let yy = Math.floor(y0); yy < Math.ceil(y1); yy++){
+    const sy = yy + .5, xs = [];
+    for (let i = 0; i < pts.length; i++){
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      if ((a[1] <= sy && b[1] > sy) || (b[1] <= sy && a[1] > sy)) xs.push(a[0] + (sy - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
     }
-    ctx.fillStyle = TX.t; ctx.fillRect(x + wx, y - 5, 1, 1);
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2){ const l = Math.round(xs[k]), r = Math.round(xs[k + 1]); if (r > l) ctx.fillRect(l, yy, r - l, 1); }
   }
-  glow(x + 52, y - 14, 6, '#fff0b0', .32);
-  glow(x + 26, y - 33, 8, '#fff2a8', .28);
 }
-
-/* El taxi de frente (escena 3), con don Nacho y la Osita detrás del parabrisas. cx: centro, y: suelo. */
-function taxiFront1x(cx, y, C){
-  cx = Math.round(cx); y = Math.round(y);
-  const flap = Math.sin(C * 16) > 0 ? -1 : 0;
-  const wings = [];
-  taxiWing(wings, -24, -30, 1, flap); taxiWing(wings, 24, -30, -1, flap);
-  blit(wings, cx, y, 1, OUT);
-  const parts = [], R = (dx, dy, w, h, c) => parts.push([dx, dy, w, h, c]);
+// Pincel que dibuja en coordenadas del modelo y las pasa a la pantalla con map(u, v)
+function pen(map){
+  const P = pts => pts.map(p => map(p[0], p[1]));
+  return {
+    poly(pts, c){ pxPoly(P(pts), c); },
+    rect(x, y, w, h, c){ pxPoly(P([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]), c); },
+    ell(cx, cy, rx, ry, c){ const pts = []; for (let i = 0; i < 24; i++){ const a = i / 24 * Math.PI * 2; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } pxPoly(P(pts), c); },
+    op(o){ ctx.globalCompositeOperation = o; },
+  };
+}
+// Ala de ángel (bisagra en hx, hy; las plumas hacia atrás: d = -1 a la izquierda, 1 a la derecha)
+function taxiWingM(V, hx, hy, d, flap){
+  const f = flap * 1.5;
+  V.ell(hx + d * 3.5, hy - 3, 5, 3, TX.wing);
+  V.ell(hx + d * 7, hy - 6 + f * .6, 4.5, 2.6, TX.wingm);
+  V.ell(hx + d * 10, hy - 9 + f, 3.6, 2, TX.wingd);
+  V.rect(hx + d * 2 - 1, hy - 2, 3, 1, TX.wingd);
+}
+/* De perfil (u: 0 en el parachoques de atrás, 58 en el de adelante; v: altura, negativa hacia arriba) */
+function taxiSideM(V, o, C){
+  const nosign = o.nosign;
+  // carrocería: cola corta y redondeada, trompa larga
+  V.poly([[1, -6], [0, -9], [0, -15], [2, -18], [6, -19], [40, -19], [51, -18.6], [55.5, -17.4], [57.6, -15], [58, -11], [57.6, -7.5], [56, -6]], TX.y);
+  V.op('source-atop');
+  V.rect(-1, -19, 60, 1.6, TX.yl); V.rect(-1, -8.4, 60, 2.6, TX.yd); V.rect(53, -19, 6, 13, TX.yd);
+  V.op('source-over');
+  // cabina con techo curvo
+  V.poly([[15, -19], [19, -27], [21.5, -28.2], [32.5, -28.2], [35, -27], [40, -19]], TX.y);
+  V.rect(21, -28.2, 12, 1, TX.yh);
+  // ventanillas con marco cromado y parante del medio
+  V.poly([[16.4, -19.4], [19.9, -26.6], [26.6, -26.6], [26.6, -19.4]], TX.ch);
+  V.poly([[26.6, -19.4], [26.6, -26.6], [33.4, -26.6], [38.2, -19.4]], TX.ch);
+  V.poly([[18, -20.2], [20.7, -25.6], [26, -25.6], [26, -20.2]], TX.g);
+  V.poly([[27.4, -20.2], [27.4, -25.6], [32.8, -25.6], [36.8, -20.2]], TX.g);
+  // adentro: el taxista con su boina y su bigote; atrás don Nacho y la Osita
+  V.rect(29, -26, 4, 1, TX.beret); V.rect(29, -25, 4, 4, NP.skin); V.rect(32, -24, 1, 1, NP.eye); V.rect(31, -22, 3, 1, '#4a2a1a');
+  if (o.nacho){
+    V.rect(20, -25.6, 4, 1.6, NP.hair); V.rect(20, -24, 1, 3, NP.hair); V.rect(21, -24, 3, 4, NP.skin); V.rect(23, -23, 1, 1, NP.eye);
+    V.rect(24, -23, 2, 3, OP.b); V.rect(25, -24, 1, 1, OP.b); V.rect(25, -22, 1, 1, OP.eye);
+  }
+  V.rect(21, -25, 1, 1, TX.gl); V.rect(28, -25, 1, 2, TX.gl);
+  // moldura cromada, franja de cuadritos, costuras de las puertas y manijas
+  V.rect(3, -17, 53, 1, TX.ch);
+  for (let i = 0; i < 52; i += 2){ const a = (i / 2) % 2; V.rect(4 + i, -14, 2, 1, a ? OUT : '#fff6e0'); V.rect(4 + i, -13, 2, 1, a ? '#fff6e0' : OUT); }
+  V.rect(15, -19, 1, 12, TX.yd); V.rect(27, -19, 1, 12, TX.yd); V.rect(40, -19, 1, 12, TX.yd);
+  V.rect(23, -16, 2, 1, TX.ch); V.rect(36, -16, 2, 1, TX.ch);
+  // faro redondo, piloto y paragolpes
+  V.ell(56.2, -14.2, 1.9, 2.3, TX.ch); V.ell(56.6, -14.2, 1, 1.4, '#fff6c8');
+  V.rect(0, -16, 1, 3, '#ff5a5a');
+  V.rect(-1, -9, 4, 3, TX.ch); V.rect(-1, -7, 4, 1, TX.chd); V.rect(55, -9, 4, 3, TX.ch); V.rect(55, -7, 4, 1, TX.chd);
+  // parrilla de techo, letrero y maleta
+  V.rect(17, -30, 19, 1, '#d8d8e4'); V.rect(18, -29, 1, 1, TX.chd); V.rect(26, -29, 1, 1, TX.chd); V.rect(34, -29, 1, 1, TX.chd);
+  if (!nosign){ V.rect(21, -35, 15, 5, TX.sign); V.rect(21, -35, 15, 1, '#fffbe0'); V.rect(21, -31, 15, 1, TX.signd); }
+  if (o.bag){ V.rect(15, -34, 6, 4, BAG.b); V.rect(15, -34, 6, 1, BAG.l); V.rect(15, -32, 6, 1, BAG.s); V.rect(17, -35, 2, 1, BAG.d); }
+  // pasos de rueda: se recortan de la carrocería y la rueda queda metida adentro, por detrás
+  const a = (o.roll || 0) / 5;
+  for (const wu of [13, 45]){
+    V.op('destination-out'); V.ell(wu, -4.5, 5.4, 5.4, '#000');
+    V.op('destination-over');
+    V.ell(wu, -4.5, .7, .7, '#ffffff'); V.ell(wu, -4.5, 1.4, 1.4, TX.ch);
+    for (let k = 0; k < 3; k++){ const an = a + wu + k * 2.0944; V.rect(wu + Math.cos(an) * 2.1 - .5, -4.5 + Math.sin(an) * 2.1 - .5, 1, 1, '#8a8aa6'); }
+    V.ell(wu, -4.5, 2.8, 2.8, '#46405a'); V.ell(wu, -4.5, 4.5, 4.5, TX.t); V.ell(wu, -4.5, 5.4, 5.4, '#2a1e30');
+    V.op('source-over');
+  }
+  // alita de ángel, detrás de todo
+  V.op('destination-over'); taxiWingM(V, 9, -19, -1, o.flap || 0); V.op('source-over');
+}
+/* De frente (w: de -29 a 29, centrado; v: altura) */
+function taxiFrontM(V, o, C, Vc){
+  Vc = Vc || V;   // la cabina (parabrisas, techo) puede ir corrida: en tres cuartos queda más atrás que la trompa
+  const tread = Math.floor(C * 14) % 3;
   // ruedas
-  R(-22, -7, 7, 7, TX.t); R(15, -7, 7, 7, TX.t);
-  // guardabarros abombados y carrocería
-  R(-26, -17, 8, 10, TX.y); R(18, -17, 8, 10, TX.y); R(-25, -18, 6, 1, TX.y); R(19, -18, 6, 1, TX.y);
-  R(-21, -20, 42, 12, TX.y);
-  // parachoques cromado con dos topes
-  R(-25, -8, 50, 2, TX.ch); R(-9, -10, 2, 4, TX.ch); R(7, -10, 2, 4, TX.ch);
-  // cabina, techo curvo, espejos
-  R(-18, -35, 36, 15, TX.y); R(-16, -37, 32, 2, TX.y); R(-13, -38, 26, 1, TX.y);
-  R(-22, -28, 3, 3, TX.y); R(19, -28, 3, 3, TX.y);
-  // letrero y maleta en el techo
-  R(-7, -44, 15, 5, TX.sign);
-  R(-18, -41, 9, 3, BAG.b);
-  blit(parts, cx, y, 1, OUT);
-  const D = [], P = (dx, dy, w, h, c) => D.push([dx, dy, w, h, c]);
-  // luces y sombras
-  P(-25, -18, 6, 1, TX.yh); P(19, -18, 6, 1, TX.yh); P(-26, -10, 8, 2, TX.yd); P(18, -10, 8, 2, TX.yd);
-  P(-20, -20, 40, 1, TX.yl); P(-21, -11, 42, 2, TX.yd);
-  P(-13, -38, 26, 1, TX.yh); P(-16, -37, 32, 1, TX.yl); P(-18, -22, 36, 2, TX.yd);
-  // franja de cuadritos bajo el parabrisas
-  for (let i = -18; i < 18; i += 2) P(i, -21, 2, 1, ((i + 18) / 2) % 2 ? OUT : '#fff6e0');
-  // parabrisas con marco cromado y reflejo
-  P(-17, -34, 34, 12, TX.ch); P(-16, -33, 32, 10, TX.g); P(-1, -33, 2, 10, TX.ch);
-  // parrilla art déco
-  P(-6, -19, 12, 9, TX.ch); P(-5, -18, 10, 7, '#6a6a86');
-  for (let i = -4; i <= 4; i += 2) P(i, -18, 1, 7, '#f4f2fa');
-  P(-1, -21, 2, 1, '#ffd36a');
-  P(-25, -7, 50, 1, TX.chd); P(-9, -7, 2, 1, TX.chd); P(7, -7, 2, 1, TX.chd);
-  // dibujo de la goma que corre mientras el taxi avanza, y bandas blancas
-  for (const tx0 of [-22, 15]) for (let r = -6; r < 0; r++) if (((r + Math.floor(C * 14)) % 3 + 3) % 3 === 0) P(tx0 + 1, r, 5, 1, '#3e3450');
-  P(-21, -6, 5, 1, '#e8e4f0'); P(16, -6, 5, 1, '#e8e4f0');
-  // letrero «TAXI»
-  P(-7, -44, 15, 1, '#fffbe0'); P(-7, -40, 15, 1, TX.signd); taxiLetters(D, -6, -43, TX.ink);
-  P(-18, -40, 9, 1, BAG.s);
-  blit(D, cx, y, 1, null);
-  // dentro del parabrisas: el taxista con boina y bigote; don Nacho y la Osita
-  const I = [], Q = (dx, dy, w, h, c) => I.push([dx, dy, w, h, c]);
-  Q(-13, -32, 9, 2, TX.beret); Q(-9, -33, 1, 1, TX.beret); Q(-12, -30, 6, 5, NP.skin); Q(-11, -28, 1, 1, NP.eye); Q(-8, -28, 1, 1, NP.eye);
-  Q(-11, -26, 4, 1, '#4a2a1a'); Q(-12, -25, 1, 1, '#4a2a1a'); Q(-7, -25, 1, 1, '#4a2a1a'); Q(-13, -24, 8, 1, '#f4f0ff'); Q(-10, -24, 2, 1, TX.scarf);
-  Q(4, -32, 9, 3, NP.hair); Q(3, -30, 2, 4, NP.hair); Q(5, -30, 7, 6, NP.skin); Q(6, -28, 1, 1, NP.eye); Q(10, -28, 1, 1, NP.eye); Q(7, -26, 3, 1, NP.mouth); Q(5, -27, 1, 1, NP.blush); Q(11, -27, 1, 1, NP.blush); Q(4, -24, 10, 1, NPN.sw);
-  Q(12, -28, 4, 4, OP.b); Q(12, -30, 3, 2, OP.b); Q(13, -27, 1, 1, OP.eye); Q(13, -31, 2, 1, OP.bow); Q(15, -25, 1, 1, OP.tg);
-  blit(I, cx, y, 1, null);
-  // reflejos del vidrio
-  ctx.fillStyle = 'rgba(200,210,255,.35)'; ctx.fillRect(cx - 15, y - 33, 1, 3); ctx.fillRect(cx - 14, y - 33, 2, 1); ctx.fillRect(cx + 15, y - 30, 1, 4);
-  // faros redondos con aro cromado, encendidos
-  for (const sx of [-16, 16]){ disc(cx + sx, y - 14, 4.4, OUT); disc(cx + sx, y - 14, 3.6, TX.ch); disc(cx + sx, y - 14, 2.6, '#fff6c8'); ctx.fillStyle = '#ffffff'; ctx.fillRect(cx + sx - 1, y - 15, 1, 1); glow(cx + sx, y - 14, 10, '#fff0b0', .3); }
-  glow(cx, y - 42, 9, '#fff2a8', .28);
-  halo(cx + 8, y - 36, 5, C);
+  for (const s of [-1, 1]){
+    if (o.skipTire && s > 0) continue;   // en tres cuartos esa rueda ya se ve en el costado
+    V.rect(s > 0 ? 18 : -23, -7, 5, 7, TX.t);
+    for (let r = -6; r < 0; r++) if (((r + tread) % 3 + 3) % 3 === 0) V.rect(s > 0 ? 19 : -22, r, 3, 1, '#3e3450');
+  }
+  // carrocería con los guardabarros redondos
+  V.poly([[-27, -7], [-27.6, -15.5], [-25.4, -20.2], [-18.5, -21], [-16, -19.5], [16, -19.5], [18.5, -21], [25.4, -20.2], [27.6, -15.5], [27, -7]], TX.y);
+  V.op('source-atop'); V.rect(-29, -21, 58, 1.6, TX.yl); V.rect(-29, -10, 58, 3, TX.yd); V.op('source-over');
+  V.rect(-1, -19.5, 2, 3, TX.yl); V.rect(-1, -21, 2, 1.5, TX.ch);   // nervio del capó y adorno cromado
+  // faros redondos con aro cromado y luces de posición
+  for (const s of [-1, 1]){
+    V.ell(s * 21.6, -15.4, 3.3, 3.3, TX.ch); V.ell(s * 21.6, -15.4, 2.2, 2.2, '#fff6c8'); V.rect(s * 21.6 - 1.5, -17, 1, 1, '#ffffff');
+    V.rect(s > 0 ? 20 : -23, -11, 3, 1, '#ffb84a');
+  }
+  // parrilla cromada ancha
+  V.rect(-14, -16.5, 28, 8, TX.ch); V.rect(-13, -15.5, 26, 6, '#34344c');
+  for (let i = -12; i <= 11; i += 2) V.rect(i, -15.5, 1, 6, '#c8c8d8');
+  V.rect(-13, -13, 26, 1, '#c8c8d8');
+  // paragolpes con dos topes y la patente
+  V.rect(-29.5, -8.5, 59, 3, TX.ch); V.rect(-29.5, -8.5, 59, 1, '#ffffff'); V.rect(-29.5, -6.5, 59, 1, TX.chd);
+  V.ell(-8, -9.5, 1.6, 2.6, TX.ch); V.ell(8, -9.5, 1.6, 2.6, TX.ch);
+  V.rect(-4, -5.5, 8, 2, '#f4f0e0'); V.rect(-3, -5, 6, 1, '#7a7a90');
+  // cabina, parabrisas y quienes van adentro
+  Vc.poly([[-20, -19.5], [-16.6, -31], [-13, -33.2], [13, -33.2], [16.6, -31], [20, -19.5]], TX.y);
+  Vc.rect(-12, -33.2, 24, 1, TX.yh);
+  Vc.poly([[-18.2, -20.3], [-14.9, -30.6], [14.9, -30.6], [18.2, -20.3]], TX.ch);
+  Vc.poly([[-17, -21.2], [-14, -29.6], [14, -29.6], [17, -21.2]], TX.g);
+  Vc.rect(5, -29, 6, 1, TX.beret); Vc.rect(4, -28, 8, 1, TX.beret); Vc.rect(5, -27, 6, 4, NP.skin);
+  Vc.rect(6, -26, 1, 1, NP.eye); Vc.rect(9, -26, 1, 1, NP.eye); Vc.rect(6, -24, 4, 1, '#4a2a1a'); Vc.rect(4, -23, 8, 1, '#f4f0ff'); Vc.rect(7, -23, 2, 1, TX.scarf);
+  Vc.rect(-11, -28, 6, 2, NP.hair); Vc.rect(-11, -26, 1, 3, NP.hair); Vc.rect(-10, -26, 5, 4, NP.skin);
+  Vc.rect(-9, -25, 1, 1, NP.eye); Vc.rect(-7, -25, 1, 1, NP.eye); Vc.rect(-8, -23, 2, 1, NP.mouth); Vc.rect(-11, -22, 6, 1, NPN.sw);
+  Vc.rect(-4, -26, 4, 4, OP.b); Vc.rect(-4, -28, 3, 2, OP.b); Vc.rect(-3, -25, 1, 1, OP.eye); Vc.rect(-3, -29, 2, 1, OP.bow); Vc.rect(-1, -23, 1, 1, OP.tg);
+  Vc.rect(-14, -29, 1, 2, TX.gl); Vc.rect(-13, -29, 2, 1, TX.gl); Vc.rect(13, -27, 1, 3, TX.gl);
+  Vc.rect(-16, -20.3, 32, 1, TX.yd);
+  // espejos
+  Vc.rect(-22.5, -23, 2, 2, TX.ch); Vc.rect(20.5, -23, 2, 2, TX.ch);
+  // parrilla de techo, letrero y maleta
+  if (!o.noroof){
+    Vc.rect(-14, -35, 28, 1, '#d8d8e4'); Vc.rect(-13, -34, 1, 1, TX.chd); Vc.rect(12, -34, 1, 1, TX.chd);
+    Vc.rect(-7, -40, 15, 5, TX.sign); Vc.rect(-7, -40, 15, 1, '#fffbe0'); Vc.rect(-7, -36, 15, 1, TX.signd);
+    Vc.rect(-14, -38, 6, 3, BAG.b); Vc.rect(-14, -37, 6, 1, BAG.s);
+  }
+  if (!o.nowings){ V.op('destination-over'); taxiWingM(V, -19, -26, -1, o.flap || 0); taxiWingM(V, 19, -26, 1, o.flap || 0); V.op('source-over'); }
 }
 
 /* ───────────── Pulido de sprites ───────────── */
@@ -2174,7 +2172,7 @@ function scale2x(src, w, h, dst){
   }
 }
 // fn dibuja en coordenadas de escena; (x, y) queda en (ox, oy) de un lienzo de w×h unidades
-function polish(fn, x, y, w, h, ox, oy){
+function polish(fn, x, y, w, h, ox, oy, out){
   x = Math.round(x); y = Math.round(y);
   if (PCV.width < w || PCV.height < h){ PCV.width = Math.max(PCV.width, w); PCV.height = Math.max(PCV.height, h); }
   if (PCV2.width < w * 2 || PCV2.height < h * 2){ PCV2.width = Math.max(PCV2.width, w * 2); PCV2.height = Math.max(PCV2.height, h * 2); }
@@ -2185,6 +2183,15 @@ function polish(fn, x, y, w, h, ox, oy){
   ctx = PCX; PXS = 1;
   try { fn(); } finally { ctx = saved; PXS = sp; }
   const src = PCX.getImageData(0, 0, w, h), dst = PCX2.createImageData(w * 2, h * 2);
+  if (out){   // contorno de un pixel alrededor de todo lo dibujado
+    const d = src.data, O = hex(out), al = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) al[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++){
+      const i = yy * w + xx;
+      if (al[i]) continue;
+      if ((xx > 0 && al[i - 1]) || (xx < w - 1 && al[i + 1]) || (yy > 0 && al[i - w]) || (yy < h - 1 && al[i + w])){ d[i * 4] = O[0]; d[i * 4 + 1] = O[1]; d[i * 4 + 2] = O[2]; d[i * 4 + 3] = 255; }
+    }
+  }
   scale2x(src, w, h, dst);
   PCX2.putImageData(dst, 0, 0);
   ctx.drawImage(PCV2, 0, 0, w * 2, h * 2, x - ox, y - oy, w, h);
@@ -2224,13 +2231,31 @@ function taxiSign(x, y){
   TAXI_TXT.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '1') ctx.fillRect(x + i, y + j, 1, 1); });
 }
 function taxiSide(x, y, o, C){
-  polish(() => taxiSide1x(x, y, o, C), x, y, 72, 48, 10, 44);
-  taxiSign(Math.round(x) + 20, Math.round(y) - 34);
-  // brillos en el cromado y en los vidrios
-  const X = Math.round(x), Y = Math.round(y);
-  sparkle(X + 49, Y - 16, '#ffffff'); sparkle(X + 12.5, Y - 25.5, '#c8d0ff', .8); sparkle(X + 26.5, Y - 25.5, '#c8d0ff', .8);
+  const X = Math.round(x), Y = Math.round(y), flap = Math.sin(C * (o.roll ? 16 : 3.2)) > 0 ? -1 : 0;
+  polish(() => {
+    taxiSideM(pen((u, v) => [X + u, Y + v]), Object.assign({}, o, {flap}), C);
+    // la puerta de atrás se abre hacia afuera
+    if (o.door > 0){
+      ctx.fillStyle = '#1a1230'; ctx.fillRect(X + 16, Y - 26, 11, 19);
+      const w = Math.round(9 * o.door);
+      ctx.fillStyle = TX.y; ctx.fillRect(X + 16 - w, Y - 26, w, 19); ctx.fillStyle = TX.yd; ctx.fillRect(X + 16 - w, Y - 9, w, 2);
+      ctx.fillStyle = TX.g; ctx.fillRect(X + 16 - w, Y - 25, Math.max(0, w - 1), 5);
+    }
+  }, x, y, 76, 50, 14, 45, OUT);
+  taxiSign(X + 22, Y - 34);
+  glow(X + 57, Y - 14, 6, '#fff0b0', .32);
+  glow(X + 28, Y - 33, 8, '#fff2a8', .28);
+  sparkle(X + 56, Y - 15, '#ffffff');
 }
-function taxiFront(cx, y, C){ polish(() => taxiFront1x(cx, y, C), cx, y, 80, 64, 40, 56); taxiSign(Math.round(cx) - 6, Math.round(y) - 43); }
+function taxiFront(cx, y, C){
+  const X = Math.round(cx), Y = Math.round(y), flap = Math.sin(C * 16) > 0 ? -1 : 0;
+  polish(() => {
+    taxiFrontM(pen((w, v) => [X + w, Y + v]), {flap}, C);
+  }, cx, y, 80, 64, 40, 56, OUT);
+  taxiSign(X - 6, Y - 39);
+  for (const sx of [-1, 1]) glow(X + sx * 21.6, Y - 15, 9, '#fff0b0', .3);
+  glow(X, Y - 38, 9, '#fff2a8', .28);
+}
 // Retrato: se dibuja a 24×24 y se agranda con Scale2x al lienzo de 48×48 del diálogo
 const PORT = document.createElement('canvas'); PORT.width = 24; PORT.height = 24;
 const PORTX = PORT.getContext('2d', {willReadFrequently: true});
@@ -2706,17 +2731,14 @@ function drawAerial(T, C){
       disc(P.x, P.y - ph, Math.max(.6, 2.6 * P.sc), '#fff4c8');
     }
   }
-  // el taxi, de frente y siempre a la vista
+  // el taxi, siempre a la vista: de frente en las rectas; en las curvas gira con el camino y se le ve un costado
   const tx = 90, bob = Math.sin(C * 9) > .7 ? -Math.max(1, Math.round(ts)) : 0;
-  ctx.globalAlpha = .3; ctx.fillStyle = '#6a5a9a'; ctx.fillRect(Math.round(tx - 25 * ts), Math.round(ty), Math.max(2, Math.round(50 * ts)), Math.max(1, Math.round(2 * ts))); ctx.globalAlpha = 1;
+  ctx.globalAlpha = .3; ctx.fillStyle = '#6a5a9a'; ctx.fillRect(Math.round(tx - 27 * ts), Math.round(ty), Math.max(2, Math.round(54 * ts)), Math.max(1, Math.round(2 * ts))); ctx.globalAlpha = 1;
   if (ts < .9) glow(tx, ty - 10 * ts, Math.max(5, 34 * ts), '#fff0c8', .18 * (1 - ts));
   ctx.imageSmoothingEnabled = ts < .8;
   ctx.drawImage(taxiFrontSprite(C), Math.round(tx - 40 * ts), Math.round(ty - 56 * ts + bob), Math.max(1, Math.round(80 * ts)), Math.max(1, Math.round(64 * ts)));
   ctx.imageSmoothingEnabled = false;
-  if (ts < .8){
-    for (const sx of [-15, 15]) glow(tx + sx * ts, ty - 14 * ts, Math.max(2, 9 * ts), '#fff0b0', .4);
-    halo(tx + 8 * ts, ty - 36 * ts - 2, Math.max(3, Math.round(5 * ts)), C);
-  }
+  if (ts < .8) for (const sx of [-15, 15]) glow(tx + sx * ts, ty - 14 * ts, Math.max(2, 9 * ts), '#fff0b0', .4);
   // brillitos de nube que levantan las ruedas y quedan detrás del taxi
   if (rand() < .6 * (1 - smooth(seg(T, AER[0] + 4.0, END - 3)))) PS.push({type: 'dot', x: tx + (rand() - .5) * 56 * ts, y: ty + 1, vx: (rand() - .5) * 24 * ts, vy: (-10 - rand() * 10) * ts, g: 0, drag: 1, age: 0, life: 1.2, c: '#ffffff'});
   drawMist(T);
