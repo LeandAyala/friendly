@@ -110,36 +110,111 @@ canvas{
 .caret{display:inline-block;width:2.6cqw;height:5.2cqw;background:var(--gold);margin-left:1cqw;vertical-align:-.4cqw;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 
-/* La licencia: un pergamino que baja del cielo */
+/* La licencia: un pergamino que baja del cielo y se desenrolla entre dos varillas doradas */
 .letter{
-  position:absolute;left:8cqw;right:8cqw;top:20cqh;
-  padding:6.4cqw 6cqw 12cqw;
-  color:#4a2a20;
+  position:absolute;left:9cqw;right:9cqw;top:16cqh;
+  opacity:0;transform:translateY(-5cqw);
+  transition:opacity .5s ease .85s, transform 1s cubic-bezier(.2,.8,.2,1);
+}
+.letter.show{opacity:1;transform:none;transition:opacity .5s ease, transform 1s cubic-bezier(.2,.8,.2,1)}
+/* rayos de luz que giran despacio detrás del pergamino */
+.letter .rays{
+  position:absolute;left:50%;top:50%;width:170cqw;height:170cqw;margin:-85cqw 0 0 -85cqw;z-index:-1;
+  background:repeating-conic-gradient(rgba(255,217,138,.2) 0 5deg, transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(circle, #000 12%, transparent 60%);mask:radial-gradient(circle, #000 12%, transparent 60%);
+  opacity:0;scale:.5;transition:opacity 1.2s, scale 1.6s cubic-bezier(.2,.8,.2,1);
+  animation:raysSpin 50s linear infinite;
+}
+.letter.show .rays{opacity:1;scale:1;transition-delay:.5s}
+@keyframes raysSpin{to{rotate:360deg}}
+.letter .scroll{position:relative;padding:2.4cqw 0;filter:drop-shadow(0 3cqw 4cqw rgba(10,4,24,.55)) drop-shadow(0 0 7cqw rgba(255,220,150,.35))}
+.letter .rod{
+  position:absolute;left:-2.6cqw;right:-2.6cqw;height:4.8cqw;z-index:2;
+  background:linear-gradient(to bottom, #fff2c0 0 18%, #f0c062 18% 50%, #c07c2c 50% 78%, #7a4416 78%);
+  transition:top 1s cubic-bezier(.5,0,.25,1), bottom 1s cubic-bezier(.5,0,.25,1);
+}
+.letter .rod::before,.letter .rod::after{
+  content:"";position:absolute;top:-1.2cqw;width:3.6cqw;height:7.2cqw;
+  background:linear-gradient(to bottom, #fff6d0 0 16%, #ffd36a 16% 48%, #b06e24 48% 80%, #6a3a12 80%);
+  clip-path:polygon(0 25%, 25% 25%, 25% 0, 75% 0, 75% 25%, 100% 25%, 100% 75%, 75% 75%, 75% 100%, 25% 100%, 25% 75%, 0 75%);
+}
+.letter .rod::before{left:-3cqw}
+.letter .rod::after{right:-3cqw}
+.letter .rod.top{top:calc(50% - 2.4cqw)}
+.letter .rod.bot{bottom:calc(50% - 2.4cqw)}
+.letter.show .rod.top{top:0;transition-delay:.1s}
+.letter.show .rod.bot{bottom:0;transition-delay:.1s}
+.letter .paper{
+  position:relative;padding:7.4cqw 7.6cqw 6.4cqw;color:#4a2a20;
   background:
-    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.55), transparent 55%),
-    linear-gradient(to bottom, #fdf3dc, #f3ddb2);
-  border:.8cqw solid #c58f42;
-  box-shadow:0 0 0 .8cqw #5a3424, 0 0 0 2cqw rgba(255,217,138,.28), 0 4cqw 10cqw rgba(0,0,0,.5), 0 0 16cqw rgba(255,220,150,.35);
-  opacity:0;transform:translateY(6cqw) scale(.94);
-  transition:opacity 1s ease, transform 1s cubic-bezier(.2,.8,.2,1);
+    radial-gradient(ellipse at 22% 12%, rgba(255,255,255,.7), transparent 48%),
+    radial-gradient(ellipse at 85% 92%, rgba(190,130,60,.22), transparent 55%),
+    linear-gradient(to right, rgba(150,95,40,.2), transparent 9%, transparent 91%, rgba(150,95,40,.2)),
+    linear-gradient(to bottom, #fff7e2, #f3dcae);
+  box-shadow:
+    inset 0 0 0 2cqw transparent,
+    inset 0 0 0 2.5cqw #c9954a,
+    inset 0 0 0 3.3cqw transparent,
+    inset 0 0 0 3.6cqw rgba(201,149,74,.55);
+  clip-path:inset(50% 0 50% 0);
+  transition:clip-path 1s cubic-bezier(.5,0,.25,1);
 }
-.letter.show{opacity:1;transform:none}
+.letter.show .paper{clip-path:inset(0);transition-delay:.1s}
+.letter .corner{position:absolute;width:7cqw;height:7cqw;image-rendering:pixelated}
+.letter .corner.tl{left:4.6cqw;top:4.6cqw}
+.letter .corner.tr{right:4.6cqw;top:4.6cqw;transform:scaleX(-1)}
+.letter .corner.bl{left:4.6cqw;bottom:4.6cqw;transform:scaleY(-1)}
+.letter .corner.br{right:4.6cqw;bottom:4.6cqw;transform:scale(-1)}
+.letter .emblem{display:block;width:21cqw;margin:0 auto 1.6cqw;image-rendering:pixelated}
 .letter h3{
-  margin:0 0 4cqw;text-align:center;
-  font:600 5.6cqw/1.2 var(--f-title);letter-spacing:.04em;color:#8a4a24;
+  margin:0;text-align:center;
+  font:600 6.2cqw/1.15 var(--f-title);letter-spacing:.05em;color:#8a4a24;
+  text-shadow:.35cqw .35cqw 0 rgba(217,160,74,.45);
 }
-.letter h3::before,.letter h3::after{content:"✦";color:#d9a04a;margin:0 2cqw;font-size:.8em;vertical-align:.1em}
-.letter .body{margin:0;font:6.2cqw/1.06 var(--f-term);min-height:6lh}
+.letter .kicker{margin:1.2cqw 0 0;text-align:center;font:400 4.2cqw/1 var(--f-term);letter-spacing:.08em;color:#a8743c;text-transform:uppercase;white-space:nowrap}
+.letter .rule{
+  height:1.2cqw;margin:3.2cqw 6cqw 3.4cqw;position:relative;
+  background:repeating-linear-gradient(to right, #c9954a 0 1.2cqw, transparent 1.2cqw 2.4cqw);
+}
+.letter .rule::after{
+  content:"";position:absolute;left:50%;top:50%;width:4.4cqw;height:4.4cqw;margin:-2.2cqw 0 0 -2.2cqw;
+  clip-path:polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  background:#d9a04a;
+}
+.letter .body{
+  margin:0;font:6.2cqw/1.1 var(--f-term);min-height:6lh;
+  background:repeating-linear-gradient(to bottom, transparent 0 calc(1lh - .35cqw), rgba(170,115,60,.28) calc(1lh - .35cqw) 1lh);
+}
+.letter .body::first-letter{font:600 1.25em/1 var(--f-title);color:#b8323f}
 .letter .body .caret{background:#8a4a24}
-.letter .sig{margin:4cqw 0 0;text-align:right;font:5.2cqw/1 var(--f-term);color:#8a4a24;opacity:0;transition:opacity 1.2s}
-.letter.signed .sig{opacity:1}
 .letter.signed .body .caret{visibility:hidden}
+.letter .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:3cqw;margin-top:3.4cqw}
+.letter .sig{margin:0;flex:1;font:4.8cqw/1.05 var(--f-term);color:#8a4a24;opacity:0;transform:translateY(1cqw);transition:opacity 1.2s, transform 1.2s}
+.letter .sig b{display:block;margin-top:1.6cqw;padding-top:1.2cqw;border-top:.5cqw solid rgba(138,74,36,.45);font:600 5cqw/1 var(--f-title);letter-spacing:.06em;color:#6a3418}
+.letter .sig b::after{content:" ✦";color:#d9a04a}
+.letter.signed .sig{opacity:1;transform:none}
 .letter .seal{
-  position:absolute;right:-3.4cqw;bottom:-5cqw;width:15cqw;height:15cqw;
-  opacity:0;transform:scale(2) rotate(-20deg);transition:opacity .4s, transform .5s cubic-bezier(.3,1.6,.5,1);
-  image-rendering:pixelated;filter:drop-shadow(0 1cqw 0 rgba(60,20,20,.4));
+  flex:none;width:14cqw;margin:0 1.4cqw -.4cqw 0;
+  opacity:0;transform:scale(2.2) rotate(-25deg);transition:opacity .35s, transform .5s cubic-bezier(.3,1.6,.5,1);
+  image-rendering:pixelated;filter:drop-shadow(0 .8cqw 0 rgba(60,20,20,.35));
 }
 .letter.signed .seal{opacity:1;transform:rotate(-8deg)}
+/* destellos alrededor de la licencia */
+.letter .tw{
+  position:absolute;width:4.4cqw;height:4.4cqw;background:#fff3c4;
+  clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity:0;filter:drop-shadow(0 0 1.2cqw #ffd98a);
+}
+.letter.show .tw{animation:twinkle 2.4s ease-in-out infinite}
+.letter .tw:nth-of-type(1){left:-6cqw;top:12%;animation-delay:1.2s!important}
+.letter .tw:nth-of-type(2){right:-6.5cqw;top:30%;width:3.2cqw;height:3.2cqw;animation-delay:1.9s!important}
+.letter .tw:nth-of-type(3){left:-5cqw;bottom:22%;width:3cqw;height:3cqw;animation-delay:2.6s!important}
+.letter .tw:nth-of-type(4){right:-5.5cqw;bottom:8%;animation-delay:1.5s!important}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion: reduce){
+  .letter .rays,.letter.show .tw{animation:none}
+  .letter .paper,.letter .rod{transition-duration:.01s}
+}
 
 /* Final del capítulo */
 .end{
@@ -315,15 +390,38 @@ canvas{
     </section>
 
     <section class="letter" id="letter" aria-live="polite">
-      <h3>Licencia celestial</h3>
-      <p class="body"><span id="letterText"></span><span class="caret" aria-hidden="true"></span></p>
-      <p class="sig">Válida por una noche · El Cielo</p>
-      <svg class="seal" viewBox="0 0 11 11" aria-hidden="true" shape-rendering="crispEdges">
-        <path fill="#b8323f" d="M3 0h5v1h1v1h1v1h1v5h-1v1H9v1H8v1H3v-1H2V9H1V8H0V3h1V2h1V1h1z"/>
-        <path fill="#8a1f2c" d="M1 7h1v1h1v1h1v1H3V9H2V8H1zM9 7h1v1H9v1H8v1H7V9h1V8h1z"/>
-        <path fill="#ffd0d6" d="M3 3h2v1h1V3h2v1h1v2H8v1H7v1H6v1H5V8H4V7H3V6H2V4h1z"/>
-        <path fill="#ff7a8a" d="M5 7h1v1H5zM4 6h3v1H4zM3 5h5v1H3z"/>
-      </svg>
+      <div class="rays" aria-hidden="true"></div>
+      <i class="tw" aria-hidden="true"></i><i class="tw" aria-hidden="true"></i><i class="tw" aria-hidden="true"></i><i class="tw" aria-hidden="true"></i>
+      <div class="scroll">
+        <span class="rod top" aria-hidden="true"></span>
+        <div class="paper">
+          <svg class="corner tl" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="#c9954a" d="M0 0h5v1H1v4H0zM2 2h2v1H3v1H2zM6 0h1v1H6zM0 6h1v1H0z"/></svg>
+          <svg class="corner tr" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="#c9954a" d="M0 0h5v1H1v4H0zM2 2h2v1H3v1H2zM6 0h1v1H6zM0 6h1v1H0z"/></svg>
+          <svg class="corner bl" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="#c9954a" d="M0 0h5v1H1v4H0zM2 2h2v1H3v1H2zM6 0h1v1H6zM0 6h1v1H0z"/></svg>
+          <svg class="corner br" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="#c9954a" d="M0 0h5v1H1v4H0zM2 2h2v1H3v1H2zM6 0h1v1H6zM0 6h1v1H0z"/></svg>
+          <svg class="emblem" viewBox="0 0 15 8" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#f0b830" d="M5 0h5v1H5zM4 1h1v1H4zM10 1h1v1h-1zM5 2h5v1H5z"/>
+            <path fill="#fff3c4" d="M6 0h2v1H6z"/>
+            <path fill="#d9a04a" d="M0 3h3v1h1v1h2v1h1v1H3V6H2V5H1V4H0zM15 3h-3v1h-1v1H9v1H8v1h4V6h1V5h1V4h1z"/>
+            <path fill="#b8323f" d="M7 4h1v1H7z"/>
+          </svg>
+          <h3>Licencia celestial</h3>
+          <p class="kicker">Por gracia del Cielo · Navidad</p>
+          <div class="rule" aria-hidden="true"></div>
+          <p class="body"><span id="letterText"></span><span class="caret" aria-hidden="true"></span></p>
+          <div class="foot">
+            <p class="sig">Válida por una noche<b>El Cielo</b></p>
+            <svg class="seal" viewBox="0 0 11 14" aria-hidden="true" shape-rendering="crispEdges">
+              <path fill="#8a1f2c" d="M2 8h3v6H4v-1H3v1H2zM6 8h3v6H8v-1H7v1H6z"/>
+              <path fill="#b8323f" d="M3 0h5v1h1v1h1v1h1v5h-1v1H9v1H8v1H3v-1H2V9H1V8H0V3h1V2h1V1h1z"/>
+              <path fill="#8a1f2c" d="M1 7h1v1h1v1h1v1H3V9H2V8H1zM9 7h1v1H9v1H8v1H7V9h1V8h1z"/>
+              <path fill="#ffd0d6" d="M3 3h2v1h1V3h2v1h1v2H8v1H7v1H6v1H5V8H4V7H3V6H2V4h1z"/>
+              <path fill="#ff7a8a" d="M5 7h1v1H5zM4 6h3v1H4zM3 5h5v1H3z"/>
+            </svg>
+          </div>
+        </div>
+        <span class="rod bot" aria-hidden="true"></span>
+      </div>
     </section>
   </div>
 
@@ -465,8 +563,8 @@ const ROOF = [S2 + 15.3, S2 + 15.8], BOARD = [S2 + 15.9, S2 + 16.5], SHUT = S2 +
 const TAXI_X = 128, TAXI_Y = 289;
 // Escena 3: el camino de nubes
 const S3 = S2 + 20.8, HEART2 = S3 + 14.8;
-// Al terminar los diálogos la cámara sube entre las nubes y se aleja: el camino que les queda es larguísimo
-const VEIL = [S3 + 15.4, S3 + 16.2, S3 + 17.4], AER = [S3 + 16.2, S3 + 25.4];
+// Al terminar los diálogos la cámara, de frente al taxi, sube y se aleja: el camino que les queda es larguísimo
+const AER = [S3 + 16.2, S3 + 25.4];
 const END = S3 + 26.6;
 // Fundidos a negro: [empieza a oscurecer, negro total, vuelve la imagen]
 const FADES = [[-1, 0, 1.8], [SG - 1.0, SG, SG + 1.0], [SG + 19.4, S2, S2 + 1.0], [S2 + 19.8, S3, S3 + 1.2], [END - 1.4, END, END + .01]];
@@ -2289,70 +2387,78 @@ function drawRoad(T, C, dt){
   taxiFront(90, 301 + bob, C);
   if (rand() < .6) PS.push({type: 'dot', x: 90 + (rand() - .5) * 56, y: 302, vx: (rand() - .5) * 24, vy: -10 - rand() * 10, g: 0, drag: 1, age: 0, life: 1.2, c: '#ffffff'});
 }
-// El taxi visto desde atrás (se pinta una vez y luego se escala)
-let TAXI_B = null;
-function taxiBackSprite(){
-  if (TAXI_B) return TAXI_B;
-  const c = document.createElement('canvas'); c.width = 64; c.height = 56;
-  const g = c.getContext('2d'), parts = [], R = (dx, dy, w, h, col) => parts.push([dx, dy, w, h, col]);
-  R(-22, -7, 7, 7, TX.t); R(15, -7, 7, 7, TX.t);
-  R(-24, -19, 48, 12, TX.y); R(-24, -9, 48, 2, TX.yd); R(-20, -19, 40, 1, TX.yd);
-  R(-25, -8, 50, 2, TX.ch); R(-25, -7, 50, 1, '#a8a8b8');
-  R(-23, -17, 6, 4, '#c8283e'); R(17, -17, 6, 4, '#c8283e'); R(-22, -17, 4, 1, '#ff8a9a'); R(18, -17, 4, 1, '#ff8a9a');
-  R(-6, -16, 12, 5, '#f4f0ff'); R(-4, -14, 8, 1, TX.g);
-  R(-18, -35, 36, 16, TX.y); R(-16, -37, 32, 2, TX.y); R(-14, -38, 28, 1, TX.yl);
-  R(-15, -33, 30, 11, TX.g); R(-1, -33, 2, 11, TX.y);
-  // por la ventana de atrás: don Nacho, la Osita y el taxista
-  R(-13, -31, 9, 8, NP.hair); R(-12, -32, 7, 1, NP.hairL); R(-12, -30, 2, 3, NP.hairL); R(-13, -23, 9, 1, NPW.sw);
-  R(-4, -28, 4, 5, OP.b); R(-4, -29, 2, 1, OP.b); R(-2, -29, 2, 1, OP.bow);
-  R(5, -31, 8, 2, '#2b2a4a'); R(6, -29, 6, 6, '#3a2a20'); R(5, -23, 8, 1, '#f4f0ff');
-  R(-5, -42, 10, 4, '#fff2a8'); R(-3, -41, 6, 1, '#b07a20'); R(-3, -39, 6, 1, '#b07a20');
-  R(6, -41, 9, 3, BAG.b); R(6, -40, 9, 1, BAG.s);
-  blit(parts, 32, 50, 1, OUT, g);
-  return TAXI_B = c;
+// El taxi de frente, pintado en un lienzo aparte para poder achicarlo mientras la cámara se aleja
+const TAXI_F = document.createElement('canvas'); TAXI_F.width = 80; TAXI_F.height = 64;
+const TAXI_FX = TAXI_F.getContext('2d');
+function withCtx(g, fn){ const saved = ctx; ctx = g; try { fn(); } finally { ctx = saved; } }
+function taxiFrontSprite(C){
+  TAXI_FX.setTransform(1, 0, 0, 1, 0, 0); TAXI_FX.clearRect(0, 0, 80, 64); TAXI_FX.imageSmoothingEnabled = false;
+  withCtx(TAXI_FX, () => taxiFront(40, 56, C));
+  return TAXI_F;
 }
-// La cámara sube y se aleja: el taxi, cada vez más chiquito, en un camino de nubes que no se acaba
-function roadX(s){ return 150 * Math.sin(s * .0021) + 60 * Math.sin(s * .0057 + 1.3) + 20 * Math.sin(s * .013 + .4); }
+// Paso del camino a la toma aérea: la cámara empieza a subir y el camino de nubes se funde con el aéreo
+const ROADC = document.createElement('canvas');
+function drawRoadToAerial(T, C, dt){
+  drawAerial(T, C);
+  const x = 1 - smooth(seg(T, AER[0], AER[0] + 1.4));
+  if (x <= 0) return;
+  if (ROADC.width !== W || ROADC.height !== H){ ROADC.width = W; ROADC.height = H; }
+  const g = ROADC.getContext('2d');
+  g.setTransform(1, 0, 0, 1, OX, OY); g.globalAlpha = 1; g.imageSmoothingEnabled = false;
+  withCtx(g, () => drawRoad(T, C, dt));
+  ctx.globalAlpha = x; ctx.drawImage(ROADC, X0, Y0); ctx.globalAlpha = 1;
+}
+// La cámara, siempre de frente al taxi, sube y se inclina hacia abajo: el taxi se achica allá arriba
+// y entre él y nosotros se ve todo el camino que todavía le falta recorrer.
+function roadX(s){ return 70 * Math.sin(s * .0042) + 34 * Math.sin(s * .011 + 1.3) + 10 * Math.sin(s * .027 + .4); }
 function drawAerial(T, C){
   const k = eIOS(seg(T, AER[0], AER[1])), t = T - AER[0];
-  const hy = Math.round(lerp(150, 46, k)), ty = lerp(298, 238, k), ts = lerp(1.05, .3, k);
-  const f = 100, zt = f / ts, h = (ty - hy) * zt / f, travel = t * 70, sT = zt + travel, camX = roadX(sT);
-  const RW = 34, FOGC = [242, 228, 240], FAR = 9000;
-  const fogAt = z => clamp01(Math.pow(z / FAR, .55));
-  const proj = (s, off) => { const z = s - travel; return {z, sc: f / z, x: 90 + (roadX(s) - camX + off) * f / z, y: hy + f * h / z}; };
-  // cielo: noche arriba, amanecer dorado en el horizonte
-  const gS = ctx.createLinearGradient(0, Y0, 0, hy);
-  gS.addColorStop(0, '#141c4e'); gS.addColorStop(.5, '#3e4f9c'); gS.addColorStop(.8, '#b6a6d8'); gS.addColorStop(.93, '#ffc8a8'); gS.addColorStop(1, '#fff0d4');
-  ctx.fillStyle = gS; ctx.fillRect(X0, Y0, W, hy - Y0);
-  twinkle(STARS_S.filter(st => st.y < hy - 24), C);
-  // una estrella fugaz
-  { const q = seg(t, 3.2, 4.0); if (q > 0 && q < 1){ const sx = lerp(150, 60, q), sy = lerp(Y0 + 30, Y0 + 60, q);
-    for (let i = 0; i < 12; i++){ ctx.globalAlpha = (1 - i / 12) * Math.sin(q * Math.PI); ctx.fillStyle = '#fff6d8'; ctx.fillRect(Math.round(sx + i * 2.2), Math.round(sy - i * .7), 1, 1); }
-    ctx.globalAlpha = 1; } }
-  rays(90, hy, 14, 260, .035, C, '#ffe8c8');
-  bloom(90, hy, 80, .45, .12);
-  // nubes del horizonte
-  for (let i = 0; i < 26; i++){
-    const x = X0 + ((i * 47.3) % (W + 40)) - 20, w = 14 + (i * 13 % 7) * 4;
-    if (Math.abs(x - 90) < w / 2 + 9) continue;
-    drawPuff(x, hy + 2, w, .85);
+  const f = 100, cy = HY, RW = 46, FOGC = [242, 230, 244], FAR = 7000;
+  // cuánto mira la cámara hacia abajo, y dónde y de qué tamaño queremos ver al taxi
+  const pitch = k * 1.0, cs = Math.cos(pitch), sn = Math.sin(pitch);
+  const ty = lerp(301, 100, k), ts = Math.exp(lerp(0, Math.log(.15), k));
+  // de ahí sale la cámara: distancia horizontal al taxi (zt) y altura (h)
+  const D0 = f / ts, V0 = (cy - ty) / f * D0;
+  const zt = D0 * cs + V0 * sn, h = D0 * sn - V0 * cs;
+  // el taxi viene hacia nosotros y la cámara retrocede con él
+  const sT = -t * 70, sC = sT - zt, camX = roadX(sT);
+  const fogAt = d => clamp01(Math.pow(d / FAR, .55));
+  const proj = (s, off) => { const Z = s - sC, D = Z * cs + h * sn, V = -h * cs + Z * sn; return {D, sc: f / D, x: 90 + (roadX(s) - camX + off) * f / D, y: cy - f * V / D}; };
+  const rowZ = y => { const a = (cy - y) / f, den = sn - a * cs; return den > 1e-4 ? h * (cs + a * sn) / den : Infinity; };
+  const hy = cy - f * Math.tan(pitch);
+  // cielo: noche arriba, la luz dorada del cielo que dejan atrás en el horizonte
+  if (hy > Y0){
+    const gS = ctx.createLinearGradient(0, Y0, 0, hy);
+    gS.addColorStop(0, '#141c4e'); gS.addColorStop(.5, '#3e4f9c'); gS.addColorStop(.8, '#b6a6d8'); gS.addColorStop(.93, '#ffc8a8'); gS.addColorStop(1, '#fff0d4');
+    ctx.fillStyle = gS; ctx.fillRect(X0, Y0, W, hy - Y0);
+    twinkle(STARS_S.filter(st => st.y < hy - 24), C);
+    // una estrella fugaz
+    { const q = seg(t, 3.2, 4.0); if (q > 0 && q < 1){ const sx = lerp(150, 60, q), sy = Math.min(hy - 20, lerp(Y0 + 30, Y0 + 60, q));
+      for (let i = 0; i < 12; i++){ ctx.globalAlpha = (1 - i / 12) * Math.sin(q * Math.PI); ctx.fillStyle = '#fff6d8'; ctx.fillRect(Math.round(sx + i * 2.2), Math.round(sy - i * .7), 1, 1); }
+      ctx.globalAlpha = 1; } }
+    rays(90, hy, 14, 260, .035 * (1 - k * .5), C, '#ffe8c8');
+    // la mansión, chiquita, allá donde nace el camino
+    const msc = .14 * (1 - .45 * k), mw = Math.max(3, Math.round(MW * msc)), mh = Math.max(3, Math.round(MH * msc));
+    ctx.globalAlpha = .65; ctx.drawImage(MANSION, Math.round(90 - mw / 2), Math.round(hy + 3 - mh), mw, mh); ctx.globalAlpha = 1;
+    bloom(90, hy - mh * .4, 70, .4, .12);
+    for (let i = 0; i < 26; i++){
+      const x = X0 + ((i * 47.3) % (W + 40)) - 20, w = 14 + (i * 13 % 7) * 4;
+      if (Math.abs(x - 90) < w / 2 + 9) continue;
+      drawPuff(x, hy + 2, w, .85);
+    }
   }
-  // allá lejos, al final del camino, la Tierra
-  { const ex = 90, ey = hy - 2, er = Math.round(4 + k * 3);
-    glow(ex, ey, er + 10, '#9fd0ff', .3);
-    disc(ex, ey, er + 1, '#bfe4ff'); disc(ex, ey, er, '#3a6fc6');
-    ctx.fillStyle = '#5aa060'; ctx.fillRect(ex - 2, ey - er + 2, 3, 2); ctx.fillRect(ex + 1, ey - 1, 2, 2); ctx.fillRect(ex - er + 1, ey - 2, 2, 1);
-    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = .5; ctx.fillRect(ex - er + 1, ey - er + 2, 2, 1); ctx.globalAlpha = 1; }
   // el mar de nubes y la cinta del camino, fila por fila
-  for (let y = hy + 1; y < Y1; y++){
-    const d = y - hy, z = f * h / d, s = z + travel, sc = f / z, fog = fogAt(z);
+  for (let y = Math.max(Y0, Math.floor(hy) + 1); y < Y1; y++){
+    const Z = rowZ(y);
+    if (!isFinite(Z)) continue;
+    const D = Z * cs + h * sn, s = sC + Z, sc = f / D, fog = fogAt(D), d = y - hy;
     let g = mix(mix([214, 202, 240], [170, 156, 220], clamp01(d / 240)), FOGC, fog);
-    g = addGlow(g, [80, 50, 30], Math.max(0, 1 - d / 60) * .5);            // el reflejo del amanecer
+    g = addGlow(g, [80, 50, 30], Math.max(0, 1 - d / 60) * .5);
     ctx.fillStyle = rgb(g); ctx.fillRect(X0, y, W, 1);
     const cx = 90 + (roadX(s) - camX) * sc, hw = Math.max(.6, RW * sc);
     let c = Math.floor(s / 22) % 2 ? [255, 250, 255] : [240, 232, 252];
-    // la luz de los faros del taxi sobre el camino
-    const lit = z > zt - 10 ? Math.max(0, 1 - (z - zt) / 260) : 0;
+    // la luz de los faros del taxi, que alumbra el camino que le queda por delante
+    const lit = Z < zt + 10 ? Math.max(0, 1 - (zt - Z) / 260) : 0;
     c = mix(c, [255, 244, 210], lit * .6);
     c = mix(c, FOGC, fog * .8);
     ctx.fillStyle = rgb(c); ctx.fillRect(Math.round(cx - hw), y, Math.max(1, Math.round(hw * 2)), 1);
@@ -2363,11 +2469,12 @@ function drawAerial(T, C){
     }
   }
   // de lejos hacia cerca: nubes a los lados y faroles dorados que marcan el camino
-  const step = 70, s0 = Math.ceil((travel + 30) / step) * step;
+  const step = 70, zMin = rowZ(Y1 + 60), s0 = Math.ceil((sC + (isFinite(zMin) ? zMin : 0)) / step) * step;
+  const up = .3 + .7 * cs;   // lo que tiene altura se ve más chato cuando la cámara mira hacia abajo
   for (let s = s0 + step * 200; s >= s0; s -= step){
     const i = Math.round(s / step), base = proj(s, 0);
-    if (base.y > Y1 + 60) continue;
-    const fog = fogAt(base.z), a = 1 - fog * .9;
+    if (base.D < 8 || base.y > Y1 + 80) continue;
+    const fog = fogAt(base.D), a = 1 - fog * .9;
     if (i % 2 === 0) for (const side of [-1, 1]){
       const big = (i / 2 + (side > 0 ? 1 : 0)) % 3 === 0, off = side * (RW + (big ? 80 : 40) + 22 * Math.sin(i * 2.3 + side));
       const P = proj(s, off), w = (big ? 130 : 64) * P.sc;
@@ -2376,7 +2483,7 @@ function drawAerial(T, C){
       if (i % 6 === 2){ const Q = proj(s, side * (RW + 420 + 160 * Math.cos(i))); drawPuff(Q.x, Q.y, 180 * Q.sc, a * .85); }
     }
     if (i % 3 === 0) for (const side of [-1, 1]){
-      const P = proj(s, side * (RW + 7)), ph = 30 * P.sc;
+      const P = proj(s, side * (RW + 7)), ph = 30 * P.sc * up;
       if (ph < .8){ ctx.globalAlpha = a; ctx.fillStyle = '#ffe8a8'; ctx.fillRect(Math.round(P.x), Math.round(P.y - 1), 1, 1); ctx.globalAlpha = 1; continue; }
       ctx.globalAlpha = a; ctx.fillStyle = '#c8943e'; ctx.fillRect(Math.round(P.x), Math.round(P.y - ph), Math.max(1, Math.round(1.6 * P.sc)), Math.round(ph));
       ctx.globalAlpha = 1;
@@ -2385,23 +2492,24 @@ function drawAerial(T, C){
       disc(P.x, P.y - ph, Math.max(.6, 2.6 * P.sc), '#fff4c8');
     }
   }
-  // el taxi, siempre a la vista
-  const tw = 64 * ts, th = 56 * ts, tx = 90, bob = Math.sin(C * 9) > .7 ? -Math.max(1, ts) : 0;
+  // el taxi, de frente y siempre a la vista
+  const tx = 90, bob = Math.sin(C * 9) > .7 ? -Math.max(1, Math.round(ts)) : 0;
   ctx.globalAlpha = .3; ctx.fillStyle = '#6a5a9a'; ctx.fillRect(Math.round(tx - 25 * ts), Math.round(ty), Math.max(2, Math.round(50 * ts)), Math.max(1, Math.round(2 * ts))); ctx.globalAlpha = 1;
-  glow(tx, ty - 8 * ts, Math.max(4, 30 * ts), '#fff0c8', .18);
+  if (ts < .9) glow(tx, ty - 10 * ts, Math.max(5, 34 * ts), '#fff0c8', .18 * (1 - ts));
   ctx.imageSmoothingEnabled = ts < .8;
-  ctx.drawImage(taxiBackSprite(), Math.round(tx - 32 * ts), Math.round(ty - 50 * ts + bob), Math.max(1, Math.round(tw)), Math.max(1, Math.round(th)));
+  ctx.drawImage(taxiFrontSprite(C), Math.round(tx - 40 * ts), Math.round(ty - 56 * ts + bob), Math.max(1, Math.round(80 * ts)), Math.max(1, Math.round(64 * ts)));
   ctx.imageSmoothingEnabled = false;
-  for (const sx of [-20, 20]) glow(tx + sx * ts, ty - 15 * ts, Math.max(2, 7 * ts), '#ff5a6a', .4);
-  glow(tx, ty - 40 * ts, Math.max(2, 7 * ts), '#fff2a8', .3);
-  halo(tx - 8 * ts, ty - 36 * ts, Math.max(3, Math.round(6 * ts)), C);
-  // estela de brillitos que dejan las ruedas
+  if (ts < .8){
+    for (const sx of [-15, 15]) glow(tx + sx * ts, ty - 14 * ts, Math.max(2, 9 * ts), '#fff0b0', .4);
+    halo(tx + 8 * ts, ty - 36 * ts - 2, Math.max(3, Math.round(5 * ts)), C);
+  }
+  // brillitos de nube que levantan las ruedas y quedan detrás del taxi
+  if (rand() < .6 * (1 - smooth(seg(T, AER[0] + 4.0, END - 3)))) PS.push({type: 'dot', x: tx + (rand() - .5) * 56 * ts, y: ty + 1, vx: (rand() - .5) * 24 * ts, vy: (-10 - rand() * 10) * ts, g: 0, drag: 1, age: 0, life: 1.2, c: '#ffffff'});
   drawMist(T);
-  if (rand() < .9 * (1 - smooth(seg(T, AER[0] + 3.0, END - 3)))){ const sd = rand() < .5 ? -1 : 1; PS.push({type: 'spark', x: tx + sd * 19 * ts + (rand() - .5) * 4 * ts, y: ty - rand() * 2, vx: sd * rand() * 6, vy: 8 + rand() * 10, g: 0, drag: 1, age: 0, life: .9, c: rand() < .6 ? '#ffffff' : '#ffd98a'}); }
 }
-// Mientras la cámara se aleja, una neblina sube y termina cubriendo toda la pantalla
+// Al final, una neblina sube y termina cubriendo toda la pantalla
 function drawMist(T){
-  const m = smooth(seg(T, AER[0] + 3.0, END - 1.6));
+  const m = smooth(seg(T, AER[0] + 5.0, END - 1.4));
   if (m <= 0) return;
   // velo parejo que se espesa de abajo hacia arriba
   const g = ctx.createLinearGradient(0, Y1, 0, Y0);
@@ -2416,17 +2524,6 @@ function drawMist(T){
     drawPuff(x, y, 130 + (i % 4) * 45, m * .38);
   }
   if (m >= .98){ ctx.fillStyle = '#f4eefa'; ctx.fillRect(X0, Y0, W, H); }
-}
-// Nubes que pasan hacia abajo mientras la cámara sube
-function drawVeil(T){
-  if (T < VEIL[0] || T >= VEIL[2]) return;
-  const a = T < VEIL[1] ? eIOS(seg(T, VEIL[0], VEIL[1])) : 1 - eIOS(seg(T, VEIL[1], VEIL[2]));
-  ctx.globalAlpha = a * .92; ctx.fillStyle = '#f4eefa'; ctx.fillRect(X0, Y0, W, H); ctx.globalAlpha = 1;
-  const p = seg(T, VEIL[0], VEIL[2]);
-  for (let i = 0; i < 14; i++){
-    const x = X0 + ((i * 53) % (W + 60)) - 30, y = lerp(Y0 - 120, Y1 + 160, p) - (i % 5) * 70 + (i * 37) % 50;
-    drawPuff(x, y, 90 + (i % 3) * 30, a);
-  }
 }
 function drawEnd(e, C){
   ctx.drawImage(ENDBG, X0, Y0);
@@ -2467,6 +2564,22 @@ function audioInit(){
   A.windG = c.createGain(); A.windG.gain.value = 0;
   const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .11; lg.gain.value = 200; lfo.connect(lg); lg.connect(wf.frequency); lfo.start();
   wn.connect(wf); wf.connect(A.windG); A.windG.connect(A.master); wn.start();
+  // viento de altura: ráfagas que silban y van de un lado al otro mientras la cámara se aleja
+  const gn = noiseSrc(), gb = c.createBiquadFilter(); gb.type = 'bandpass'; gb.frequency.value = 650; gb.Q.value = 1.1;
+  const gl = c.createBiquadFilter(); gl.type = 'lowpass'; gl.frequency.value = 2200;
+  const gs = c.createOscillator(), gsg = c.createGain(); gs.frequency.value = .17; gsg.gain.value = 380; gs.connect(gsg); gsg.connect(gb.frequency); gs.start();
+  const gust = c.createGain(); gust.gain.value = .6;
+  const ga = c.createOscillator(), gag = c.createGain(); ga.frequency.value = .29; gag.gain.value = .4; ga.connect(gag); gag.connect(gust.gain); ga.start();
+  A.gustG = c.createGain(); A.gustG.gain.value = 0;
+  let gOut = A.gustG;
+  if (c.createStereoPanner){
+    const pan = c.createStereoPanner(), po = c.createOscillator(), pog = c.createGain();
+    po.frequency.value = .07; pog.gain.value = .6; po.connect(pog); pog.connect(pan.pan); po.start();
+    A.gustG.connect(pan); gOut = pan;
+  }
+  gn.connect(gb); gb.connect(gl); gl.connect(gust); gust.connect(A.gustG); gOut.connect(A.master);
+  const gv = c.createGain(); gv.gain.value = .25; gOut.connect(gv); gv.connect(A.verb);
+  gn.start();
   // motorcito del taxi: un traqueteo grave
   A.engG = c.createGain(); A.engG.gain.value = 0; A.engG.connect(A.master);
   const ef = c.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 300; ef.connect(A.engG);
@@ -2702,6 +2815,7 @@ function setEngine(level){
   A.puttO.frequency.setTargetAtTime(8 + level * 8, t, .3);
 }
 function setWind(level){ if (A.on) A.windG.gain.setTargetAtTime(level * .05, A.ctx.currentTime, .5); }
+function setGust(level){ if (A.on && A.gustG) A.gustG.gain.setTargetAtTime(level * .16, A.ctx.currentTime, .6); }
 
 /* ───────────── Interfaz y textos ───────────── */
 const $ = id => document.getElementById(id);
@@ -2755,7 +2869,7 @@ const NOTE_TS = END + 6.4, NOTE_TE = NOTE_TS + NOTE_TXT.length / 20;
 const CUES = [
   [ENV0, () => sfxChime()],
   [GRAB, () => { sfxPaper(); burst(ENV_X, ENV_Y, 14, {v: 26, life: 1}); }],
-  [LET_SHOW, () => letter.classList.add('show')],
+  [LET_SHOW, () => { letter.classList.add('show'); sfxPaper(); }],
   [LET_SIGN, () => { letter.classList.add('signed'); sfxSoft(); }],
   [LET_HIDE, () => { letter.classList.remove('show'); sfxPaper(); }],
   [JOY[0], () => { sfxSparkle(); burst(128, FY - 20, 30, {v: 40, life: 1.4, g: 10}); }],
@@ -2891,6 +3005,8 @@ function frame(now){
     stepTexts(T, C);
     stepMusic(T);
     setWind(T >= SG && T < S2 ? .25 : T >= S2 && T < END ?(T < S3 ? .7 : .9) : T >= END ? .35 : 0);
+    // el viento crece a medida que la cámara sube y se aleja, y se apaga con el fundido final
+    setGust(T >= AER[0] - 1 && T < END + 3 ? seg(T, AER[0] - 1, AER[0] + 5) * (1 - .85 * seg(T, END - 1.6, END + 3)) : 0);
     setEngine(T >= S2 + 3 && T < S3 ? (T < DRIVE[0] ? .35 : .35 + .65 * seg(T, DRIVE[0], DRIVE[0] + 1.5)) * (1 - seg(T, S2 + 19.8, S3)) : T >= S3 && T < END ? .5 * (1 - .4 * seg(T, AER[0], AER[1]) - .6 * seg(T, END - 1.6, END)) : 0);
   }
   NPN = mode === 'play' && T >= DRESS ? NPW : NP;
@@ -2899,7 +3015,7 @@ function frame(now){
   else if (T < SG) drawRoom(T, C, dt, false);
   else if (T < S2) drawGarden(T, C, dt);
   else if (T < S3) drawGate(T, C, dt);
-  else if (T < END){ if (T < AER[0]) drawRoad(T, C, dt); else drawAerial(T, C); drawVeil(T); }
+  else if (T < END){ if (T < AER[0]) drawRoad(T, C, dt); else drawRoadToAerial(T, C, dt); }
   else drawEnd(T - END, C);
   drawParts();
   if (mode === 'play'){
