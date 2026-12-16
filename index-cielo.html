@@ -650,22 +650,26 @@ function say2(who, text, gap){
   D2.push(l); d2t = l.te + (gap === undefined ? 1.4 : gap);
   return l;
 }
-say2('rosa', 'Tu papá siempre armaba el árbol conmigo… Este año lo hice sola, pero lo sentí a mi lado.');
-say2('karen', 'Ay, mami… todavía espero oír su risa entrando por la puerta.');
-const LJ2 = say2('leo', 'Tomémonos de las manos y cerremos los ojos. Recemos por ellos.', 2.8);
+say2('rosa', 'Mi Nacho siempre decía que la Navidad es para estar juntos… y aquí estamos, mi amor.');
+say2('karen', 'Lo extraño tanto, mami. A él y a mi Osita… la casa no es la misma sin ellos.');
+say2('rosa', 'Ya casi es Navidad. Es momento de cerrar los ojos y de abrir nuestro corazón…', .9);
+const LJ2 = say2('rosa', '…para recibir al Niño Dios, recién nacido. También pidamos por Nacho y la Osita.', 2.8);
 const PRAY0 = LJ2.te + .3, CLOSE = LJ2.te + 1.0;     // juntan las manos; cierran los ojos
-say2('rosa', 'Niño Jesús, gracias por cada Navidad que me regalaste junto a mi Nacho.', 1.8);
-say2('karen', 'Gracias por el mejor papá del mundo: por sus abrazos y por cuidarnos siempre.', 1.8);
-say2('leo', 'Gracias, papi suegro, por abrirme las puertas de su casa y de su corazón.', 1.8);
-say2('rosa', 'Mi viejito lindo, te extraño cada día… Abrázalo fuerte por mí, Señor.', 1.8);
+say2('rosa', 'Niño Jesús, en esta Nochebuena te entregamos nuestro corazón…', .9);
+say2('rosa', '…y todo lo hermoso que guardamos en él.', 1.8);
+say2('karen', 'Gracias por darme el mejor papá del mundo. Todo lo que soy se lo debo a él.', 1.8);
+say2('leo', 'Gracias, papi suegro, por aceptarme en su familia y cuidar de mí como un hijo más.', 1.0);
+say2('leo', 'Y a mi novia morena, le agradezco por todo el amor que me hizo disfrutar a su lado.', 1.8);
+say2('rosa', 'Mi viejito lindo, fueron tantos años de amor… Te sigo esperando cada noche.', 1.8);
 say2('karen', 'Y a mi Osita morena, dile que la amo con toda el alma.', 1.8);
-say2('leo', 'Cuídalos en el cielo, Señor, hasta el día en que volvamos a abrazarlos.', 1.8);
-say2('rosa', 'Danos fuerza para seguir, y que nunca nos falte la fe ni la unión.', 1.8);
-say2('karen', 'Y gracias por Renatita, que llegó a llenarnos el corazón de alegría.', 1.8);
+say2('leo', 'Señor, abrázalos fuerte por nosotros y diles cuánta falta nos hacen.', 1.8);
+say2('rosa', 'Y danos consuelo, Señor, porque el corazón todavía duele.', 1.8);
+say2('karen', 'También te agradezco, Señor, por Renatita…', .9);
+say2('karen', '…quien nos ha llenado de amor e ilusión en estas fechas tan difíciles.', 1.8);
 const AMEN = say2('todos', 'Amén.', 2.0); AMEN.heart = AMEN.te + .2;
-say2('rosa', 'Ahora pidamos un deseo… con todo el amor que les tenemos.');
+say2('rosa', 'Ahora, cada uno pida un deseo en silencio… con todo el corazón.');
 say2('karen', 'Yo solo quiero volver a abrazarlos, así sea una última vez.');
-const LW2 = say2('leo', 'Que esta Navidad estemos todos juntos otra vez.', 0);
+const LW2 = say2('leo', 'Que esta noche, aunque sea por un ratito, volvamos a estar todos juntos.', 0);
 // el deseo: los retratos se encienden, de ellos caen dos estrellas fugaces
 // y donde tocan el suelo aparecen don Nacho y la Osita, en silencio
 const WISH = LW2.te + 1.4, GLOW2 = [WISH + .2, WISH + 3.2];
