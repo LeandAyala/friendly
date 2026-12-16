@@ -288,6 +288,23 @@ canvas{
   opacity:0;transition:opacity 1.2s;
 }
 .end .btn{pointer-events:none}
+/* Final del capítulo I: página de libro de cuentos con cinta, título y medallón */
+.end .medal{display:none}
+.end[data-ch="1"]{padding-top:calc(6.4cqh + env(safe-area-inset-top, 0px))}
+.end[data-ch="1"] .eyebrow{
+  margin:0 0 3.6cqw;padding:1.9cqw 8cqw 2.1cqw;
+  font:600 3.3cqw/1 var(--f-title);letter-spacing:.16em;text-transform:uppercase;color:#fff1dc;
+  background:linear-gradient(to bottom, #e0505c 0 14%, #c43442 14% 58%, #9a2434 58%);
+  clip-path:polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  text-shadow:.3cqw .3cqw 0 #5a1020;
+}
+.end[data-ch="1"] .title{font-size:7.6cqw;line-height:1.08}
+.end[data-ch="1"] .medal{display:block;flex:none;width:43cqw;aspect-ratio:1;margin:4cqw 0 0}
+.end[data-ch="1"] .sub{margin-top:5cqw;font-size:4.6cqw;color:#ffe8c8;white-space:nowrap}
+.end[data-ch="1"] .sub::before,.end[data-ch="1"] .sub::after{content:"✦";color:var(--gold);margin:0 1.6cqw;font-size:.8em}
+.end[data-ch="1"] .note{margin-top:2cqw;font-size:4.6cqw;min-height:2lh}
+.end[data-ch="1"] .cont{margin-top:1.6cqw}
+.end[data-ch="1"] .end-actions{margin-bottom:calc(12cqw + env(safe-area-inset-bottom, 0px));gap:2.6cqw;padding-top:2cqw}
 .end.t5 .end-actions{opacity:1}
 .end.t5 .btn{pointer-events:auto}
 
@@ -453,6 +470,7 @@ canvas{
     <section class="end" id="end" aria-live="polite">
       <p class="eyebrow" id="endEye">Capítulo I · La licencia</p>
       <h2 class="title" id="title" aria-label="Una hermosa Navidad en familia"></h2>
+      <div class="medal" id="medal" aria-hidden="true"></div>
       <p class="sub" id="endSub">Hay amores que ni el cielo puede retener.</p>
       <p class="note"><span id="note"></span><span class="caret" aria-hidden="true"></span></p>
       <p class="cont">Continuará…</p>
@@ -1726,18 +1744,17 @@ function makeSkyBG(){
 
 /* ───────────── Final del capítulo ───────────── */
 function makeEndBG(){
-  const NIGHT = ST([[0,'#07061a'],[.55,'#18143e'],[.85,'#3a2a68'],[1,'#6a4a8a']]);
+  // Página de libro de cuentos: terciopelo azul noche con un damasco dorado muy tenue
+  const VELV = ST([[0,'#0e0a24'],[.45,'#1c1238'],[.8,'#2c1638'],[1,'#3a1a34']]);
   return paint((x, y) => {
-    const d = Math.hypot(x + .5 - 90, y + .5 - 600);
-    if (d <= 320){   // la Tierra de noche, con su borde de atmósfera
-      let c = mix(hex('#16244e'), hex('#0a1028'), clamp01((320 - d) / 40));
-      if (d > 317) c = mix(c, hex('#8fb6ff'), .6);
-      return c;
-    }
-    let c = grad(NIGHT, (y - Y0) / (280 - Y0));
-    if (d < 340) c = addGlow(c, [90, 140, 255], Math.pow(1 - (d - 320) / 20, 2) * .6);
-    return addGlow(c, [255, 200, 160], radial(x, y, 30, 30, 70) * .35);
-  }, 24);
+    let c = grad(VELV, (y - Y0) / (Y1 - Y0));
+    // damasco: rombos con una florcita en el centro
+    const u = ((x % 16) + 16) % 16 - 8, v = ((y % 20) + 20) % 20 - 10, d = Math.abs(u) / 8 + Math.abs(v) / 10;
+    if (Math.abs(d - .82) < .07 || (Math.abs(u) <= 1 && Math.abs(v) <= 1 && Math.abs(u) + Math.abs(v) <= 1)) c = mix(c, hex('#d9a04a'), .09);
+    // luz tibia que sale del medallón, y sombra hacia los bordes
+    c = addGlow(c, [255, 190, 130], radial(x, y, 90, 140, 130) * .34);
+    return mix(c, [6, 4, 14], clamp01((Math.hypot((x - 90) / 120, (y - 160) / 200) - .55) * 1.2));
+  }, 26);
 }
 
 /* ───────────── Capítulo II: la sala de la casa ───────────── */
@@ -1963,6 +1980,7 @@ function layout(){
   const left = (vw - W * s) / 2, top = vh - H * s;
   Object.assign(cv.style, {width: W * s + 'px', height: H * s + 'px', left: left + 'px', top: top + 'px'});
   const st = stage.style;
+  CORE = {x: left + OX * s, y: top + OY * s, s};
   st.setProperty('--core-x', (left + OX * s) + 'px');
   st.setProperty('--core-y', (top + OY * s) + 'px');
   st.setProperty('--core-w', (CW * s) + 'px');
@@ -3117,19 +3135,111 @@ function drawMist(T){
   }
   if (m >= .98){ ctx.fillStyle = '#f4eefa'; ctx.fillRect(X0, Y0, W, H); }
 }
+/* Final del capítulo I: una página de libro de cuentos con un medallón dorado.
+   Adentro del medallón, el taxi sigue su viaje por el camino de nubes, bajo la luna. */
+const MED_STARS = (() => { const r = rng(91), out = []; for (let i = 0; i < 22; i++) out.push({u: r() * 2 - 1, v: -r() * .9, sp: .8 + r() * 2.4, ph: r() * 7}); return out; })();
+let CORE = {x: 0, y: 0, s: 1};
+// el hueco que deja el HTML para el medallón, en unidades de la escena
+function medalBox(){
+  const el = document.getElementById('medal'), b = el && el.getBoundingClientRect();
+  if (!b || !b.width) return {x: 90, y: 150, r: 40};
+  return {x: (b.left + b.width / 2 - CORE.x) / CORE.s, y: (b.top + b.height / 2 - CORE.y) / CORE.s, r: b.width / 2 / CORE.s};
+}
+function pageFrame(a){
+  if (a <= 0) return;
+  ctx.globalAlpha = a;
+  const x0 = 5, x1 = 175, y0 = 5, y1 = 315;
+  // doble filete dorado, con perlitas en el de afuera
+  ctx.fillStyle = '#b8843e'; ctx.fillRect(x0, y0, x1 - x0, 1); ctx.fillRect(x0, y1 - 1, x1 - x0, 1); ctx.fillRect(x0, y0, 1, y1 - y0); ctx.fillRect(x1 - 1, y0, 1, y1 - y0);
+  ctx.fillStyle = '#f2c46a'; ctx.fillRect(x0, y0, x1 - x0, HP); ctx.fillRect(x0, y0, HP, y1 - y0);
+  ctx.fillStyle = 'rgba(255,217,138,.55)'; ctx.fillRect(x0 + 3, y0 + 3, x1 - x0 - 6, HP); ctx.fillRect(x0 + 3, y1 - 3.5, x1 - x0 - 6, HP); ctx.fillRect(x0 + 3, y0 + 3, HP, y1 - y0 - 6); ctx.fillRect(x1 - 3.5, y0 + 3, HP, y1 - y0 - 6);
+  ctx.fillStyle = '#fff0b4';
+  for (let x = x0 + 8; x < x1 - 6; x += 6){ ctx.fillRect(x, y0, HP, HP); ctx.fillRect(x, y1 - 1, HP, HP); }
+  for (let y = y0 + 8; y < y1 - 6; y += 6){ ctx.fillRect(x0, y, HP, HP); ctx.fillRect(x1 - 1, y, HP, HP); }
+  // filigrana en las esquinas: un rombo, una volutita y una hojita de acebo
+  for (const [cx, cy, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]){
+    const P = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(sx > 0 ? cx + dx : cx - dx - w, sy > 0 ? cy + dy : cy - dy - h, w, h); };
+    P(1, 1, 6, 6, '#24163a');
+    for (let i = -2; i <= 2; i++) P(4 - (2 - Math.abs(i)), 4 + i, (2 - Math.abs(i)) * 2 + 1, 1, '#f2c46a');
+    P(4, 4, 1, 1, '#ffffff');
+    P(9, 3, 7, 1, '#d9a04a'); P(15, 2, 2, 1, '#d9a04a'); P(17, 3, 1, 2, '#d9a04a'); P(16, 5, 1, 1, '#d9a04a');
+    P(3, 9, 1, 7, '#d9a04a'); P(2, 15, 1, 2, '#d9a04a'); P(3, 17, 2, 1, '#d9a04a'); P(5, 16, 1, 1, '#d9a04a');
+    P(8, 7, 3, 2, '#2f7a4a'); P(7, 8, 2, 3, '#2f7a4a'); P(9, 9, 2, 2, '#d8303e'); P(9, 9, HP, HP, '#ffb0b8');
+  }
+  ctx.globalAlpha = 1;
+}
+function medallion(m, k, e, C){
+  const r = m.r * (.7 + .3 * eOutC(k)), cx = m.x, cy = m.y, hz = cy + r * .18;
+  ctx.globalAlpha = k;
+  glow(cx, cy, r * 1.35, '#ffcf8a', .16);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2); ctx.clip();
+  // cielo: noche arriba, el resplandor del cielo abajo
+  const g = ctx.createLinearGradient(0, cy - r, 0, hz);
+  g.addColorStop(0, '#141c4e'); g.addColorStop(.6, '#3e5aa8'); g.addColorStop(.9, '#c8a8d8'); g.addColorStop(1, '#ffe0c0');
+  ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, hz - cy + r + 1);
+  for (const s of MED_STARS){
+    const x = cx + s.u * r * .9, y = cy - r * .1 + s.v * r * .85, v = Math.sin(C * s.sp + s.ph);
+    if (y > hz - 6 || v < 0) continue;
+    ctx.fillStyle = v > .8 ? '#ffffff' : '#d8cfff'; ctx.fillRect(Math.round(x * R) / R, Math.round(y * R) / R, v > .92 ? 1 : HP, v > .92 ? 1 : HP);
+  }
+  // la luna
+  const mx = cx + r * .42, my = cy - r * .48;
+  glow(mx, my, 9, '#fff2c8', .35); disc(mx, my, 5, '#fff2c8'); disc(mx + 2, my - 1.5, 4.4, '#1c2860');
+  // mar de nubes y el camino dorado que se pierde en el horizonte
+  ctx.fillStyle = '#e8dcf6'; ctx.fillRect(cx - r, hz, r * 2, r);
+  for (let i = 0; i < 9; i++){
+    const w = 14 + (i % 3) * 8, x = cx - r - 10 + ((i * 23 + e * 2.5) % (r * 2 + 20)), y = hz + 3 + (i % 3) * 7;
+    if (Math.abs(x - cx) > w * .45 + 4 + (y - hz) * .6) drawPuff(x, y, w, .95);
+  }
+  const rows = Math.ceil((cy + r - hz) / HP);
+  for (let j = 0; j < rows; j++){
+    const y = hz + j * HP, t = (y - hz) / (cy + r - hz), hw = .6 + t * r * .5;
+    const dash = Math.floor((1 / (t + .05) + e * 4) % 2) === 0;
+    ctx.fillStyle = dash ? '#fff8ec' : '#f2e6fa'; ctx.fillRect(Math.round((cx - hw) * R) / R, y, Math.round(hw * 2 * R) / R, HP);
+    ctx.fillStyle = '#e0b060'; ctx.fillRect(Math.round((cx - hw) * R) / R, y, HP, HP); ctx.fillRect(Math.round((cx + hw) * R) / R - HP, y, HP, HP);
+  }
+  // el taxi, que viene por el camino con don Nacho y la Osita
+  const ts = r / 95, ty = cy + r * .62, bob = Math.sin(C * 9) > .6 ? -HP : 0;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(taxiFrontSprite(C), cx - 40 * ts, ty - 56 * ts + bob, 80 * ts, 64 * ts);
+  ctx.imageSmoothingEnabled = false;
+  for (const sx of [-15, 15]) glow(cx + sx * ts * 1.4, ty - 14 * ts, 4, '#fff0b0', .4);
+  if (rand() < .5) PS.push({type: 'dot', x: cx + (rand() - .5) * 30 * ts, y: ty, vx: (rand() - .5) * 8, vy: -4 - rand() * 4, g: 0, drag: 1, age: 0, life: .9, c: '#ffffff'});
+  ctx.restore();
+  // el aro dorado: bisel con perlitas
+  const R2 = r * r;
+  for (let y = Math.floor(cy - r - 3); y <= cy + r + 3; y += HP) for (let x = Math.floor(cx - r - 3); x <= cx + r + 3; x += HP){
+    const d = Math.sqrt((x + HP / 2 - cx) ** 2 + (y + HP / 2 - cy) ** 2) - r;
+    if (d < -1.2 || d > 2.4) continue;
+    const lit = (x - cx) * -.6 + (y - cy) * -.8 > 0;
+    ctx.fillStyle = d < -.4 ? '#6a4a1e' : d < .6 ? (lit ? '#fff0b4' : '#f2c46a') : d < 1.6 ? (lit ? '#f2c46a' : '#d9a04a') : '#8a5a24';
+    ctx.fillRect(x, y, HP, HP);
+  }
+  for (let i = 0; i < 28; i++){
+    const a = i / 28 * Math.PI * 2, x = cx + Math.cos(a) * (r + .5), y = cy + Math.sin(a) * (r + .5);
+    ctx.fillStyle = i % 2 ? '#fff6d8' : '#b8843e'; ctx.fillRect(Math.round(x * R) / R, Math.round(y * R) / R, HP, HP);
+  }
+  // acebo abajo y una estrella arriba
+  const hx = cx, hy = cy + r + 1;
+  for (const s of [-1, 1]){
+    for (let i = 0; i < 7; i++){ const w = [1, 2.5, 3.5, 4, 3.5, 2.5, 1][i]; ctx.fillStyle = i === 3 ? '#1c4a2e' : '#2f7a4a'; ctx.fillRect(hx + s * (3 + i * 1.2) - (s < 0 ? 1.2 : 0), hy - w / 2 + s * i * .25, 1.2, w); }
+    ctx.fillStyle = '#4f9a6a'; ctx.fillRect(hx + s * 6 - (s < 0 ? 1 : 0), hy - 1.5, 1, HP);
+  }
+  for (const [bx, by] of [[-1.6, -.8], [1.6, -.8], [0, 1.2]]){ disc(hx + bx, hy + by, 1.4, '#c8202e'); ctx.fillStyle = '#ff9aa4'; ctx.fillRect(hx + bx - .5, hy + by - .5, HP, HP); }
+  const sy = cy - r - 2, tw = .85 + .15 * Math.sin(C * 3);
+  glow(cx, sy, 8 * tw, '#ffd98a', .5);
+  ctx.fillStyle = '#fff0b4'; ctx.fillRect(cx - 1, sy - 1, 2, 2); ctx.fillRect(cx - .5, sy - 4, 1, 8); ctx.fillRect(cx - 3, sy - .5, 6, 1);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - .5, sy - .5, 1, 1);
+  ctx.globalAlpha = 1;
+}
 function drawEnd(e, C){
   ctx.drawImage(ENDBG, X0, Y0, W, H);
-  twinkle(STARS_E, C);
-  for (const l of CITY){ if (Math.sin(C * 1.4 + l.ph) > -.4){ ctx.fillStyle = l.c; ctx.fillRect(l.x, l.y, 1, 1); } }
-  // una lucecita dorada (el taxi) baja desde el cielo hasta la Tierra
-  const k = seg(e, .6, 7.5);
-  if (k > 0 && k < 1){
-    const x = lerp(24, 128, eIOS(k)), y = lerp(30, 288, eIOS(k)) - Math.sin(k * Math.PI) * 30;
-    glow(x, y, 6, '#ffd98a', .5);
-    ctx.fillStyle = '#fff6d8'; ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
-    if (rand() < .8) PS.push({type: 'spark', x, y, vx: (rand() - .5) * 6, vy: (rand() - .5) * 6, g: 4, drag: 1, age: 0, life: 1.4, c: rand() < .5 ? '#fff0b4' : '#ffb0c8'});
-  }
-  if (e > 7.5){ const a = 1 - seg(e, 7.5, 10); glow(128, 290, 14, '#ffd98a', .45 * a + .12); }
+  pageFrame(smooth(seg(e, .3, 1.8)));
+  const k = seg(e, 1.0, 3.0);
+  if (k > 0) medallion(medalBox(), k, e, C);
+  // polvito dorado que sube despacio por toda la página
+  if (rand() < .25) PS.push({type: 'spark', x: 10 + rand() * 160, y: 300 - rand() * 60, vx: (rand() - .5) * 2, vy: -6 - rand() * 4, g: 0, drag: .1, age: 0, life: 3 + rand() * 2, c: rand() < .6 ? '#ffd98a' : '#fff0b4'});
 }
 
 /* ───────────── Capítulo II: la sala, la oración y el deseo ───────────── */
@@ -3588,7 +3698,7 @@ const ENDS = {
   1: {eye: 'Capítulo I · La licencia', sub: 'Hay amores que ni el cielo puede retener.', next: 'Seguir al Capítulo II', replay: 'Ver de nuevo'},
   2: {eye: 'Capítulo II · El deseo', sub: 'Hay oraciones que llegan directo al cielo.', next: 'Repetir el Capítulo II', replay: 'Desde el Capítulo I'},
 };
-function setEnd(n){ const e = ENDS[n]; $('endEye').textContent = e.eye; $('endSub').textContent = e.sub; $('nextLabel').textContent = e.next; $('replayLabel').textContent = e.replay; }
+function setEnd(n){ const e = ENDS[n]; endEl.dataset.ch = n; $('endEye').textContent = e.eye; $('endSub').textContent = e.sub; $('nextLabel').textContent = e.next; $('replayLabel').textContent = e.replay; }
 
 // Título letra por letra
 (() => {
