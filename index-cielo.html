@@ -503,6 +503,12 @@ canvas{
             <span class="label">Comenzar la historia</span>
           </span></span>
         </button>
+        <button class="btn alt" id="play2" type="button">
+          <span class="edge"><span class="face">
+            <svg class="ico" viewBox="0 0 4 7" aria-hidden="true"><path d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg>
+            <span class="label">Ver el Capítulo II</span>
+          </span></span>
+        </button>
       </div>
       <p class="hint">Sube el volumen: la historia tiene música.</p>
     </div>
@@ -3847,6 +3853,7 @@ function start(at){
   }
 }
 $('play').addEventListener('click', () => start(0));
+$('play2').addEventListener('click', () => start(S4));
 $('replay').addEventListener('click', () => start(0));
 $('next').addEventListener('click', () => start(S4));
 document.addEventListener('pointerdown', () => { if (A.ctx && A.ctx.state !== 'running') A.ctx.resume(); });
