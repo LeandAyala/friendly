@@ -644,32 +644,33 @@ function say2(who, text, gap){
   D2.push(l); d2t = l.te + (gap === undefined ? 1.4 : gap);
   return l;
 }
-say2('rosa', '¡Qué linda quedó la sala, mis amores! Ya llegó la Nochebuena.');
-say2('karen', 'Mami, antes de abrir los regalos… recemos por papi y por la Osita.');
-const LJ2 = say2('leo', 'Juntemos las manos y cerremos los ojos.', 2.8);
+say2('rosa', 'Qué bonita quedó la sala… A tu papá le encantaba ver el árbol encendido.');
+say2('karen', 'Este año hay dos lugares vacíos en la mesa, mami… pero no en el corazón.');
+const LJ2 = say2('leo', 'Antes de abrir los regalos, juntemos las manos y cerremos los ojos.', 2.8);
 const PRAY0 = LJ2.te + .3, CLOSE = LJ2.te + 1.0;     // juntan las manos; cierran los ojos
-say2('rosa', 'Niño Jesús, gracias por esta Nochebuena y por la familia que nos diste.', 1.7);
-say2('karen', 'Gracias por papi, por su risa y su música… y por nuestra Osita morena.', 1.7);
-say2('leo', 'Gracias por cada abrazo que nos dio y por recibirme como a un hijo.', 1.7);
-say2('rosa', 'Este año la casa se siente más callada… Nos haces tanta falta, mi Nacho.', 1.7);
-say2('karen', 'Cuídalos allá arriba, Señor, y diles que aquí los seguimos amando igualito.', 1.7);
-say2('leo', 'Que su amor siga vivo en esta casa, en Renatita y en cada Navidad.', 1.7);
-say2('rosa', 'Porque el amor no se acaba, Señor… solo cambia de lugar.', 1.7);
+say2('rosa', 'Niño Jesús, gracias por esta Nochebuena y por todos los años que nos diste juntos.', 1.8);
+say2('karen', 'Gracias por papi: por sus abrazos, sus cuadros y esa risa que llenaba la casa.', 1.8);
+say2('leo', 'Gracias, papi suegro, por recibirme como a un hijo. Su ejemplo vive en mí.', 1.8);
+say2('rosa', 'Mi Nacho, la casa está más callada sin ti… pero tu amor sigue en cada rincón.', 1.8);
+say2('karen', 'Y gracias por mi Osita morena, que nos esperaba en la puerta moviendo la colita.', 1.8);
+say2('leo', 'Señor, cuídalos allá arriba y diles que aquí los seguimos amando igualito.', 1.8);
+say2('rosa', 'Enséñanos a extrañarlos sin dolor: el amor no se acaba, solo cambia de lugar.', 1.8);
+say2('karen', 'Y gracias por Renatita, que llegó a curarnos el corazón.', 1.8);
 const AMEN = say2('todos', 'Amén.', 2.0); AMEN.heart = AMEN.te + .2;
-say2('rosa', 'Y ahora, cada uno pida un deseo… con todo el corazón.');
-say2('karen', 'Yo pido solo uno: tenerlos con nosotros esta noche.');
-const LW2 = say2('leo', 'Yo también… aunque sea un ratito.', 0);
+say2('rosa', 'Ahora pidamos un deseo… en silencio y con todo el corazón.');
+say2('karen', 'Yo pido solo uno: sentirlos aquí, aunque sea esta noche.');
+const LW2 = say2('leo', 'Que esta Navidad estemos todos juntos otra vez.', 0);
 // el deseo: los retratos se encienden y de ellos salen don Nacho y la Osita
 const WISH = LW2.te + 1.4, GLOW2 = [WISH + .2, WISH + 3.2], OUT_N = [WISH + 3.4, WISH + 7.6], OUT_O = [WISH + 4.0, WISH + 8.0];
 const LAND2 = OUT_O[1], WAKE2 = LAND2 + .7;
 d2t = LAND2 + 2.2;
-const LN2 = say2('nacho', 'Rosita… mis amores… ¡Ya llegamos a casa! ¡Feliz Navidad!', 1.0); LN2.heart = LN2.te + .2;
+const LN2 = say2('nacho', 'Rosita, hija, Leopoldo… aquí estamos. Nunca nos fuimos del todo. ¡Feliz Navidad!', 1.2); LN2.heart = LN2.te + .2;
 say2('osita', '¡Guau, guau!', .8);
 const LR2 = say2('renata', '¿Guau…? ¡Guau, guau, guau!', 0);
 const END2 = LR2.te + 3.2;
 // dónde está cada uno en la sala
-const FAMX = {rosa: 58, karen: 84, leo: 110}, FAMY = 298;
-const N_FROM = [149, 146], N_TO = [156, 298], O_FROM = [149, 183], O_TO = [134, 300];
+const FAMX = {rosa: 52, karen: 78, leo: 104}, FAMY = 298, RNX = 25;
+const N_FROM = [90, 144], N_TO = [152, 298], O_FROM = [90, 181], O_TO = [129, 300];
 
 // Fundidos a negro: [empieza a oscurecer, negro total, vuelve la imagen]
 const FADES = [[-1, 0, 1.8], [SG - 1.0, SG, SG + 1.0], [SG + 19.4, S2, S2 + 1.0], [S2 + 19.8, S3, S3 + 1.2], [END - 1.4, END, END + .01],
@@ -1758,17 +1759,13 @@ function makeEndBG(){
 }
 
 /* ───────────── Capítulo II: la sala de la casa ───────────── */
+// A la izquierda el pesebre sobre una mesita con mantel; al centro los retratos sobre una consola con velas;
+// a la derecha el árbol con los regalos. Arriba, una corona de pino y la guirnalda de lado a lado.
 const HF = 252;                                                  // donde la pared se junta con el piso
-const HW = {x0: 66, x1: 112, cx: 89.5, cy: 131, r: 23.5, bot: 192};   // ventana con arco
-function homeWin(x, y, pad){
-  if (x < HW.x0 - pad || x > HW.x1 + pad || y > HW.bot + pad) return false;
-  if (y >= HW.cy) return true;
-  return Math.hypot(x + .5 - HW.cx, y + .5 - HW.cy) <= HW.r + pad + .3;
-}
-// el arbolito, a la izquierda
+const TREE_CX = 150;
 function tree2In(x, y){
-  const dx = Math.abs(x + .5 - 28.5);
-  for (const [top, bot, w0, w1] of [[146, 170, 1, 9], [160, 192, 4, 15], [180, 214, 6, 20], [202, 240, 8, 25]]){
+  const dx = Math.abs(x + .5 - TREE_CX - .5);
+  for (const [top, bot, w0, w1] of [[128, 154, 1, 9], [144, 178, 4, 16], [166, 204, 6, 22], [192, 241, 8, 28]]){
     if (y >= top && y < bot && dx <= lerp(w0, w1, (y - top) / (bot - top))) return true;
   }
   return false;
@@ -1776,34 +1773,39 @@ function tree2In(x, y){
 // la guirnalda que cuelga de lado a lado, en arcos
 const garlY = x => { const m = (((x % 45) + 45) % 45 - 22.5) / 22.5; return 90 + 7 * (1 - m * m); };
 // los dos retratos, uno debajo del otro: (x, y) es la esquina de la foto de 24×24
-const PHN = {x: 137, y: 120}, PHO = {x: 137, y: 158};
+const PHN = {x: 78, y: 118}, PHO = {x: 78, y: 156};
+const PH_CX = PHN.x + 12;
 // regalos bajo el árbol: [x, y, ancho, alto, caja, cinta] (los de adelante primero)
 const GIFTS = [
-  [14, 246, 11, 9, '#2f7a5a', '#fff0f0'], [36, 245, 12, 10, '#f2c46a', '#c8323f'],
-  [2, 240, 14, 15, '#c8323f', '#f2c46a'], [24, 238, 13, 17, '#3a5ab0', '#f2c46a'], [46, 241, 11, 14, '#9a5ad0', '#ffffff'],
+  [131, 246, 12, 10, '#2f7a5a', '#fff0f0'], [155, 245, 13, 11, '#f2c46a', '#c8323f'],
+  [121, 239, 13, 16, '#c8323f', '#f2c46a'], [142, 237, 13, 18, '#3a5ab0', '#f2c46a'], [166, 240, 13, 15, '#9a5ad0', '#ffffff'],
 ];
-const ORN = [[20, 170, '#e0435a'], [36, 166, '#5aa0ff'], [34, 180, '#f2c46a'], [16, 196, '#5aa0ff'], [40, 200, '#e0435a'], [26, 188, '#f2c46a'],
-  [10, 224, '#f2c46a'], [30, 214, '#5aa0ff'], [46, 226, '#e0435a'], [20, 230, '#c9b6ff'], [28, 156, '#e0435a'], [38, 234, '#f2c46a']];
+const ORN = [[142, 152, '#e0435a'], [157, 158, '#5aa0ff'], [148, 166, '#f2c46a'], [136, 178, '#5aa0ff'], [162, 182, '#e0435a'], [151, 190, '#f2c46a'],
+  [131, 206, '#f2c46a'], [146, 210, '#c9b6ff'], [167, 208, '#5aa0ff'], [139, 228, '#e0435a'], [160, 230, '#f2c46a'], [150, 140, '#e0435a'], [126, 234, '#c9b6ff'], [174, 234, '#e0435a']];
 // el pesebre: rectángulos [x, y, ancho, alto, color]; manda el último que contiene al pixel
 const NATIV = [
-  // la Virgen, arrodillada
-  [76, 210, 8, 11, '#3a62c0'], [77, 207, 6, 5, '#3a62c0'], [78, 207, 4, 1, '#f6f0e6'], [78, 208, 4, 3, '#f1c4a0'], [76, 219, 8, 2, '#2a4a98'], [79, 213, 2, 2, '#f1c4a0'],
-  // san José con su bastón
-  [96, 206, 8, 15, '#8a5a3a'], [97, 203, 6, 5, '#6e4430'], [98, 204, 4, 3, '#e8b490'], [98, 207, 4, 2, '#5a3a2a'], [96, 218, 8, 3, '#6e4430'], [105, 200, 1, 21, '#c89a5a'], [104, 199, 2, 1, '#c89a5a'],
+  // el buey que se asoma al fondo
+  [10, 205, 7, 6, '#8a7462'], [9, 203, 1, 2, '#f0e8d8'], [17, 203, 1, 2, '#f0e8d8'], [11, 209, 5, 3, '#c8b4a0'], [12, 207, 1, 1, '#1a1010'], [15, 207, 1, 1, '#1a1010'],
+  // la Virgen, arrodillada, con su manto azul
+  [17, 213, 9, 15, '#3a62c0'], [18, 208, 7, 7, '#3a62c0'], [19, 208, 5, 1, '#f6f0e6'], [19, 209, 5, 4, '#f1c4a0'], [21, 216, 2, 2, '#f1c4a0'],
+  [17, 225, 9, 3, '#2a4a98'], [18, 214, 1, 11, '#5a82e0'], [19, 206, 5, 1, '#ffe8a0'], [20, 211, 1, 1, '#3a2a2a'], [22, 211, 1, 1, '#3a2a2a'],
   // el pesebre con el Niño
-  [85, 216, 9, 5, '#a8743a'], [85, 215, 9, 1, '#e8c060'], [86, 213, 7, 3, '#fff6ec'], [87, 213, 2, 2, '#f1c4a0'], [86, 211, 4, 1, '#ffe8a0'],
-  // una ovejita
-  [110, 216, 6, 5, '#f6f0ea'], [114, 214, 3, 3, '#f6f0ea'], [116, 215, 1, 1, '#2a1a2e'], [111, 221, 1, 1, '#3a2a2a'], [114, 221, 1, 1, '#3a2a2a'],
+  [29, 222, 2, 6, '#7a4a22'], [38, 222, 2, 6, '#7a4a22'], [28, 218, 14, 5, '#a8743a'], [28, 217, 14, 1, '#e8c060'], [29, 221, 12, 1, '#8a5a2a'],
+  [31, 213, 8, 4, '#fff6ec'], [32, 213, 3, 3, '#f1c4a0'], [31, 211, 5, 1, '#ffe8a0'], [36, 214, 2, 1, '#f0e2d0'],
+  // san José, con su bastón
+  [44, 208, 9, 20, '#8a5a3a'], [44, 208, 3, 20, '#6e4430'], [45, 203, 7, 6, '#5a3a2a'], [46, 205, 5, 4, '#e8b490'], [46, 208, 5, 2, '#5a3a2a'],
+  [44, 225, 9, 3, '#5e3a24'], [46, 201, 5, 1, '#ffe8a0'], [47, 206, 1, 1, '#2a1a1a'], [49, 206, 1, 1, '#2a1a1a'], [49, 214, 2, 2, '#e8b490'],
+  [55, 198, 1, 30, '#c89a5a'], [54, 197, 2, 1, '#c89a5a'], [53, 198, 1, 2, '#c89a5a'],
+  // una ovejita afuera, sobre el mantel
+  [60, 223, 6, 5, '#f6f0ea'], [64, 221, 3, 3, '#f6f0ea'], [66, 222, 1, 1, '#2a1a2e'], [61, 228, 1, 1, '#3a2a2a'], [64, 228, 1, 1, '#3a2a2a'],
 ];
 function makeHomeBG(){
   const WALLH = ST([[0,'#24161f'],[.45,'#583640'],[.8,'#8e5c4c'],[1,'#a26c56']]);
   const FLOORH = ST([[0,'#6e4630'],[.5,'#56341f'],[1,'#3a2214']]);
-  const WSKY2 = ST([[0,'#080a26'],[.7,'#1c2860'],[1,'#3a3c7e']]);
-  const VEL = hex('#8e2032'), VELL = hex('#c2404e'), VELD = hex('#560f20');
-  const CREAM = hex('#f0e0c8'), WOOD = hex('#6e4230'), WOODL = hex('#a8744a'), WOODD = hex('#3e2418');
+  const WOOD = hex('#6e4230'), WOODL = hex('#a8744a'), WOODD = hex('#3e2418');
   const PINEL = hex('#4f9a6a'), PINEM = hex('#2f6a4a'), PINED = hex('#1c4030');
+  const CLOTH = hex('#a8283a'), CLOTHD = hex('#76182a'), CLOTHL = hex('#d0404e');
   const WARM = [255, 180, 110];
-  const curtEdge = y => y < 170 ? lerp(70, 62, (y - 104) / 66) : lerp(62, 66, (y - 170) / 50);
   return paint((x, y) => {
     // regalos
     for (const [gx, gy, gw, gh, box, rib] of GIFTS){
@@ -1817,42 +1819,51 @@ function makeHomeBG(){
       let c = hex(box);
       if (y === gy) c = mix(c, [255, 255, 255], .3);
       if (x === gx + gw - 1) c = mix(c, [20, 10, 20], .3);
+      if ((x + y * 3) % 7 === 0) c = mix(c, [255, 255, 255], .12);   // papel con dibujitos
       return c;
     }
-    // el arbolito con sus esferas y su guirnalda dorada
+    // el árbol: esferas, guirnalda de cuentas doradas y nieve en las puntas de las ramas
     if (tree2In(x, y)){
-      for (const [ox, oy, oc] of ORN){ const d = Math.hypot(x + .5 - ox, y + .5 - oy); if (d < 2){ const c = hex(oc); return d < .9 && x < ox && y < oy ? mix(c, [255, 255, 255], .6) : c; } }
-      if (((x * .8 + y) % 11 + 11) % 11 < 1) return GOLD;
-      const side = (x - 28) / 22;
+      for (const [ox, oy, oc] of ORN){ const d = Math.hypot(x + .5 - ox, y + .5 - oy); if (d < 2.2){ const c = hex(oc); return d < 1 && x < ox && y < oy ? mix(c, [255, 255, 255], .6) : d > 1.6 ? mix(c, [20, 10, 30], .3) : c; } }
+      if (Math.abs(((x - TREE_CX) * .55 + y) % 13 - 6.5) > 6.1) return (x + y) % 2 ? GOLD : GOLDL;
+      const side = (x - TREE_CX) / 26;
       let c = side < -.25 ? PINEL : side > .35 ? PINED : PINEM;
-      if (pn(x, y) < .16) c = mix(c, PINED, .5);
+      if (pn(x, y) < .18) c = mix(c, PINED, .55);
+      if (pn(x * 3, y) > .9) c = mix(c, PINEL, .6);
+      if (!tree2In(x, y + 2) && tree2In(x, y - 1)) c = mix(c, PINED, .5);   // sombra al borde de cada piso
       return c;
     }
-    if (x >= 22 && x <= 34 && y >= 238 && y < 251) return mix(hex('#a8384a'), hex('#6e1e30'), (x - 22) / 12);
-    // el pesebre sobre la cómoda
+    // falda roja de terciopelo al pie del árbol, y la maceta
+    { const e = Math.pow((x + .5 - TREE_CX) / 30, 2) + Math.pow((y + .5 - 252) / 5, 2);
+      if (e <= 1 && y >= 247) return e > .82 ? GOLD : mix(CLOTHL, CLOTHD, (y - 247) / 10); }
+    if (x >= TREE_CX - 6 && x <= TREE_CX + 6 && y >= 240 && y < 249) return mix(hex('#c8a060'), hex('#8a6a3a'), (x - TREE_CX + 6) / 12);
+    // el pesebre, sobre una mesita con mantel rojo
     for (let i = NATIV.length - 1; i >= 0; i--){ const [nx, ny, nw, nh, nc] = NATIV[i]; if (x >= nx && x < nx + nw && y >= ny && y < ny + nh) return hex(nc); }
-    if (y >= 190 && y <= 203){   // techo de paja
-      const dx = Math.abs(x + .5 - 89.5);
-      if (dx <= (y - 190) * 1.75 + 1){ const c = mix(hex('#e8c060'), hex('#a8743a'), (y - 190) / 13); return (x + y * 2) % 5 === 0 ? mix(c, hex('#7a4a22'), .4) : c; }
-    }
-    if (y > 203 && y <= 221){
-      if ((x >= 70 && x <= 71) || (x >= 107 && x <= 108)) return x % 2 ? WOODD : WOOD;   // postes
-      if (x > 71 && x < 107){
-        if (y >= 218) return (x + y) % 3 ? hex('#d8b050') : hex('#b08a3a');               // paja del piso
-        return (y - 204) % 5 === 0 ? hex('#2e180e') : mix(hex('#4a2a1a'), hex('#2e180e'), (x - 72) / 34);
+    if (y >= 176 && y <= 197){   // techo de paja con viga
+      const dx = Math.abs(x + .5 - 34.5);
+      if (y >= 196){ if (x >= 5 && x <= 64) return y === 196 ? WOODL : WOODD; }
+      else if (dx <= (y - 176) * 1.5 + 2){
+        if (dx > (y - 176) * 1.5) return hex('#7a4a22');
+        const c = mix(hex('#f0cc70'), hex('#b07a3a'), (y - 176) / 20);
+        return (x * 2 + y) % 5 === 0 || (x + y * 3) % 11 === 0 ? mix(c, hex('#7a4a22'), .45) : c;
       }
     }
-    // la cómoda, con un camino de encaje
-    if (x >= 58 && x <= 120 && y >= 222 && y < HF){
-      if (y <= 224){ if (x >= 64 && x <= 114) return hex('#f8f0e6'); return y === 222 ? WOODL : WOOD; }
-      if (y <= 226 && x >= 64 && x <= 114 && (x % 3 !== 0 || y === 225)) return hex('#efe2d4');
-      if (y >= 248){ if (x <= 61 || x >= 117) return WOODD; }
-      else {
-        if (x === 58 || x === 120 || y === 247) return WOODD;
-        if (x === 79 || x === 99 || y === 236) return mix(WOOD, WOODD, .6);
-        for (const kx of [68.5, 89, 109.5]) for (const ky of [230.5, 241.5]) if (Math.hypot(x + .5 - kx, y + .5 - ky) < 1.2) return GOLD;
-        return mix(WOODL, WOOD, .55 + .45 * ((y - 225) / 22));
+    if (y > 197 && y <= 228){
+      if ((x >= 8 && x <= 9) || (x >= 58 && x <= 59)) return x % 2 ? WOODD : WOOD;          // postes
+      if (x > 9 && x < 58){
+        if (y >= 224) return (x + y) % 3 ? hex('#d8b050') : hex('#b08a3a');                 // paja
+        let c = (x - 10) % 6 === 0 ? hex('#2a160c') : mix(hex('#5a321e'), hex('#3a2014'), (y - 198) / 30);
+        return addGlow(c, [255, 200, 120], radial(x, y, 34, 206, 22) * .7);                // la luz del farolito
       }
+    }
+    if (y >= 229 && y < HF && x >= 2 && x <= 67){
+      if (y <= 236){                                                                         // mantel con ribete dorado
+        if (y === 236){ if (x % 3) return GOLD; }
+        else if (y === 235 && x % 3 === 0) return GOLDL;
+        else return y === 229 ? CLOTHL : mix(CLOTH, CLOTHD, (y - 229) / 7);
+      }
+      if (y >= 247){ if (x <= 5 || x >= 64) return WOODD; }
+      else if (x >= 3 && x <= 66) return x === 3 || x === 66 ? WOODD : mix(WOODL, WOOD, .5 + (y - 237) / 20);
     }
     // los retratos de don Nacho y de Martinita, en marcos dorados
     for (const P of [PHN, PHO]){
@@ -1863,37 +1874,39 @@ function makeHomeBG(){
       const k = (y - P.y) / 24;
       return P === PHN ? mix(hex('#dce6ff'), hex('#8ea2dc'), k) : mix(hex('#ffe4ee'), hex('#d4a0c4'), k);
     }
-    // repisa con dos velas y una flor de pascua
-    if (y >= 200 && y <= 202 && x >= 128 && x <= 170) return y === 200 ? WOODL : WOOD;
-    if (y >= 203 && y <= 207 && (x === 132 || x === 166) && y - 203 <= 4) return WOODD;
-    for (const cx of [138, 160]){
-      if (x >= cx && x <= cx + 2 && y >= 192 && y <= 198) return x === cx ? hex('#ffffff') : x === cx + 2 ? hex('#e8d4c0') : hex('#fff3e0');
-      if (y === 199 && x >= cx - 1 && x <= cx + 3) return GOLD;
+    // consola bajo los retratos: dos velas y un florero con flores de pascua
+    for (const cx of [73, 105]){
+      if (x >= cx && x <= cx + 2 && y >= 204 && y <= 212) return x === cx ? hex('#ffffff') : x === cx + 2 ? hex('#e8d4c0') : hex('#fff3e0');
+      if (y === 213 && x >= cx - 1 && x <= cx + 3) return GOLD;
     }
-    { const dx = x - 149, dy = y - 193;
-      if (Math.abs(dx) + Math.abs(dy) <= 4 && (dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy)) && dy <= 2) return dx === 0 && dy === 0 ? GOLD : hex('#d8303e');
-      if (y >= 196 && y <= 199 && x >= 147 && x <= 151) return hex('#c8a060'); }
-    // barral y cortinas de terciopelo
-    if (y >= 102 && y <= 103 && x >= 50 && x <= 129) return y === 102 ? GOLDL : GOLD;
-    if (y >= 104 && y <= 220){
-      const e = curtEdge(y), L = x >= 54 && x < e, Rr = x <= 125 && x > 179 - e;
-      if (L || Rr){
-        if (y >= 169 && y <= 171) return y === 169 ? GOLDL : GOLD;
-        const f = Math.sin((L ? x - 54 : 125 - x) * 1.2 + (y > 170 ? (y - 170) * .06 : 0));
-        return mix(VELD, VELL, .5 + .5 * f);
+    { const dx = x - 89, dy = y - 203;
+      for (const [fx, fy] of [[-4, 0], [4, 0], [0, -3]]){ const ax = dx - fx, ay = dy - fy; if (Math.abs(ax) + Math.abs(ay) <= 3 && (ax === 0 || ay === 0 || Math.abs(ax) === Math.abs(ay))) return ax === 0 && ay === 0 ? GOLD : hex('#d8303e'); }
+      if (Math.abs(dx) <= 1 && dy >= 3 && dy <= 4) return PINEM;
+      if (y >= 207 && y <= 213 && Math.abs(x + .5 - 89.5) <= 3 - (y === 207 ? 1 : 0)) return x <= 88 ? hex('#fff6ee') : hex('#d8c8d8'); }
+    if (x >= 66 && x <= 113 && y >= 214 && y < HF){
+      if (y <= 216) return y === 214 ? GOLDL : y === 215 ? GOLD : WOODD;
+      if (y >= 246){ if (x <= 69 || x >= 110) return WOODD; }
+      else {
+        if (x === 66 || x === 113) return WOODD;
+        if (y >= 220 && y <= 228 && x >= 72 && x <= 107){ if (y === 220 || y === 228 || x === 72 || x === 107) return GOLDS; if (Math.hypot(x + .5 - 89.5, y + .5 - 224.5) < 1.3) return GOLDL; }
+        return mix(WOODL, WOOD, .45 + (y - 217) / 40);
       }
     }
-    // la ventana: noche de luna, techos y ventanitas encendidas a lo lejos
-    if (homeWin(x, y, 3)){
-      if (!homeWin(x, y, 0)) return homeWin(x, y, 1) ? hex('#7a4a32') : CREAM;
-      if (x === 89 || y === 150) return mix(CREAM, WOOD, .35);
-      if (Math.hypot(x + .5 - 101, y + .5 - 124) <= 5 && Math.hypot(x + .5 - 103, y + .5 - 122.5) > 4.2) return hex('#fff2c8');
-      const roof = 176 + ((Math.floor((x + 3) / 7) * 37) % 5) * 2;
-      if (y > roof){ if (((x + 3) % 7 === 3) && (y - roof) % 5 === 3 && pn(Math.floor((x + 3) / 7), y) > .4) return hex('#ffd070'); return hex('#141432'); }
-      let c = grad(WSKY2, (y - 107) / (HW.bot - 107));
-      return addGlow(c, [120, 110, 200], radial(x, y, 101, 124, 22) * .35);
+    // corona de pino con moño rojo sobre el pesebre
+    { const d = Math.hypot(x + .5 - 34.5, y + .5 - 134);
+      if (d <= 13 && d >= 7.5){
+        const a = Math.atan2(y + .5 - 134, x + .5 - 34.5);
+        if (d > 9 && d < 11.5 && Math.round(a * 4.2) % 3 === 0 && pn(x, y) > .4) return hex('#e0303e');
+        return d > 11.5 ? PINED : pn(x, y) < .45 ? PINEL : PINEM;
+      }
+      const bx = x - 34, by = y - 146;
+      if (by >= -2 && by <= 2 && Math.abs(bx) <= 5 && Math.abs(bx) >= Math.abs(by)) return Math.abs(bx) <= 1 ? hex('#a01828') : hex('#d8303e');
+      if (by > 2 && by <= 7 && (bx === -2 - (by >> 1) || bx === 2 + (by >> 1) || bx === -1 - (by >> 1) || bx === 1 + (by >> 1))) return hex('#c02030'); }
+    // dos apliques de luz a los lados de los retratos
+    for (const sx of [58, 121]){
+      if (y >= 150 && y <= 160 && Math.abs(x - sx) <= 1 && y >= 154) return GOLDS;
+      if (y >= 145 && y <= 153 && Math.abs(x + .5 - sx - .5) <= (y - 145) * .45 + 1) return mix(hex('#fff0c8'), hex('#f2c46a'), (y - 145) / 8);
     }
-    if (y >= 193 && y <= 195 && x >= 62 && x <= 116) return y === 193 ? CREAM : mix(CREAM, WOOD, .3);
     // guirnalda de pino con moñitos rojos
     { const gy = garlY(x);
       if (Math.abs(y + .5 - gy) < 1.6) return pn(x, y) < .4 ? PINEL : PINEM;
@@ -1911,9 +1924,11 @@ function makeHomeBG(){
         else if (y >= 248) c = WOODD;
         else if (((x % 30) + 30) % 30 === 2 || y === 231 || y === 244) c = mix(c, WOODD, .5);
       }
-      c = addGlow(c, WARM, radial(x, y, 28, 200, 70) * .3);
-      c = addGlow(c, WARM, radial(x, y, 150, 194, 40) * .22);
-      c = addGlow(c, [255, 220, 150], radial(x, y, 89, 212, 26) * .2);
+      c = addGlow(c, WARM, radial(x, y, TREE_CX, 196, 70) * .3);
+      c = addGlow(c, WARM, radial(x, y, 89.5, 200, 46) * .26);
+      c = addGlow(c, [255, 210, 140], radial(x, y, 58, 150, 22) * .3);
+      c = addGlow(c, [255, 210, 140], radial(x, y, 121, 150, 22) * .3);
+      c = addGlow(c, [255, 220, 150], radial(x, y, 34, 206, 34) * .25);
       return c;
     }
     // piso de madera y la alfombra donde está la familia
@@ -1925,18 +1940,19 @@ function makeHomeBG(){
       const u = Math.abs(x + .5 - 88) / 8, v = Math.abs(y + .5 - 298) / 2.2;
       let c = mix(hex('#9a2a34'), hex('#7a1c28'), clamp01((y - 280) / 40));
       if (Math.abs((u + v) % 3 - 1.5) < .25) c = hex('#c8a050');
-      return addGlow(c, WARM, radial(x, y, 40, 270, 70) * .2);
+      return addGlow(c, WARM, radial(x, y, 140, 270, 70) * .2);
     }
     let c = grad(FLOORH, fy / 70);
     const u = (x - 90) / (fy + 12) * 9;
     if (Math.abs(u - Math.round(u)) < .04 * (1 + 10 / (fy + 6))) c = mix(c, hex('#2a160e'), .35);
-    c = addGlow(c, WARM, radial(x, y, 28, HF + 6, 50) * .3);
+    c = addGlow(c, WARM, radial(x, y, TREE_CX, HF + 6, 50) * .3);
+    c = addGlow(c, WARM, radial(x, y, 34, HF + 4, 40) * .2);
     return c;
   }, 26);
 }
 
 /* ───────────── Fondos y estrellas según la pantalla ───────────── */
-let BG1, BGG, BG2, FG2, BG3, ENDBG, BGH, STARS_H = [], GARL = [], TREE2_LIGHTS = [], STARS_W = [], STARS_S = [], STARS_G = [], STARS_E = [], CITY = [], TREE_LIGHTS = [], MOTES = [];
+let BG1, BGG, BG2, FG2, BG3, ENDBG, BGH, GARL = [], TREE2_LIGHTS = [], STARS_W = [], STARS_S = [], STARS_G = [], STARS_E = [], CITY = [], TREE_LIGHTS = [], MOTES = [];
 function buildStars(){
   const r = rng(3);
   STARS_W = []; STARS_S = []; STARS_E = [];
@@ -1954,10 +1970,8 @@ function buildStars(){
   TREE_LIGHTS = [];
   for (let i = 0; i < 400 && TREE_LIGHTS.length < 16; i++){ const x = 37 + Math.floor(r() * 30), y = 218 + Math.floor(r() * 38); if (treeIn(x, y) && treeIn(x - 1, y) && treeIn(x + 1, y) && !TREE_LIGHTS.some(l => Math.abs(l.x - x) + Math.abs(l.y - y) < 4)) TREE_LIGHTS.push({x, y, ph: r() * 7, c: ['#ffd166','#ff7a9a','#8fd3ff','#c6ff9a'][i % 4]}); }
   // la sala de la casa: estrellas en la ventana, luces del árbol y de la guirnalda
-  STARS_H = [];
-  for (let i = 0; i < 60 && STARS_H.length < 22; i++){ const x = 67 + r() * 45, y = 109 + r() * 62; if (homeWin(x | 0, y | 0, -1) && (x | 0) !== 89 && (y | 0) !== 150 && Math.hypot(x - 101, y - 124) > 8) STARS_H.push({x: x | 0, y: y | 0, sp: .6 + r() * 2.4, ph: r() * 7, big: r() < .12}); }
   TREE2_LIGHTS = [];
-  for (let i = 0; i < 600 && TREE2_LIGHTS.length < 24; i++){ const x = 5 + Math.floor(r() * 47), y = 150 + Math.floor(r() * 88); if (tree2In(x, y) && tree2In(x - 1, y) && tree2In(x + 1, y) && !TREE2_LIGHTS.some(l => Math.abs(l.x - x) + Math.abs(l.y - y) < 5)) TREE2_LIGHTS.push({x, y, ph: r() * 7, c: ['#ffd166','#ff7a9a','#8fd3ff','#c6ff9a'][i % 4]}); }
+  for (let i = 0; i < 600 && TREE2_LIGHTS.length < 30; i++){ const x = TREE_CX - 27 + Math.floor(r() * 55), y = 132 + Math.floor(r() * 106); if (tree2In(x, y) && tree2In(x - 1, y) && tree2In(x + 1, y) && !TREE2_LIGHTS.some(l => Math.abs(l.x - x) + Math.abs(l.y - y) < 5)) TREE2_LIGHTS.push({x, y, ph: r() * 7, c: ['#ffd166','#ff7a9a','#8fd3ff','#c6ff9a'][i % 4]}); }
   GARL = [];
   for (let x = Math.floor(X0 / 6) * 6 + 3; x < X1; x += 6) GARL.push({x, y: Math.round(garlY(x)), ph: r() * 7, c: ['#ffd166','#ff7a9a','#8fd3ff','#c6ff9a'][((x + 600) / 6 | 0) & 3]});
   MOTES = [];
@@ -2054,12 +2068,12 @@ const OP = {out:'#0c0814', b:'#2b2433', m:'#3b3346', l:'#5e5472', eye:'#f6ecff',
 const RP = {out:'#3a2a4a', b:'#ece6f0', m:'#d8cee0', l:'#ffffff', eye:'#1a1020', nose:'#2a1a24', tg:'#ff8fab', bow:'#58a8ff', bowL:'#a8d4ff'};
 // La familia en la Tierra (h: cuánto más alto o bajo es cada uno)
 const FAM = {
-  rosa:  {skin:'#efbf9c', skinD:'#d4977a', hair:'#8a4e34', hairL:'#b8744c', hairD:'#5e3020', top:'#2f8a86', topL:'#5ab8b0', topD:'#1e5e5c',
+  rosa:  {skin:'#efbf9c', skinD:'#d4977a', hair:'#1e1820', hairL:'#4a3e50', hairD:'#0e0a10', top:'#2f8a86', topL:'#5ab8b0', topD:'#1e5e5c',
           leg:'#3e3450', legD:'#2e2640', shoe:'#3a2228', col:'#2f8a86', mouth:'#a8384a', eye:'#2a1a2e', blush:'#f29a9a', h: -1, ph: .7},
   karen: {skin:'#ecb894', skinD:'#cf8f70', hair:'#1c1622', hairL:'#3e3450', hairD:'#0e0a12', top:'#c8303e', topL:'#ec5a64', topD:'#8a1e2c',
           leg:'#2e2a48', legD:'#22203a', shoe:'#1e1620', col:'#fff1dc', mouth:'#c0304a', eye:'#1a1020', blush:'#f2868e', h: 0, ph: 1.9},
   leo:   {skin:'#f0c29e', skinD:'#d49a7a', hair:'#2a1c18', hairL:'#4e3a30', hairD:'#140c0a', top:'#2e4a8a', topL:'#4a6cb4', topD:'#1e3060',
-          leg:'#4a4038', legD:'#3a3028', shoe:'#2a1e1a', col:'#e8e0f0', mouth:'#a8384a', eye:'#2a1a2e', blush:'#f2a0a0', h: 2, ph: 2.6},
+          leg:'#4a4038', legD:'#3a3028', shoe:'#2a1e1a', col:'#e8e0f0', mouth:'#a8605a', brow:'#5a4234', eye:'#2a1a2e', blush:'#f2a0a0', h: 2, ph: 2.6},
 };
 let EYES_SHUT = false;   // durante la oración la familia tiene los ojos cerrados
 const BAG = {b:'#8a5a3a', l:'#a8744a', d:'#5e3a24', s:'#f2c46a', in:'#e8cfa0'};
@@ -2149,7 +2163,8 @@ function person1x(who, x, y, o, C){
   // piernas y zapatos
   R(-3, -6, 3, 5, K.leg); R(1, -6, 3, 5, K.legD); R(-3, -1, 3, 1, K.shoe); R(1, -1, 3, 1, K.shoe);
   // el pelo largo de Karen cae por detrás
-  if (who === 'karen'){ R(-6, hy - 1, 2, 12, K.hair); R(5, hy - 1, 2, 12, K.hair); R(-7, hy + 2, 1, 8, K.hair); R(7, hy + 2, 1, 8, K.hair); }
+  if (who === 'karen'){ R(-6, hy - 1, 2, 17, K.hair); R(5, hy - 1, 2, 17, K.hair); R(-7, hy + 2, 1, 13, K.hair); R(7, hy + 2, 1, 13, K.hair); R(-5, hy + 16, 1, 1, K.hair); R(5, hy + 16, 1, 1, K.hair); }
+  if (who === 'rosa'){ R(-6, hy - 1, 2, 9, K.hair); R(5, hy - 1, 2, 9, K.hair); R(-7, hy + 1, 1, 6, K.hair); R(7, hy + 1, 1, 6, K.hair); }
   // torso
   R(-4, ty, 9, -6 - ty, K.top); R(3, ty + 1, 1, -8 - ty, K.topD); R(-3, ty + 1, 1, 2, K.topL); R(-4, -7, 9, 1, K.topD);
   R(-1, ty, 3, 1, K.col);
@@ -2165,22 +2180,23 @@ function person1x(who, x, y, o, C){
   if (shut){ R(-3, hy + 4, 2, 1, K.eye); R(2, hy + 4, 2, 1, K.eye); }
   else { R(-2, hy + 3, 1, 2, K.eye); R(2, hy + 3, 1, 2, K.eye); }
   R(0, hy + 5, 1, 1, K.skinD);
-  R(-3, hy + 5, 1, 1, K.blush); R(3, hy + 5, 1, 1, K.blush);
+  if (who === 'leo'){ R(-3, hy + 1, 2, 1, K.brow); R(2, hy + 1, 2, 1, K.brow); }   // cejas suaves, separadas de los ojos
+  else { R(-3, hy + 5, 1, 1, K.blush); R(3, hy + 5, 1, 1, K.blush); }
   if (o.talk && Math.floor(C * 9) % 2 === 0) R(-1, hy + 6, 3, 2, '#6a2030');
   else R(-1, hy + 6, 3, 1, K.mouth);
   // peinados
-  if (who === 'leo'){   // lacio, partido al medio: «de librito»
-    R(-4, hy - 2, 9, 2, K.hair); R(-3, hy - 3, 7, 1, K.hair); R(-5, hy - 1, 1, 5, K.hair); R(5, hy - 1, 1, 5, K.hair);
-    R(-4, hy, 4, 1, K.hair); R(1, hy, 4, 1, K.hair); R(-4, hy + 1, 2, 1, K.hair); R(3, hy + 1, 2, 1, K.hair);
-    R(0, hy - 2, 1, 2, K.skinD); R(-3, hy - 2, 2, 1, K.hairL); R(2, hy - 2, 2, 1, K.hairL);
-  } else if (who === 'karen'){   // negro y rizado, con mucho volumen
+  if (who === 'leo'){   // corto y lacio, partido al medio («de librito»), con las orejas a la vista
+    R(-4, hy - 2, 9, 2, K.hair); R(-3, hy - 3, 7, 1, K.hair); R(-5, hy - 1, 1, 3, K.hair); R(5, hy - 1, 1, 3, K.hair);
+    R(-4, hy, 3, 1, K.hair); R(2, hy, 3, 1, K.hair);
+    R(0, hy - 3, 1, 2, K.hairD); R(-3, hy - 2, 2, 1, K.hairL); R(2, hy - 2, 2, 1, K.hairL);
+  } else if (who === 'karen'){   // negro, rizado y largo
     R(-5, hy - 3, 11, 4, K.hair); R(-4, hy - 4, 2, 1, K.hair); R(-1, hy - 4, 3, 1, K.hair); R(3, hy - 4, 2, 1, K.hair);
     R(-6, hy - 1, 1, 4, K.hair); R(6, hy - 1, 1, 4, K.hair); R(-4, hy + 1, 1, 1, K.hair); R(4, hy + 1, 1, 1, K.hair);
-    for (const [dx, dy] of [[-4, -3], [-1, -2], [2, -3], [4, -1], [-6, 2], [6, 3], [-7, 5], [7, 6], [-5, 8], [5, 9], [-2, 0], [1, -1]]) R(dx, hy + dy, 1, 1, K.hairL);
-  } else {   // doña Rosa: melena corta y ondulada
-    R(-4, hy - 2, 9, 2, K.hair); R(-3, hy - 3, 7, 1, K.hair); R(-5, hy - 1, 2, 7, K.hair); R(4, hy - 1, 2, 7, K.hair);
-    R(-6, hy + 1, 1, 4, K.hair); R(6, hy + 1, 1, 4, K.hair); R(-4, hy, 5, 1, K.hair); R(-4, hy + 1, 2, 1, K.hair);
-    R(-2, hy - 2, 3, 1, K.hairL); R(-5, hy + 2, 1, 1, K.hairL); R(5, hy + 3, 1, 1, K.hairL); R(2, hy - 1, 2, 1, K.hairL);
+    for (const [dx, dy] of [[-4, -3], [-1, -2], [2, -3], [4, -1], [-6, 2], [6, 3], [-7, 5], [7, 6], [-5, 8], [5, 9], [-2, 0], [1, -1], [-6, 11], [6, 12], [-7, 13], [7, 14]]) R(dx, hy + dy, 1, 1, K.hairL);
+  } else {   // doña Rosa: negro y un poco rizado, hasta el mentón
+    R(-5, hy - 3, 11, 4, K.hair); R(-4, hy - 4, 3, 1, K.hair); R(1, hy - 4, 3, 1, K.hair);
+    R(-4, hy + 1, 2, 1, K.hair); R(3, hy + 1, 2, 1, K.hair); R(-1, hy, 2, 1, K.hair);
+    for (const [dx, dy] of [[-3, -3], [0, -2], [3, -3], [-5, 0], [5, 1], [-6, 3], [6, 4], [-7, 5], [-5, 6], [6, 6], [-2, -1], [2, -1]]) R(dx, hy + dy, 1, 1, K.hairL);
   }
   blit(parts, x, y, 1, OUT);
   return {hy, shut};
@@ -2207,8 +2223,8 @@ function portrait1x(g, who, talk, C){
   } else if (FAM[who]){
     const K = FAM[who], shut = EYES_SHUT || blink;
     // lo que va detrás de la cara
-    if (who === 'karen'){ R(2, 4, 20, 15, K.hair); R(1, 8, 2, 10, K.hair); R(21, 8, 2, 10, K.hair); R(3, 18, 3, 3, K.hair); R(18, 18, 3, 3, K.hair); }
-    if (who === 'rosa') R(4, 6, 16, 9, K.hair);
+    if (who === 'karen'){ R(2, 4, 20, 20, K.hair); R(1, 8, 2, 16, K.hair); R(21, 8, 2, 16, K.hair); }
+    if (who === 'rosa'){ R(3, 4, 18, 13, K.hair); R(2, 8, 2, 7, K.hair); R(20, 8, 2, 7, K.hair); }
     R(2, 19, 20, 5, K.top); R(2, 20, 2, 4, K.topD); R(20, 20, 2, 4, K.topD); R(9, 18, 6, 2, K.col);
     if (who === 'karen'){ R(5, 21, 1, 1, '#fff1dc'); R(18, 22, 1, 1, '#fff1dc'); R(7, 23, 1, 1, '#fff1dc'); R(16, 20, 1, 1, '#fff1dc'); }
     if (who === 'leo') R(4, 22, 16, 1, K.topL);
@@ -2216,24 +2232,28 @@ function portrait1x(g, who, talk, C){
     R(10, 16, 4, 2, K.skinD);
     R(6, 6, 12, 11, K.skin); R(7, 17, 10, 1, K.skinD); R(5, 10, 1, 3, K.skinD); R(18, 10, 1, 3, K.skinD);
     // peinados
-    if (who === 'leo'){
-      R(6, 3, 12, 4, K.hair); R(7, 2, 10, 1, K.hair); R(5, 5, 2, 7, K.hair); R(17, 5, 2, 7, K.hair);
-      R(7, 7, 4, 1, K.hair); R(13, 7, 4, 1, K.hair); R(6, 8, 2, 1, K.hair); R(16, 8, 2, 1, K.hair);
-      R(11, 3, 2, 4, K.skinD); R(8, 4, 3, 1, K.hairL); R(13, 4, 3, 1, K.hairL);
+    if (who === 'leo'){   // corto, partido al medio, patillas y orejas a la vista
+      R(6, 3, 12, 4, K.hair); R(7, 2, 10, 1, K.hair); R(5, 4, 2, 5, K.hair); R(17, 4, 2, 5, K.hair);
+      R(6, 6, 5, 1, K.hair); R(13, 6, 5, 1, K.hair); R(6, 9, 1, 2, K.hair); R(17, 9, 1, 2, K.hair);
+      R(11, 3, 2, 2, K.hairL); R(8, 3, 3, 1, K.hairL); R(13, 3, 3, 1, K.hairL);
+      R(5, 9, 1, 4, K.skin); R(18, 9, 1, 4, K.skin); R(5, 10, 1, 2, K.skinD); R(18, 10, 1, 2, K.skinD);
+      R(8, 8, 3, 1, K.brow); R(13, 8, 3, 1, K.brow);   // cejas rectas y suaves: mirada tranquila
     } else if (who === 'karen'){
       R(4, 2, 16, 5, K.hair); R(6, 1, 3, 1, K.hair); R(10, 1, 4, 1, K.hair); R(15, 1, 3, 1, K.hair);
       R(6, 6, 3, 2, K.hair); R(10, 6, 4, 1, K.hair); R(15, 6, 3, 2, K.hair);
-      for (const [px, py] of [[5, 4], [8, 3], [12, 2], [16, 3], [19, 5], [3, 9], [20, 10], [2, 13], [21, 14], [4, 17], [19, 17], [7, 6], [15, 7], [11, 5]]) R(px, py, 1, 1, K.hairL);
-    } else {
-      R(6, 3, 12, 4, K.hair); R(7, 2, 10, 1, K.hair); R(4, 5, 3, 9, K.hair); R(17, 5, 3, 9, K.hair); R(3, 8, 2, 5, K.hair); R(19, 8, 2, 5, K.hair);
-      R(6, 6, 7, 2, K.hair); R(6, 8, 3, 1, K.hair); R(13, 6, 2, 1, K.hair);
-      R(8, 3, 4, 1, K.hairL); R(4, 9, 1, 2, K.hairL); R(18, 8, 1, 2, K.hairL); R(14, 4, 2, 1, K.hairL);
+      R(3, 17, 3, 7, K.hair); R(18, 17, 3, 7, K.hair);   // el pelo largo cae sobre los hombros
+      for (const [px, py] of [[5, 4], [8, 3], [12, 2], [16, 3], [19, 5], [3, 9], [20, 10], [2, 13], [21, 14], [4, 17], [19, 17], [7, 6], [15, 7], [11, 5], [4, 20], [19, 21], [3, 22], [20, 23]]) R(px, py, 1, 1, K.hairL);
+    } else {   // doña Rosa: negro y un poco rizado
+      R(5, 2, 14, 5, K.hair); R(6, 1, 4, 1, K.hair); R(11, 1, 3, 1, K.hair); R(15, 1, 3, 1, K.hair);
+      R(3, 6, 4, 10, K.hair); R(17, 6, 4, 10, K.hair);
+      R(6, 6, 3, 2, K.hair); R(10, 6, 4, 1, K.hair); R(15, 6, 3, 2, K.hair);
+      for (const [px, py] of [[6, 3], [9, 2], [13, 2], [17, 3], [4, 7], [19, 8], [3, 11], [20, 12], [5, 14], [18, 15], [12, 5], [7, 6]]) R(px, py, 1, 1, K.hairL);
     }
-    R(8, 9, 3, 1, K.hairD); R(13, 9, 3, 1, K.hairD);
+    if (who !== 'leo'){ R(8, 9, 3, 1, K.hairD); R(13, 9, 3, 1, K.hairD); }
     if (shut){ R(8, 11, 3, 1, K.eye); R(13, 11, 3, 1, K.eye); }
     else { R(9, 10, 2, 2, K.eye); R(13, 10, 2, 2, K.eye); R(9, 10, 1, 1, '#ffffff'); R(13, 10, 1, 1, '#ffffff'); if (who === 'karen'){ R(8, 10, 1, 1, K.eye); R(15, 10, 1, 1, K.eye); } }
     R(11, 12, 2, 2, K.skinD);
-    R(7, 13, 2, 1, K.blush); R(15, 13, 2, 1, K.blush);
+    if (who !== 'leo'){ R(7, 13, 2, 1, K.blush); R(15, 13, 2, 1, K.blush); }
     if (mouth) R(10, 15, 4, 2, '#6a2030'); else { R(10, 15, 4, 1, K.mouth); R(9, 14, 1, 1, K.mouth); R(14, 14, 1, 1, K.mouth); }
     blit(parts, 0, 0, 1, OUT, g);
     return;
@@ -3278,22 +3298,27 @@ function drawHome(T, C, dt){
   if (!PH) PH = {nacho: makePhoto('nacho'), osita: makePhoto('osita')};
   const s = T - S4;
   ctx.drawImage(BGH, X0, Y0, W, H);
-  twinkle(STARS_H, C);
   // luces de la guirnalda y del arbolito
   for (const l of GARL){ const v = Math.sin(C * 2 + l.ph); ctx.fillStyle = v > -.3 ? l.c : '#2a3a2a'; ctx.fillRect(l.x, l.y, 1, 1); if (v > .6) glow(l.x + .5, l.y + .5, 3, l.c, .22); }
   for (const l of TREE2_LIGHTS){ const v = Math.sin(C * 2.4 + l.ph); ctx.fillStyle = v > -.2 ? l.c : '#2a4a30'; ctx.fillRect(l.x, l.y, 1, 1); if (v > .6) glow(l.x + .5, l.y + .5, 3, l.c, .25); }
-  { const tw = .8 + .2 * Math.sin(C * 3); glow(28.5, 145, 7 * tw, '#ffd98a', .45); ctx.fillStyle = '#fff0b4'; ctx.fillRect(27, 143, 3, 3); ctx.fillRect(28, 141, 1, 7); ctx.fillRect(26, 144, 5, 1); }
-  // la estrella de Belén sobre el pesebre y las velas de la repisa
-  { const tw = .8 + .2 * Math.sin(C * 2.2 + 1); glow(89.5, 187, 6 * tw, '#fff0b4', .45); ctx.fillStyle = '#fff6d8'; ctx.fillRect(89, 185, 1, 4); ctx.fillRect(88, 186, 3, 1); ctx.fillRect(89, 183, HP, 7); ctx.fillRect(87, 186 + HP / 2, 5, HP); }
-  flame(139.5, 192, C, 0); flame(161.5, 192, C, 2.1);
+  { const tw = .8 + .2 * Math.sin(C * 3), sx = TREE_CX + .5, sy = 126; glow(sx, sy, 9 * tw, '#ffd98a', .5); ctx.fillStyle = '#ffd98a'; ctx.fillRect(sx - 2.5, sy - 1, 5, 2); ctx.fillRect(sx - 1, sy - 3.5, 2, 7); ctx.fillStyle = '#fff6d8'; ctx.fillRect(sx - 1.5, sy - .5, 3, 1); ctx.fillRect(sx - .5, sy - 2.5, 1, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - .5, sy - .5, 1, 1); }
+  // la estrella de Belén con su cola, el farolito del establo, la luz del Niño y las velas de la consola
+  { const tw = .8 + .2 * Math.sin(C * 2.2 + 1), sx = 34.5, sy = 168;
+    for (let i = 1; i < 14; i++){ ctx.globalAlpha = (1 - i / 14) * .8; ctx.fillStyle = i < 4 ? '#fff6d8' : '#ffd98a'; ctx.fillRect(sx + i * 1.2, sy - i * .7, i < 5 ? 1 : HP, HP); }
+    ctx.globalAlpha = 1; glow(sx, sy, 8 * tw, '#fff0b4', .5);
+    ctx.fillStyle = '#fff6d8'; ctx.fillRect(sx - 1, sy - 1, 2, 2); ctx.fillRect(sx - .5, sy - 4, 1, 8); ctx.fillRect(sx - 3, sy - .5, 6, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - .5, sy - .5, 1, 1); }
+  { const f = .85 + .15 * Math.sin(C * 9) * Math.sin(C * 5.3); glow(34.5, 201, 7 * f, '#ffc46a', .4); ctx.fillStyle = '#b8843e'; ctx.fillRect(34, 198, 1, 1); ctx.fillRect(33, 199, 3, 1); ctx.fillStyle = '#ffd98a'; ctx.fillRect(33, 200, 3, 2); ctx.fillStyle = '#fff6d8'; ctx.fillRect(34, 200, 1, 2); ctx.fillStyle = '#b8843e'; ctx.fillRect(33, 202, 3, HP); }
+  glow(35, 214, 6 + Math.sin(C * 1.6), '#fff0c8', .3);
+  flame(74.5, 204, C, 0); flame(106.5, 204, C, 2.1);
+  for (const sx of [58.5, 121.5]) glow(sx, 150, 7, '#ffd890', .25);
   // los retratos: brillan con el deseo y quedan vacíos cuando ellos salen
   const gk = smooth(seg(T, GLOW2[0], GLOW2[1])) * (1 - .7 * smooth(seg(T, LAND2, LAND2 + 3)));
   drawPhoto(PH.nacho, PHN, 1 - seg(T, OUT_N[0], OUT_N[0] + 1.2), gk);
   drawPhoto(PH.osita, PHO, 1 - seg(T, OUT_O[0], OUT_O[0] + 1.2), gk);
   if (gk > 0){
-    rays(149, 151, 18, 150, .07 * gk, C, '#fff4e0');
-    bloom(149, 132, 18 + 16 * gk, .5 * gk, .3); bloom(149, 170, 18 + 16 * gk, .5 * gk, .3);
-    if (rand() < gk * .9) PS.push({type: 'spark', x: 136 + rand() * 26, y: 118 + rand() * 66, vx: (rand() - .5) * 8, vy: -4 - rand() * 4, g: 0, drag: 1, age: 0, life: 1.4, c: rand() < .5 ? '#fff0b4' : '#ffd98a'});
+    rays(PH_CX, 151, 18, 150, .07 * gk, C, '#fff4e0');
+    bloom(PH_CX, PHN.y + 12, 18 + 16 * gk, .5 * gk, .3); bloom(PH_CX, PHO.y + 12, 18 + 16 * gk, .5 * gk, .3);
+    if (rand() < gk * .9) PS.push({type: 'spark', x: PHN.x - 1 + rand() * 26, y: 118 + rand() * 66, vx: (rand() - .5) * 8, vy: -4 - rand() * 4, g: 0, drag: 1, age: 0, life: 1.4, c: rand() < .5 ? '#fff0b4' : '#ffd98a'});
   }
   // polvito dorado que cae sobre la sala mientras piden el deseo
   if (T >= WISH && T < LAND2 + 2 && rand() < .5) PS.push({type: 'spark', x: X0 + rand() * W, y: 100 + rand() * 40, vx: 0, vy: 8 + rand() * 6, g: 0, drag: .2, age: 0, life: 2.4, c: rand() < .5 ? '#fff0b4' : '#ffd98a'});
@@ -3303,8 +3328,8 @@ function drawHome(T, C, dt){
   else if (T < WAKE2) rn = {pose: 'sleep'};
   else rn = {pose: 'stand', wag: true, happy: true, hop: T < WAKE2 + 2.6 ? Math.round(Math.abs(Math.sin((T - WAKE2) * 8)) * 2) : 0};
   Object.assign(rn, {dir: 1, pal: RP, noHalo: true});
-  shadow(32, 300, 14); for (const w of ['rosa', 'karen', 'leo']) shadow(FAMX[w], FAMY, 11);
-  osita(30, 300 - (rn.hop || 0), rn, C);
+  shadow(RNX + 2, 300, 14); for (const w of ['rosa', 'karen', 'leo']) shadow(FAMX[w], FAMY, 11);
+  osita(RNX, 300 - (rn.hop || 0), rn, C);
   // la familia: conversan, juntan las manos, cierran los ojos y rezan
   const all = talking(T, 'todos');
   for (const w of ['rosa', 'karen', 'leo']) person(w, FAMX[w], FAMY, {pray: T >= PRAY0, shut: T >= CLOSE, talk: all || talking(T, w)}, C);
@@ -3760,8 +3785,8 @@ const CUES = [
   [AMEN.heart, () => { for (const w of ['rosa', 'karen', 'leo']) PS.push({type: 'heart', x: FAMX[w], y: FAMY - 30, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxSoft(); }],
   [WISH, () => sfxChime()],
   [GLOW2[0], () => sfxChoir(7)],
-  [OUT_N[0], () => { sfxWhoosh(); burst(149, 132, 18, {v: 26, life: 1.2}); }],
-  [OUT_O[0], () => { sfxWhoosh(); burst(149, 170, 14, {v: 22, life: 1.1}); }],
+  [OUT_N[0], () => { sfxWhoosh(); burst(PH_CX, PHN.y + 12, 18, {v: 26, life: 1.2}); }],
+  [OUT_O[0], () => { sfxWhoosh(); burst(PH_CX, PHO.y + 12, 14, {v: 22, life: 1.1}); }],
   [LAND2, () => { sfxSparkle(); burst(N_TO[0], N_TO[1] - 10, 24, {v: 32, life: 1.3, g: 8}); burst(O_TO[0], O_TO[1] - 6, 16, {v: 26, life: 1.1, g: 8}); }],
   [WAKE2, () => sfxBark(1.45)], [WAKE2 + .35, () => sfxBark(1.5)], [WAKE2 + 1.1, () => sfxBark(1.4)],
   [LN2.heart, () => { for (let i = 0; i < 3; i++) PS.push({type: 'heart', x: N_TO[0] - 6 + i * 6, y: N_TO[1] - 32 - i * 2, vx: (i - 1) * 3, vy: -12 - i * 2, g: 0, drag: 0, age: 0, life: 2.6, c: ''}); sfxSoft(); }],
