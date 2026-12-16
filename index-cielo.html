@@ -288,23 +288,23 @@ canvas{
   opacity:0;transition:opacity 1.2s;
 }
 .end .btn{pointer-events:none}
-/* Final del capítulo I: página de libro de cuentos con cinta, título y medallón */
+/* Final de cada capítulo: página de libro de cuentos con cinta, título y medallón */
 .end .medal{display:none}
-.end[data-ch="1"]{padding-top:calc(6.4cqh + env(safe-area-inset-top, 0px))}
-.end[data-ch="1"] .eyebrow{
+.end[data-ch]{padding-top:calc(6.4cqh + env(safe-area-inset-top, 0px))}
+.end[data-ch] .eyebrow{
   margin:0 0 3.6cqw;padding:1.9cqw 8cqw 2.1cqw;
   font:600 3.3cqw/1 var(--f-title);letter-spacing:.16em;text-transform:uppercase;color:#fff1dc;
   background:linear-gradient(to bottom, #e0505c 0 14%, #c43442 14% 58%, #9a2434 58%);
   clip-path:polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
   text-shadow:.3cqw .3cqw 0 #5a1020;
 }
-.end[data-ch="1"] .title{font-size:7.6cqw;line-height:1.08}
-.end[data-ch="1"] .medal{display:block;flex:none;width:43cqw;aspect-ratio:1;margin:4cqw 0 0}
-.end[data-ch="1"] .sub{margin-top:5cqw;font-size:4.6cqw;color:#ffe8c8;white-space:nowrap}
-.end[data-ch="1"] .sub::before,.end[data-ch="1"] .sub::after{content:"✦";color:var(--gold);margin:0 1.6cqw;font-size:.8em}
-.end[data-ch="1"] .note{margin-top:2cqw;font-size:4.6cqw;min-height:2lh}
-.end[data-ch="1"] .cont{margin-top:1.6cqw}
-.end[data-ch="1"] .end-actions{margin-bottom:calc(12cqw + env(safe-area-inset-bottom, 0px));gap:2.6cqw;padding-top:2cqw}
+.end[data-ch] .title{font-size:7.6cqw;line-height:1.08}
+.end[data-ch] .medal{display:block;flex:none;width:43cqw;aspect-ratio:1;margin:4cqw 0 0}
+.end[data-ch] .sub{margin-top:5cqw;font-size:4.6cqw;color:#ffe8c8;white-space:nowrap}
+.end[data-ch] .sub::before,.end[data-ch] .sub::after{content:"✦";color:var(--gold);margin:0 1.6cqw;font-size:.8em}
+.end[data-ch] .note{margin-top:2cqw;font-size:4.6cqw;min-height:2lh}
+.end[data-ch] .cont{margin-top:1.6cqw}
+.end[data-ch] .end-actions{margin-bottom:calc(12cqw + env(safe-area-inset-bottom, 0px));gap:2.6cqw;padding-top:2cqw}
 .end.t5 .end-actions{opacity:1}
 .end.t5 .btn{pointer-events:auto}
 
@@ -650,28 +650,28 @@ function say2(who, text, gap){
   D2.push(l); d2t = l.te + (gap === undefined ? 1.4 : gap);
   return l;
 }
-say2('rosa', 'Qué bonita quedó la sala… A tu papá le encantaba ver el árbol encendido.');
-say2('karen', 'Este año hay dos lugares vacíos en la mesa, mami… pero no en el corazón.');
-const LJ2 = say2('leo', 'Antes de abrir los regalos, juntemos las manos y cerremos los ojos.', 2.8);
+say2('rosa', 'Tu papá siempre armaba el árbol conmigo… Este año lo hice sola, pero lo sentí a mi lado.');
+say2('karen', 'Ay, mami… todavía espero oír su risa entrando por la puerta.');
+const LJ2 = say2('leo', 'Tomémonos de las manos y cerremos los ojos. Recemos por ellos.', 2.8);
 const PRAY0 = LJ2.te + .3, CLOSE = LJ2.te + 1.0;     // juntan las manos; cierran los ojos
-say2('rosa', 'Niño Jesús, gracias por esta Nochebuena y por todos los años que nos diste juntos.', 1.8);
-say2('karen', 'Gracias por papi: por sus abrazos, sus cuadros y esa risa que llenaba la casa.', 1.8);
-say2('leo', 'Gracias, papi suegro, por recibirme como a un hijo. Su ejemplo vive en mí.', 1.8);
-say2('rosa', 'Mi Nacho, la casa está más callada sin ti… pero tu amor sigue en cada rincón.', 1.8);
-say2('karen', 'Y gracias por mi Osita morena, que nos esperaba en la puerta moviendo la colita.', 1.8);
-say2('leo', 'Señor, cuídalos allá arriba y diles que aquí los seguimos amando igualito.', 1.8);
-say2('rosa', 'Enséñanos a extrañarlos sin dolor: el amor no se acaba, solo cambia de lugar.', 1.8);
-say2('karen', 'Y gracias por Renatita, que llegó a curarnos el corazón.', 1.8);
+say2('rosa', 'Niño Jesús, gracias por cada Navidad que me regalaste junto a mi Nacho.', 1.8);
+say2('karen', 'Gracias por el mejor papá del mundo: por sus abrazos y por cuidarnos siempre.', 1.8);
+say2('leo', 'Gracias, papi suegro, por abrirme las puertas de su casa y de su corazón.', 1.8);
+say2('rosa', 'Mi viejito lindo, te extraño cada día… Abrázalo fuerte por mí, Señor.', 1.8);
+say2('karen', 'Y a mi Osita morena, dile que la amo con toda el alma.', 1.8);
+say2('leo', 'Cuídalos en el cielo, Señor, hasta el día en que volvamos a abrazarlos.', 1.8);
+say2('rosa', 'Danos fuerza para seguir, y que nunca nos falte la fe ni la unión.', 1.8);
+say2('karen', 'Y gracias por Renatita, que llegó a llenarnos el corazón de alegría.', 1.8);
 const AMEN = say2('todos', 'Amén.', 2.0); AMEN.heart = AMEN.te + .2;
-say2('rosa', 'Ahora pidamos un deseo… en silencio y con todo el corazón.');
-say2('karen', 'Yo pido solo uno: sentirlos aquí, aunque sea esta noche.');
+say2('rosa', 'Ahora pidamos un deseo… con todo el amor que les tenemos.');
+say2('karen', 'Yo solo quiero volver a abrazarlos, así sea una última vez.');
 const LW2 = say2('leo', 'Que esta Navidad estemos todos juntos otra vez.', 0);
-// el deseo: los retratos se encienden y de ellos salen don Nacho y la Osita
-const WISH = LW2.te + 1.4, GLOW2 = [WISH + .2, WISH + 3.2], OUT_N = [WISH + 3.4, WISH + 7.6], OUT_O = [WISH + 4.0, WISH + 8.0];
-const LAND2 = OUT_O[1], WAKE2 = LAND2 + .7;
-d2t = LAND2 + 2.2;
-const LN2 = say2('nacho', 'Rosita, hija, Leopoldo… aquí estamos. Nunca nos fuimos del todo. ¡Feliz Navidad!', 1.2); LN2.heart = LN2.te + .2;
-say2('osita', '¡Guau, guau!', .8);
+// el deseo: los retratos se encienden, de ellos caen dos estrellas fugaces
+// y donde tocan el suelo aparecen don Nacho y la Osita, en silencio
+const WISH = LW2.te + 1.4, GLOW2 = [WISH + .2, WISH + 3.2];
+const OUT_N = [WISH + 3.4, WISH + 5.0], OUT_O = [WISH + 4.3, WISH + 5.9];   // vuelo de cada estrella
+const LAND_N = OUT_N[1], LAND_O = OUT_O[1], LAND2 = LAND_O, WAKE2 = LAND2 + .9, HRT2 = LAND2 + 2.4;
+d2t = LAND2 + 4.2;
 const LR2 = say2('renata', '¿Guau…? ¡Guau, guau, guau!', 0);
 const END2 = LR2.te + 3.2;
 // dónde está cada uno en la sala
@@ -2074,10 +2074,10 @@ const OP = {out:'#0c0814', b:'#2b2433', m:'#3b3346', l:'#5e5472', eye:'#f6ecff',
 const RP = {out:'#3a2a4a', b:'#ece6f0', m:'#d8cee0', l:'#ffffff', eye:'#1a1020', nose:'#2a1a24', tg:'#ff8fab', bow:'#58a8ff', bowL:'#a8d4ff'};
 // La familia en la Tierra (h: cuánto más alto o bajo es cada uno)
 const FAM = {
-  rosa:  {skin:'#efbf9c', skinD:'#d4977a', hair:'#1e1820', hairL:'#4a3e50', hairD:'#0e0a10', top:'#2f8a86', topL:'#5ab8b0', topD:'#1e5e5c',
+  rosa:  {skin:'#efbf9c', skinD:'#d4977a', hair:'#1e1820', hairL:'#4a3e50', hairD:'#0e0a10', brow:'#3a2c34', top:'#2f8a86', topL:'#5ab8b0', topD:'#1e5e5c',
           leg:'#3e3450', legD:'#2e2640', shoe:'#3a2228', col:'#2f8a86', mouth:'#a8384a', eye:'#2a1a2e', blush:'#f29a9a', h: -1, ph: .7},
   karen: {skin:'#ecb894', skinD:'#cf8f70', hair:'#1c1622', hairL:'#3e3450', hairD:'#0e0a12', top:'#c8303e', topL:'#ec5a64', topD:'#8a1e2c',
-          leg:'#2e2a48', legD:'#22203a', shoe:'#1e1620', col:'#fff1dc', mouth:'#c0304a', eye:'#1a1020', blush:'#f2868e', h: 0, ph: 1.9},
+          leg:'#2e2a48', legD:'#22203a', shoe:'#1e1620', col:'#fff1dc', mouth:'#d03a56', eye:'#1a1020', blush:'#f2868e', brow:'#2a1e26', iris:'#3a2032', irisL:'#9a6a80', h: 0, ph: 1.9},
   leo:   {skin:'#f0c29e', skinD:'#d49a7a', hair:'#2a1c18', hairL:'#4e3a30', hairD:'#140c0a', top:'#2e4a8a', topL:'#4a6cb4', topD:'#1e3060',
           leg:'#4a4038', legD:'#3a3028', shoe:'#2a1e1a', col:'#e8e0f0', mouth:'#a8605a', brow:'#5a4234', eye:'#2a1a2e', blush:'#f2a0a0', h: 2, ph: 2.6},
 };
@@ -2255,12 +2255,16 @@ function portrait1x(g, who, talk, C){
       R(6, 6, 3, 2, K.hair); R(10, 6, 4, 1, K.hair); R(15, 6, 3, 2, K.hair);
       for (const [px, py] of [[6, 3], [9, 2], [13, 2], [17, 3], [4, 7], [19, 8], [3, 11], [20, 12], [5, 14], [18, 15], [12, 5], [7, 6]]) R(px, py, 1, 1, K.hairL);
     }
-    if (who !== 'leo'){ R(8, 9, 3, 1, K.hairD); R(13, 9, 3, 1, K.hairD); }
+    // cejas cortas y suaves, con una fila de piel entre ellas y los ojos
+    if (who !== 'leo'){ R(9, 8, 2, 1, K.brow); R(13, 8, 2, 1, K.brow); }
     if (shut){ R(8, 11, 3, 1, K.eye); R(13, 11, 3, 1, K.eye); }
-    else { R(9, 10, 2, 2, K.eye); R(13, 10, 2, 2, K.eye); R(9, 10, 1, 1, '#ffffff'); R(13, 10, 1, 1, '#ffffff'); if (who === 'karen'){ R(8, 10, 1, 1, K.eye); R(15, 10, 1, 1, K.eye); } }
+    else {
+      R(9, 10, 2, 2, K.eye); R(13, 10, 2, 2, K.eye); R(9, 10, 1, 1, '#ffffff'); R(13, 10, 1, 1, '#ffffff');
+    }
     R(11, 12, 2, 2, K.skinD);
     if (who !== 'leo'){ R(7, 13, 2, 1, K.blush); R(15, 13, 2, 1, K.blush); }
-    if (mouth) R(10, 15, 4, 2, '#6a2030'); else { R(10, 15, 4, 1, K.mouth); R(9, 14, 1, 1, K.mouth); R(14, 14, 1, 1, K.mouth); }
+    if (mouth) R(10, 15, 4, 2, '#6a2030');
+    else { R(10, 15, 4, 1, K.mouth); R(9, 14, 1, 1, K.mouth); R(14, 14, 1, 1, K.mouth); if (who === 'karen') R(11, 15, 2, 1, '#f290a0'); }
     blit(parts, 0, 0, 1, OUT, g);
     return;
   } else if (who === 'todos'){
@@ -3194,12 +3198,87 @@ function pageFrame(a){
   }
   ctx.globalAlpha = 1;
 }
-function medallion(m, k, e, C){
+// Medallón del capítulo II: la casa nevada en Nochebuena, y dos estrellas fugaces que bajan hacia ella
+const MED_SNOW = (() => { const r = rng(57), out = []; for (let i = 0; i < 26; i++) out.push({u: r(), v: r(), sp: .5 + r() * .7, ph: r() * 7}); return out; })();
+function medalHome(cx, cy, r, e, C){
+  const hz = cy + r * .3, u = r / 40;
+  const g = ctx.createLinearGradient(0, cy - r, 0, hz);
+  g.addColorStop(0, '#0e1440'); g.addColorStop(.65, '#2c3a7e'); g.addColorStop(1, '#7a6aa8');
+  ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, hz - cy + r + 1);
+  for (const s of MED_STARS){
+    const x = cx + s.u * r * .9, y = cy - r * .15 + s.v * r * .85, v = Math.sin(C * s.sp + s.ph);
+    if (y > hz - 4 || v < 0) continue;
+    ctx.fillStyle = v > .8 ? '#ffffff' : '#d8cfff'; ctx.fillRect(Math.round(x * R) / R, Math.round(y * R) / R, v > .92 ? 1 : HP, v > .92 ? 1 : HP);
+  }
+  // dos estrellas fugaces que caen, una tras otra, hacia la casa
+  for (const [ph, sx, side] of [[0, -.75, 1], [1.6, .8, -1]]){
+    const k = ((e * .3 + ph * .3) % 1);
+    if (k > .7) continue;
+    const t = k / .7, ax = cx + sx * r, ay = cy - r * .8, bx = cx + side * r * -.05, by = cy + r * .2;
+    for (let i = 14; i >= 0; i--){
+      const tt = Math.max(0, t - i * .02), x = lerp(ax, bx, tt), y = lerp(ay, by, tt * tt);
+      ctx.globalAlpha = (1 - i / 14) * (1 - seg(t, .85, 1));
+      ctx.fillStyle = i < 3 ? '#ffffff' : i < 8 ? '#fff0b4' : '#ffc46a';
+      const sz = i < 2 ? 1.5 : i < 8 ? 1 : HP; ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    }
+    ctx.globalAlpha = 1;
+    const x = lerp(ax, bx, t), y = lerp(ay, by, t * t);
+    glow(x, y, 6, '#fff0c0', .5 * (1 - seg(t, .85, 1)));
+  }
+  // colinas nevadas
+  ctx.fillStyle = '#c8cce8'; ctx.fillRect(cx - r, hz, r * 2, r);
+  for (const [ox, w, c] of [[-.6, .9, '#dfe2f4'], [.55, .8, '#d6daf0'], [0, 1.4, '#eef0fa']]){
+    ctx.fillStyle = c;
+    for (let y = 0; y < r; y += HP){ const hw = w * r * Math.sqrt(Math.max(0, 1 - ((r * .14 - y) / (r * .18)) ** 2)) ; if (y < r * .14 - r * .18) continue; const cy0 = hz - r * .06 + y; ctx.fillRect(cx + ox * r - hw, cy0, hw * 2, HP); }
+  }
+  // pinitos nevados a los lados
+  for (const [px, ph] of [[-.72, 12], [-.55, 9], [.62, 11], [.78, 8]]){
+    const bx = cx + px * r, by = hz + 4 * u, h = ph * u;
+    for (let j = 0; j < h; j += HP){ const w = (j / h) * h * .42; ctx.fillStyle = j % 3 < 1 ? '#f4f6ff' : '#2a5a48'; ctx.fillRect(bx - w, by - h + j, w * 2, HP); }
+    ctx.fillStyle = '#4a3428'; ctx.fillRect(bx - .5, by, 1, 1.5 * u);
+  }
+  // la casa
+  const w = 30 * u, h = 16 * u, x0 = cx - w / 2, yb = cy + r * .62, yt = yb - h;
+  ctx.fillStyle = '#9a5a44'; ctx.fillRect(x0, yt, w, h);
+  ctx.fillStyle = '#7a4232'; for (let y = yt + 2 * u; y < yb; y += 3 * u) ctx.fillRect(x0, y, w, HP);
+  // techo con nieve
+  const rh = 11 * u;
+  for (let j = 0; j < rh; j += HP){ const hw = (j / rh) * (w / 2 + 3 * u); ctx.fillStyle = j < 2.5 * u ? '#f4f6ff' : '#5a2a32'; ctx.fillRect(cx - hw, yt - rh + j, hw * 2, HP); }
+  ctx.fillStyle = '#f4f6ff'; ctx.fillRect(x0 - 3 * u, yt - HP, w + 6 * u, 1.5 * u);
+  // chimenea con humito
+  ctx.fillStyle = '#6a3a30'; ctx.fillRect(cx + 7 * u, yt - rh + 2 * u, 3.5 * u, 6 * u); ctx.fillStyle = '#f4f6ff'; ctx.fillRect(cx + 6.6 * u, yt - rh + 1.4 * u, 4.3 * u, 1.2 * u);
+  for (let i = 0; i < 4; i++){ const t = ((e * .4 + i / 4) % 1); ctx.globalAlpha = .5 * (1 - t); disc(cx + 8.7 * u + Math.sin(t * 6 + i) * 2 * u, yt - rh - t * 14 * u, (1 + t * 2.4) * u, '#d8d4ec'); }
+  ctx.globalAlpha = 1;
+  // ventanas encendidas: en una se ve el arbolito
+  const fl = .85 + .15 * Math.sin(C * 5);
+  for (const wx of [x0 + 4 * u, x0 + w - 11 * u]){
+    glow(wx + 3.5 * u, yt + 6 * u, 9 * u * fl, '#ffc46a', .35);
+    ctx.fillStyle = '#ffd98a'; ctx.fillRect(wx, yt + 3 * u, 7 * u, 6 * u);
+    ctx.fillStyle = '#fff0b4'; ctx.fillRect(wx + u, yt + 4 * u, 2 * u, 2 * u);
+    ctx.fillStyle = '#5a2a32'; ctx.fillRect(wx + 3.25 * u, yt + 3 * u, .5 * u, 6 * u); ctx.fillRect(wx, yt + 5.75 * u, 7 * u, .5 * u);
+    ctx.fillStyle = '#f4f6ff'; ctx.fillRect(wx - .5 * u, yt + 9 * u, 8 * u, u);
+  }
+  { const tx = x0 + w - 7.5 * u, ty = yt + 3.6 * u; ctx.fillStyle = '#2f7a4a'; ctx.fillRect(tx - .5, ty + 1, 1, 1); ctx.fillRect(tx - 1, ty + 2, 2, 1); ctx.fillRect(tx - 1.5, ty + 3, 3, 1.5); ctx.fillStyle = '#e8404c'; ctx.fillRect(tx - 1, ty + 3, HP, HP); }
+  // la puerta con su coronita
+  ctx.fillStyle = '#4a2420'; ctx.fillRect(cx - 2.5 * u, yb - 9 * u, 5 * u, 9 * u);
+  ctx.fillStyle = '#ffd98a'; ctx.fillRect(cx + 1.2 * u, yb - 4.5 * u, .8 * u, .8 * u);
+  ctx.fillStyle = '#2f7a4a'; disc(cx, yb - 6.5 * u, 1.6 * u, '#2f7a4a'); disc(cx, yb - 6.5 * u, .8 * u, '#4a2420'); ctx.fillStyle = '#d8303e'; ctx.fillRect(cx - .5, yb - 5.4 * u, 1, 1);
+  glow(cx, yb - 1, 10 * u, '#ffc46a', .18);
+  ctx.fillStyle = '#eef0fa'; ctx.fillRect(x0 - 4 * u, yb, w + 8 * u, 2 * u);
+  // copitos de nieve
+  for (const f of MED_SNOW){
+    const y = cy - r + ((f.v * r * 2 + e * 6 * f.sp) % (r * 2)), x = cx - r + f.u * r * 2 + Math.sin(e * f.sp + f.ph) * 2;
+    ctx.globalAlpha = .85; ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x * R) / R, Math.round(y * R) / R, HP, HP);
+  }
+  ctx.globalAlpha = 1;
+}
+function medallion(m, k, e, C, ch){
   const r = m.r * (.7 + .3 * eOutC(k)), cx = m.x, cy = m.y, hz = cy + r * .18;
   ctx.globalAlpha = k;
   glow(cx, cy, r * 1.35, '#ffcf8a', .16);
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2); ctx.clip();
+  if (ch === 2) medalHome(cx, cy, r, e, C); else {
   // cielo: noche arriba, el resplandor del cielo abajo
   const g = ctx.createLinearGradient(0, cy - r, 0, hz);
   g.addColorStop(0, '#141c4e'); g.addColorStop(.6, '#3e5aa8'); g.addColorStop(.9, '#c8a8d8'); g.addColorStop(1, '#ffe0c0');
@@ -3232,6 +3311,7 @@ function medallion(m, k, e, C){
   ctx.imageSmoothingEnabled = false;
   for (const sx of [-15, 15]) glow(cx + sx * ts * 1.4, ty - 14 * ts, 4, '#fff0b0', .4);
   if (rand() < .5) PS.push({type: 'dot', x: cx + (rand() - .5) * 30 * ts, y: ty, vx: (rand() - .5) * 8, vy: -4 - rand() * 4, g: 0, drag: 1, age: 0, life: .9, c: '#ffffff'});
+  }
   ctx.restore();
   // el aro dorado: bisel con perlitas
   const R2 = r * r;
@@ -3259,11 +3339,11 @@ function medallion(m, k, e, C){
   ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - .5, sy - .5, 1, 1);
   ctx.globalAlpha = 1;
 }
-function drawEnd(e, C){
+function drawEnd(e, C, ch){
   ctx.drawImage(ENDBG, X0, Y0, W, H);
   pageFrame(smooth(seg(e, .3, 1.8)));
   const k = seg(e, 1.0, 3.0);
-  if (k > 0) medallion(medalBox(), k, e, C);
+  if (k > 0) medallion(medalBox(), k, e, C, ch || 1);
   // polvito dorado que sube despacio por toda la página
   if (rand() < .25) PS.push({type: 'spark', x: 10 + rand() * 160, y: 300 - rand() * 60, vx: (rand() - .5) * 2, vy: -6 - rand() * 4, g: 0, drag: .1, age: 0, life: 3 + rand() * 2, c: rand() < .6 ? '#ffd98a' : '#fff0b4'});
 }
@@ -3292,12 +3372,32 @@ function flame(x, y, C, ph){
   ctx.fillStyle = '#ffb43a'; ctx.fillRect(x - .5, y - h, 1.5, h);
   ctx.fillStyle = '#fff6c8'; ctx.fillRect(x, y - h + 1, HP, h - 1);
 }
-// Viaje desde el retrato hasta el piso: primero una silueta de luz, al final su forma real
-function arrival(T, span, from, to){
-  if (T < span[0]) return null;
-  const k = seg(T, span[0], span[1]), e = eIOS(k);
-  return {x: lerp(from[0], to[0], e), y: lerp(from[1], to[1], e) - Math.sin(k * Math.PI) * 14 + (k < 1 ? Math.sin(T * 3) : 0),
-    k, a: seg(T, span[0], span[0] + .8), tint: smooth(seg(T, span[1] - 1.4, span[1] + .6))};
+// Estrella fugaz: sale del retrato, se curva hacia afuera y cae acelerando hasta el piso
+function starPos(k, from, to, side){
+  const e = k * k * (1.6 - .6 * k);
+  return [lerp(from[0], to[0], e) + Math.sin(k * Math.PI) * 26 * side, lerp(from[1], to[1], e) - Math.sin(k * Math.PI) * 10];
+}
+function shootingStar(T, span, from, to, side){
+  if (T < span[0] || T > span[1]) return;
+  const k = seg(T, span[0], span[1]);
+  for (let i = 22; i >= 1; i--){   // la estela, que se afina y se apaga
+    const kk = k - i * .012; if (kk < 0) continue;
+    const [x, y] = starPos(kk, from, to, side), f = 1 - i / 22;
+    ctx.globalAlpha = f * .85; ctx.fillStyle = i < 6 ? '#fff6d8' : (i < 13 ? '#ffd98a' : '#ffb86a');
+    const sz = i < 4 ? 1.5 : (i < 12 ? 1 : HP); ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+  }
+  ctx.globalAlpha = 1;
+  const [x, y] = starPos(k, from, to, side), tw = .85 + .15 * Math.sin(T * 30);
+  glow(x, y, 12 * tw, '#fff0c0', .6); bloom(x, y, 8, .5, .4);
+  ctx.fillStyle = '#fff6d8'; ctx.fillRect(x - 2.5, y - .5, 5, 1); ctx.fillRect(x - .5, y - 2.5, 1, 5); ctx.fillRect(x - 1, y - 1, 2, 2);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x - .5, y - .5, 1, 1);
+  if (rand() < .8) PS.push({type: 'spark', x: x + (rand() - .5) * 3, y: y + (rand() - .5) * 3, vx: (rand() - .5) * 10, vy: (rand() - .5) * 10, g: 6, drag: 1, age: 0, life: .9, c: rand() < .5 ? '#fff0b4' : '#ffffff'});
+}
+// Aparición donde cae la estrella: primero una figura de luz que se va volviendo real
+function arrival(T, land, to){
+  if (T < land) return null;
+  const t = T - land;
+  return {x: to[0], y: to[1], k: 1, t, a: smooth(seg(t, 0, .5)), tint: smooth(seg(t, .5, 2.0))};
 }
 function shadow(x, y, w){ ctx.globalAlpha = .3; ctx.fillStyle = '#2a0a12'; ctx.fillRect(Math.round(x - w / 2), y, w, 1); ctx.fillRect(Math.round(x - w / 2) + 2, y + 1, w - 4, 1); ctx.globalAlpha = 1; }
 function drawHome(T, C, dt){
@@ -3339,19 +3439,23 @@ function drawHome(T, C, dt){
   // la familia: conversan, juntan las manos, cierran los ojos y rezan
   const all = talking(T, 'todos');
   for (const w of ['rosa', 'karen', 'leo']) person(w, FAMX[w], FAMY, {pray: T >= PRAY0, shut: T >= CLOSE, talk: all || talking(T, w)}, C);
-  // y salen de los retratos
-  const o = arrival(T, OUT_O, O_FROM, O_TO), n = arrival(T, OUT_N, N_FROM, N_TO);
+  // las estrellas fugaces caen de los retratos y de su luz aparecen ellos
+  shootingStar(T, OUT_N, N_FROM, N_TO, 1); shootingStar(T, OUT_O, O_FROM, O_TO, -1);
+  for (const [L, P, r] of [[LAND_N, N_TO, 26], [LAND_O, O_TO, 20]]){
+    const f = seg(T, L, L + .2) * (1 - seg(T, L + .2, L + 1.6));
+    if (f > 0){ glow(P[0], P[1] - 8, r, '#fff6dc', .8 * f); rays(P[0], P[1] - 8, 10, 60, .1 * f, C, '#fff4e0'); }
+  }
+  const o = arrival(T, LAND_O, O_TO), n = arrival(T, LAND_N, N_TO);
   for (const [p, isN] of [[o, false], [n, true]]){
     if (!p) continue;
     if (p.k >= 1) shadow(p.x, isN ? N_TO[1] : O_TO[1], isN ? 11 : 13);
     if (p.tint < 1) glow(p.x, p.y - (isN ? 14 : 8), isN ? 18 : 13, '#fff4dc', .55 * (1 - p.tint));
-    if (p.k < 1 && rand() < .7) PS.push({type: 'spark', x: p.x + (rand() - .5) * 10, y: p.y - rand() * 20, vx: (rand() - .5) * 6, vy: -6, g: 0, drag: 1, age: 0, life: 1.1, c: rand() < .5 ? '#fff0b4' : '#ffffff'});
+    if (p.t < 2.2 && rand() < .5) PS.push({type: 'spark', x: p.x + (rand() - .5) * 12, y: p.y - rand() * (isN ? 26 : 14), vx: (rand() - .5) * 4, vy: -8, g: 0, drag: 1, age: 0, life: 1.2, c: rand() < .5 ? '#fff0b4' : '#ffffff'});
     if (isN){
-      const cheer = T >= LAND2 + .2 && T < LAND2 + 1.8;
-      drawTinted(() => nacho(p.x, p.y, {dir: -1, arms: cheer ? 'up' : 'down', joy: !talking(T, 'nacho'), talk: talking(T, 'nacho'), a: p.a, hop: cheer ? Math.abs(Math.sin((T - LAND2) * 6)) * 3 : 0}, C), p.tint, '#fff6e0');
+      drawTinted(() => nacho(p.x, p.y, {dir: -1, arms: 'down', joy: true, talk: false, a: p.a, hop: 0}, C), p.tint, '#fff6e0');
     } else {
       ctx.globalAlpha = 1;
-      drawTinted(() => { ctx.globalAlpha = p.a; osita(p.x, p.y, {pose: p.k < 1 ? 'run' : 'stand', dir: -1, happy: true, wag: p.k >= 1}, C); ctx.globalAlpha = 1; }, p.tint, '#fff6e0');
+      drawTinted(() => { ctx.globalAlpha = p.a; osita(p.x, p.y, {pose: 'stand', dir: -1, happy: true, wag: p.tint >= 1}, C); ctx.globalAlpha = 1; }, p.tint, '#fff6e0');
     }
   }
 }
@@ -3709,7 +3813,7 @@ const DLG = [
 ];
 // tramos en que el cuadro de diálogo está a la vista
 const DLG_ON = [[5.6, 10.8], [25.3, 58.4], [SG + 7.7, SG + 16.6],[S2 + 7.7, S2 + 15.2], [S3 + 1.5, S3 + 15.8],
-  [D2[0].ts - .4, LW2.te + 1.0], [LN2.ts - .3, LR2.te + 1.2]];
+  [D2[0].ts - .4, LW2.te + 1.0], [LR2.ts - .3, LR2.te + 1.2]];
 const dlgVisible = T => DLG_ON.some(([a, b]) => T >= a && T < b);
 const dlgAt = T => { let k = -1; DLG.forEach((l, i) => { if (T >= l.ts - .3) k = i; }); return k; };
 function talking(T, who){ const i = dlgAt(T); return i >= 0 && DLG[i].who === who && T >= DLG[i].ts && T < DLG[i].te && dlgVisible(T); }
@@ -3793,9 +3897,10 @@ const CUES = [
   [GLOW2[0], () => sfxChoir(7)],
   [OUT_N[0], () => { sfxWhoosh(); burst(PH_CX, PHN.y + 12, 18, {v: 26, life: 1.2}); }],
   [OUT_O[0], () => { sfxWhoosh(); burst(PH_CX, PHO.y + 12, 14, {v: 22, life: 1.1}); }],
-  [LAND2, () => { sfxSparkle(); burst(N_TO[0], N_TO[1] - 10, 24, {v: 32, life: 1.3, g: 8}); burst(O_TO[0], O_TO[1] - 6, 16, {v: 26, life: 1.1, g: 8}); }],
+  [LAND_N, () => { sfxSparkle(); burst(N_TO[0], N_TO[1] - 4, 28, {v: 36, life: 1.4, g: 10}); }],
+  [LAND_O, () => { sfxSparkle(); burst(O_TO[0], O_TO[1] - 3, 22, {v: 30, life: 1.2, g: 10}); }],
   [WAKE2, () => sfxBark(1.45)], [WAKE2 + .35, () => sfxBark(1.5)], [WAKE2 + 1.1, () => sfxBark(1.4)],
-  [LN2.heart, () => { for (let i = 0; i < 3; i++) PS.push({type: 'heart', x: N_TO[0] - 6 + i * 6, y: N_TO[1] - 32 - i * 2, vx: (i - 1) * 3, vy: -12 - i * 2, g: 0, drag: 0, age: 0, life: 2.6, c: ''}); sfxSoft(); }],
+  [HRT2, () => { for (let i = 0; i < 3; i++) PS.push({type: 'heart', x: N_TO[0] - 6 + i * 6, y: N_TO[1] - 32 - i * 2, vx: (i - 1) * 3, vy: -12 - i * 2, g: 0, drag: 0, age: 0, life: 2.6, c: ''}); sfxSoft(); }],
   [END2, () => { PS = []; }],
   [END2 + .8, () => endEl.classList.add('t0')],
   [END2 + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(26); }],
@@ -3927,9 +4032,8 @@ function frame(now){
   else if (T < END) drawAerial(T, C);
   else if (T < S4) drawEnd(T - END, C);
   else {
-    drawHome(T, C, dt);
-    // detrás del cierre del capítulo II queda la sala, en penumbra
-    if (T >= END2){ ctx.fillStyle = 'rgba(12,6,22,.74)'; ctx.fillRect(X0, Y0, W, H); }
+    if (T < END2) drawHome(T, C, dt);
+    else drawEnd(T - END2, C, 2);   // el cierre del capítulo II: la misma página de cuento
   }
   drawParts();
   if (mode === 'play'){
