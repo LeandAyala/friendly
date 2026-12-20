@@ -769,7 +769,9 @@ const MID = d3t, BELL = .42;         // las doce campanadas
 d3t = MID + 12 * BELL + .5;
 const L5E = say3('todos', '¡Feliz Navidad!', 2.2); L5E.heart = L5E.te + .2;
 const L5A = say3('nacho', '¡Feliz Navidad, mis amores! Y como es Navidad… les traje regalitos del cielo.', .5);
-const GIFT_OPEN = d3t;               // abre su cajita y de ella van saliendo los regalos
+const GIFT_OPEN = d3t;               // abre su maleta y de ella van saliendo los regalos
+const BAGIN = [L5A.ts + .3, L5A.ts + 1.5];   // la maleta llega volando hasta sus pies
+const GBAG = [71, 309];              // donde queda la maleta, frente a don Nacho
 d3t = GIFT_OPEN + 1.0;
 const L5B = say3('nacho', 'Para ti, Rosita, una estrellita del cielo. Cuando brille, es que te estoy mirando.', .6);
 const GV_R = [L5B.ts + .3, L5B.ts + 1.7];     // la estrellita vuela a las manos de doña Rosa
@@ -858,7 +860,8 @@ const HEARTS3 = [d3t, d3t + 3.4];    // de cada uno sale un corazón que sube ha
 const BIGH = [HEARTS3[1], HEARTS3[1] + 2.0];   // …y se juntan en un corazón muy grande que late…
 const BOOM3 = BIGH[1];               // …y estalla en un resplandor de luz
 const BIG_C = [90, 204];             // dónde se forma el corazón grande
-const END3 = BOOM3 + 4.2;
+const TAXI3 = [BOOM3 + .9, BOOM3 + 12.4];   // de la luz sale la noche: el taxi vuelve a la mansión del cielo, allá lejos
+const END3 = TAXI3[1];
 // dónde quedan: don Nacho junto a doña Rosa, Renatita junto a Leo; el corazón en el árbol
 const NX3 = 64, NY3 = 300, RNX3 = 130, OSX3 = 114, TREE_SPOT = [143, 186];
 // dónde está cada uno en la sala
@@ -2352,14 +2355,16 @@ function osita1x(x, y, o, C){
   } else if (o.pose === 'sitBack'){
     // sentadita de espaldas, mirando la pared: se ve el lomo, las orejas largas y la colita con su pompón
     const wag = o.wag ? (Math.sin(C * 12) > 0 ? 1 : 0) : 0;
-    R(-4, -2, 2, 2, P.l); R(3, -2, 2, 2, P.l);
-    R(-4, -9, 9, 8, P.b); R(-5, -6, 11, 5, P.b); R(-3, -8, 2, 1, P.l); R(2, -4, 1, 1, P.m); R(-3, -4, 1, 1, P.m);
-    R(-1 + wag, -4, 3, 3, P.l); R(0 + wag, -3, 1, 1, P.m);
-    R(-3, -15, 7, 6, P.b); R(-2, -16, 5, 1, P.b); R(-1, -17, 3, 1, P.l);
-    R(-5, -14, 2, 7, P.m); R(4, -14, 2, 7, P.m); R(-5, -8, 2, 1, P.b); R(4, -8, 2, 1, P.b);
-    R(-1, -13, 1, 1, P.l); R(2, -11, 1, 1, P.l);
-    R(-2, -18, 2, 1, P.bow); R(1, -18, 2, 1, P.bow); R(0, -18, 1, 1, P.bowL);
-    hy = -21;
+    R(-5, -1, 2, 1, P.l); R(4, -1, 2, 1, P.l);
+    R(-5, -7, 11, 6, P.b); R(-4, -9, 9, 2, P.b); R(-3, -10, 7, 1, P.b); R(-2, -11, 5, 1, P.b);
+    R(-4, -8, 2, 1, P.l); R(3, -5, 1, 1, P.m); R(-3, -4, 1, 1, P.m);
+    R(-1 + wag, -5, 3, 3, P.l); R(0 + wag, -4, 1, 1, P.m);
+    R(-4, -17, 9, 6, P.b); R(-3, -18, 7, 1, P.b); R(-3, -12, 7, 1, P.m);
+    R(-2, -20, 5, 2, P.l); R(-1, -21, 3, 1, P.l);
+    R(-6, -16, 2, 7, P.m); R(5, -16, 2, 7, P.m); R(-6, -10, 2, 1, P.b); R(5, -10, 2, 1, P.b);
+    R(-2, -15, 1, 1, P.l); R(2, -14, 1, 1, P.l);
+    R(-3, -18, 2, 1, P.bow); R(2, -18, 2, 1, P.bow); R(-1, -18, 3, 1, P.bowL);
+    hy = -24;
   } else if (o.pose === 'sit'){
     // sentadita, muy atenta: la colita barre el piso y de vez en cuando ladea la cabeza
     const wag = o.wag ? (Math.sin(C * 14) > 0 ? -1 : 0) : 0, ear = Math.sin(C * 1.3 + (o.ph || 0)) > .85 ? -1 : 0;
@@ -3510,6 +3515,76 @@ function medalDogs(cx, cy, r, e, C){
     heartSprite(cx - 3 + Math.sin(k * 6 + i * 2) * 3 * u, yb - 24 * s - k * 12 * u, Math.sin(k * Math.PI));
   }
 }
+// Final del capítulo II: Renatita, asomada a la ventana, mira las dos estrellas fugaces que bajan del cielo
+function medalWindow(cx, cy, r, e, C){
+  const u = r / 40;
+  // la pared tibia de la sala
+  const gw = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+  gw.addColorStop(0, '#4a2434'); gw.addColorStop(.6, '#6e3a44'); gw.addColorStop(1, '#8a5048');
+  ctx.fillStyle = gw; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  glow(cx, cy + r * .8, r * .7, '#ffcf8a', .14);
+  // la ventana: cielo de noche, estrellas, colinas nevadas y dos estrellas fugaces
+  const x0 = cx - 21 * u, x1 = cx + 21 * u, y0 = cy - 27 * u, y1 = cy + 12 * u, hz = y1 - 5 * u;
+  const gs = ctx.createLinearGradient(0, y0, 0, hz);
+  gs.addColorStop(0, '#0a1038'); gs.addColorStop(.7, '#26347a'); gs.addColorStop(1, '#6a5aa0');
+  ctx.fillStyle = gs; ctx.fillRect(x0, y0, x1 - x0, hz - y0);
+  for (const st of MED_STARS){
+    const x = cx + st.u * 20 * u, y = y0 + 2 * u - st.v * 26 * u, v = Math.sin(C * st.sp + st.ph);
+    if (y > hz - 3 || v < 0) continue;
+    ctx.fillStyle = v > .8 ? '#ffffff' : '#d8cfff'; ctx.fillRect(Math.round(x * R) / R, Math.round(y * R) / R, v > .92 ? 1 : HP, v > .92 ? 1 : HP);
+  }
+  for (const [ph, sx, side] of [[0, -.8, 1], [1.6, .75, -1]]){
+    const k = (e * .3 + ph * .3) % 1;
+    if (k > .7) continue;
+    const t = k / .7, ax = cx + sx * 20 * u, ay = y0 + 2 * u, bx = cx + side * -3 * u, by = hz - 2 * u;
+    for (let i = 14; i >= 0; i--){
+      const tt = Math.max(0, t - i * .02), x = lerp(ax, bx, tt), y = lerp(ay, by, tt * tt);
+      ctx.globalAlpha = (1 - i / 14) * (1 - seg(t, .85, 1));
+      ctx.fillStyle = i < 3 ? '#ffffff' : i < 8 ? '#fff0b4' : '#ffc46a';
+      const sz = i < 2 ? 1.5 : i < 8 ? 1 : HP; ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    }
+    ctx.globalAlpha = 1;
+    glow(lerp(ax, bx, t), lerp(ay, by, t * t), 5, '#fff0c0', .5 * (1 - seg(t, .85, 1)));
+  }
+  ctx.fillStyle = '#c8cce8'; ctx.fillRect(x0, hz, x1 - x0, y1 - hz);
+  for (const [ox, w, c] of [[-.55, .7, '#dfe2f4'], [.5, .6, '#d6daf0'], [0, 1.1, '#eef0fa']]){
+    ctx.fillStyle = c;
+    for (let y = 0; y < y1 - hz; y += HP){ const hw = Math.min(21 * u, w * 21 * u * Math.sqrt(clamp01(y / (5 * u)))); ctx.fillRect(Math.max(x0, cx + ox * 21 * u - hw), hz - 2 * u + y, Math.min(x1, cx + ox * 21 * u + hw) - Math.max(x0, cx + ox * 21 * u - hw), HP); }
+  }
+  for (const [px, ph] of [[-.8, 7], [-.62, 5], [.7, 6]]){
+    const bx = cx + px * 21 * u, by = hz + 1 * u, h = ph * u;
+    for (let j = 0; j < h; j += HP){ const w = (j / h) * h * .42; ctx.fillStyle = j % 3 < 1 ? '#f4f6ff' : '#2a5a48'; ctx.fillRect(bx - w, by - h + j, w * 2, HP); }
+  }
+  // un reflejo suave en el vidrio
+  ctx.globalAlpha = .08; ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 6 * u; i += HP) ctx.fillRect(x0 + 4 * u + i, y0 + 14 * u - i, 2 * u, HP);
+  ctx.globalAlpha = 1;
+  // el marco de madera, con su cruz
+  ctx.fillStyle = '#5a3424'; ctx.fillRect(x0 - 2.5 * u, y0 - 2.5 * u, x1 - x0 + 5 * u, 2.5 * u); ctx.fillRect(x0 - 2.5 * u, y0, 2.5 * u, y1 - y0); ctx.fillRect(x1, y0, 2.5 * u, y1 - y0);
+  ctx.fillStyle = '#c8945e'; ctx.fillRect(x0 - 2 * u, y0 - 2 * u, x1 - x0 + 4 * u, 1.4 * u); ctx.fillRect(x0 - 2 * u, y0, 1.4 * u, y1 - y0); ctx.fillRect(x1 + .6 * u, y0, 1.4 * u, y1 - y0);
+  ctx.fillStyle = '#b07c4a'; ctx.fillRect(cx - .7 * u, y0, 1.4 * u, y1 - y0); ctx.fillRect(x0, cy - 9 * u, x1 - x0, 1.4 * u);
+  // las cortinas rojas, recogidas a los lados
+  for (const sd of [-1, 1]){
+    for (let y = y0 - 4 * u; y < y1 + 3 * u; y += HP){
+      const t = (y - y0) / (y1 - y0), tie = Math.abs(t - .55) < .04;
+      const w = (t < .55 ? lerp(9, 3.2, t / .55) : lerp(3.2, 7, (t - .55) / .45)) * u, xo = sd < 0 ? x0 - 3 * u : x1 + 3 * u;
+      ctx.fillStyle = tie ? '#f2c46a' : (Math.floor((y - y0) / (2 * u)) % 2 ? '#a8283a' : '#c0364a');
+      ctx.fillRect(sd < 0 ? xo - 1 * u : xo - w + 1 * u, y, w, HP);
+      ctx.fillStyle = '#7a1a2a'; ctx.fillRect(sd < 0 ? xo - 1 * u + w - HP : xo - w + 1 * u, y, HP, HP);
+    }
+  }
+  ctx.fillStyle = '#7a1a2a'; ctx.fillRect(x0 - 14 * u, y0 - 5 * u, x1 - x0 + 28 * u, 1.2 * u); ctx.fillStyle = '#f2c46a'; ctx.fillRect(x0 - 15 * u, y0 - 5.4 * u, 2 * u, 2 * u); ctx.fillRect(x1 + 13 * u, y0 - 5.4 * u, 2 * u, 2 * u);
+  // el alféizar, y Renatita sentada en él, de espaldas, mirando el cielo
+  ctx.fillStyle = '#d8b088'; ctx.fillRect(x0 - 5 * u, y1, x1 - x0 + 10 * u, 2.2 * u);
+  ctx.fillStyle = '#9a6a44'; ctx.fillRect(x0 - 5 * u, y1 + 2.2 * u, x1 - x0 + 10 * u, 1.4 * u);
+  ctx.fillStyle = '#fff0d8'; ctx.fillRect(x0 - 5 * u, y1, x1 - x0 + 10 * u, HP);
+  ctx.globalAlpha = .3; ctx.fillStyle = '#2a0a12'; ctx.fillRect(cx - 6, y1 + HP, 12, 1); ctx.globalAlpha = 1;
+  osita(cx + 1, y1 + 1, {pose: 'sitBack', pal: RP, noHalo: true, wag: true}, C);
+  // una velita en el alféizar
+  const vx = x1 + 1 * u, fl = .85 + .15 * Math.sin(C * 9) * Math.sin(C * 5.3);
+  ctx.fillStyle = '#f6eede'; ctx.fillRect(vx - 1, y1 - 4, 2, 4);
+  glow(vx, y1 - 5.5, 6 * fl, '#ffc46a', .45); ctx.fillStyle = '#ffd98a'; ctx.fillRect(vx - .5, y1 - 6, 1, 1.5); ctx.fillStyle = '#fff6d8'; ctx.fillRect(vx - .5, y1 - 5.5, HP, HP);
+}
 function medalHome(cx, cy, r, e, C, dogs){
   const hz = cy + r * .3, u = r / 40;
   const g = ctx.createLinearGradient(0, cy - r, 0, hz);
@@ -3590,7 +3665,7 @@ function medallion(m, k, e, C, ch){
   glow(cx, cy, r * 1.35, '#ffcf8a', .16);
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2); ctx.clip();
-  if (ch >= 2) medalHome(cx, cy, r, e, C, ch === 3); else {
+  if (ch === 2) medalWindow(cx, cy, r, e, C); else if (ch >= 2) medalHome(cx, cy, r, e, C, ch === 3); else {
   // cielo: noche arriba, el resplandor del cielo abajo
   const g = ctx.createLinearGradient(0, cy - r, 0, hz);
   g.addColorStop(0, '#141c4e'); g.addColorStop(.6, '#3e5aa8'); g.addColorStop(.9, '#c8a8d8'); g.addColorStop(1, '#ffe0c0');
@@ -3780,6 +3855,153 @@ function homeCast(T, C, s){
       drawTinted(() => { ctx.globalAlpha = p.a; osita(p.x, p.y, {pose: 'stand', dir: -1, happy: true, wag: p.tint >= 1}, C); ctx.globalAlpha = 1; }, p.tint, '#fff6e0');
     }
   }
+}
+
+/* ───────────── Capítulo III: la noche, el taxi vuelve a la mansión del cielo ───────────── */
+// El taxi visto desde atrás: la cola redondeada, las calaveras rojas y, por la luneta, las nucas de todos
+function taxiBackM(V, o, C){
+  const tread = Math.floor(C * 14) % 3;
+  for (const s of [-1, 1]){
+    V.rect(s > 0 ? 18 : -23, -7, 5, 7, TX.t);
+    for (let r = -6; r < 0; r++) if (((r - tread) % 3 + 3) % 3 === 0) V.rect(s > 0 ? 19 : -22, r, 3, 1, '#3e3450');
+  }
+  V.poly([[-27, -7], [-27.6, -15], [-26, -21.5], [-21, -22], [-17, -19.5], [17, -19.5], [21, -22], [26, -21.5], [27.6, -15], [27, -7]], TX.y);
+  V.op('source-atop'); V.rect(-29, -22.2, 58, 1.6, TX.yl); V.rect(-29, -10, 58, 3, TX.yd); V.op('source-over');
+  for (const s of [-1, 1]){
+    V.ell(s * 22.5, -15.6, 2.8, 3.6, TX.ch); V.ell(s * 22.5, -15.6, 1.8, 2.6, '#ff3a4a'); V.rect(s * 22.5 - 1, -17.5, 1, 1, '#ffc0c0');
+    V.rect(s > 0 ? 20 : -23, -11.5, 3, 1, '#ffb84a');
+  }
+  // tapa del maletero con su manija, paragolpes, patente y el caño de escape
+  V.rect(-16, -18.6, 32, 1, TX.yd); V.rect(-3, -15.4, 6, 1.4, TX.ch); V.rect(-13, -12.6, 26, 1, TX.yk);
+  V.rect(-29.5, -8.5, 59, 3, TX.ch); V.rect(-29.5, -8.5, 59, 1, '#ffffff'); V.rect(-29.5, -6.5, 59, 1, TX.chd);
+  V.rect(-5, -12, 10, 3, '#f4f0e0'); V.rect(-4, -11, 8, 1, '#7a7a90');
+  V.rect(-19, -5.5, 3, 1.5, TX.chd);
+  // cabina y luneta: el taxista con su boina, la Osita con su moño y don Nacho con su pelo blanco
+  V.poly([[-20, -19.5], [-16.6, -31], [-13, -33.2], [13, -33.2], [16.6, -31], [20, -19.5]], TX.y);
+  V.rect(-12, -33.2, 24, 1, TX.yh);
+  V.poly([[-17.4, -20.6], [-14.6, -30], [14.6, -30], [17.4, -20.6]], TX.ch);
+  V.poly([[-16.4, -21.4], [-13.8, -29.2], [13.8, -29.2], [16.4, -21.4]], TX.g);
+  V.rect(-11, -28, 6, 1, TX.beret); V.rect(-12, -27, 8, 1, TX.beret); V.rect(-11, -26, 6, 3, '#3a2418'); V.rect(-10, -23, 4, 1, NP.skin); V.rect(-12, -22, 8, 1, '#f4f0ff');
+  V.rect(0, -26, 4, 4, OP.b); V.rect(0.5, -28, 3, 2, OP.b); V.rect(-.5, -25, 1, 3, OP.m); V.rect(3.5, -25, 1, 3, OP.m); V.rect(1, -29, 2, 1, OP.bow);
+  V.rect(5, -28, 7, 2, NP.hair); V.rect(5, -26, 7, 3, NP.hair); V.rect(6, -28.5, 5, 1, NP.hairL); V.rect(6, -23, 5, 1, NP.skin); V.rect(5, -22, 7, 1, NPN.sw);
+  V.rect(12.5, -29, 1, 2, TX.gl); V.rect(-14, -28, 2, 1, TX.gl);
+  V.rect(-16, -20.3, 32, 1, TX.yd);
+  V.rect(-22.5, -23, 2, 2, TX.ch); V.rect(20.5, -23, 2, 2, TX.ch);
+  // la parrilla del techo con el letrero y la maleta de don Nacho
+  V.rect(-14, -35, 28, 1, '#d8d8e4'); V.rect(-13, -34, 1, 1, TX.chd); V.rect(12, -34, 1, 1, TX.chd);
+  V.rect(-7, -40, 15, 5, TX.sign); V.rect(-7, -40, 15, 1, '#fffbe0'); V.rect(-7, -36, 15, 1, TX.signd);
+  V.rect(8, -38, 6, 3, BAG.b); V.rect(8, -37, 6, 1, BAG.s);
+  V.op('destination-over'); taxiWingM(V, -19, -26, -1, o.flap || 0); taxiWingM(V, 19, -26, 1, o.flap || 0); V.op('source-over');
+}
+function taxiBack(cx, y, C){
+  const X = Math.round(cx), Y = Math.round(y), flap = Math.sin(C * 16) > 0 ? -1 : 0;
+  polish(() => { taxiBackM(pen((w, v) => [X + w, Y + v]), {flap}, C); }, cx, y, 80, 64, 40, 56, OUT);
+  taxiSign(X - 6, Y - 39);
+}
+const TAXI_B = document.createElement('canvas'); TAXI_B.width = 80 * R; TAXI_B.height = 64 * R;
+const TAXI_BX = TAXI_B.getContext('2d');
+function taxiBackSprite(C){
+  TAXI_BX.setTransform(R, 0, 0, R, 0, 0); TAXI_BX.clearRect(0, 0, 80, 64); TAXI_BX.imageSmoothingEnabled = false;
+  withCtx(TAXI_BX, () => taxiBack(40, 56, C));
+  return TAXI_B;
+}
+// De noche, igual que en el capítulo I pero al revés: la cámara va detrás del taxi por el camino de nubes,
+// después se detiene y el taxi sigue solo, achicándose, hasta la mansión que brilla allá lejos.
+function drawNight3(T, C){
+  const t = T - TAXI3[0];
+  const f = 100, cy = HY, RW = 46, FOGC = [70, 62, 128], FAR = 7000;
+  const pitch = .42, cs = Math.cos(pitch), sn = Math.sin(pitch);
+  const ty0 = 272, ts0 = .5, D0 = f / ts0, V0 = (cy - ty0) / f * D0;
+  const zt = D0 * cs + V0 * sn, h = D0 * sn - V0 * cs;
+  const SP = 80, t1 = 4.2, dd = 2.2;
+  const gC = t < t1 ? t : t < t1 + dd ? t1 + (t - t1) - (t - t1) ** 2 / (2 * dd) : t1 + dd / 2;
+  const sT = SP * t + 11 * Math.max(0, t - t1) ** 2, aim = SP * gC, sC = aim - zt, camX = roadX(aim);
+  const fogAt = d => clamp01(Math.pow(d / FAR, .55));
+  const proj = (s, off) => { const Z = s - sC, D = Z * cs + h * sn, V = -h * cs + Z * sn; return {D, sc: f / D, x: 90 + (roadX(s) - camX + off) * f / D, y: cy - f * V / D}; };
+  const rowZ = y => { const a = (cy - y) / f, den = sn - a * cs; return den > 1e-4 ? h * (cs + a * sn) / den : Infinity; };
+  const hy = cy - f * Math.tan(pitch);
+  // el cielo de noche, con la luna, las estrellas y una estrella fugaz
+  const gs = ctx.createLinearGradient(0, Y0, 0, hy);
+  gs.addColorStop(0, '#04061a'); gs.addColorStop(.6, '#121640'); gs.addColorStop(1, '#3e3478');
+  ctx.fillStyle = gs; ctx.fillRect(X0, Y0, W, hy - Y0 + 1);
+  twinkle(STARS_S.filter(st => st.y < hy - 14), C);
+  glow(142, Y0 + 70, 22, '#c8c0ff', .16); disc(142, Y0 + 70, 8, '#fff6dc'); disc(145, Y0 + 68, 7, '#0a0e2c');
+  { const q = seg(t, 6.0, 6.8); if (q > 0 && q < 1){ const sx = lerp(40, 110, q), sy = lerp(Y0 + 40, Y0 + 66, q);
+    for (let i = 0; i < 12; i++){ ctx.globalAlpha = (1 - i / 12) * Math.sin(q * Math.PI); ctx.fillStyle = '#fff6d8'; ctx.fillRect(Math.round(sx - i * 2.2), Math.round(sy - i * .7), 1, 1); }
+    ctx.globalAlpha = 1; } }
+  // la mansión, chiquitita y muy lejos, con sus ventanas encendidas
+  const msc = .16, mw = Math.round(MW * msc), mh = Math.round(MH * msc), mx = 90 + (roadX(aim + 9000) - camX) * .004;
+  bloom(mx, hy - mh * .4, 46, .3, .14);
+  ctx.globalAlpha = .85; ctx.drawImage(MANSION, Math.round(mx - mw / 2), Math.round(hy + 2 - mh), mw, mh); ctx.globalAlpha = 1;
+  glow(mx, hy - mh * .45, 8 + Math.sin(C * 2), '#ffd98a', .4);
+  for (let i = 0; i < 26; i++){ const x = X0 + ((i * 47.3) % (W + 40)) - 20, w = 12 + (i * 13 % 7) * 3; if (Math.abs(x - mx) < w / 2 + 8) continue; drawPuff(x, hy + 2, w, .25); }
+  // el mar de nubes y la cinta del camino, fila por fila (se mueve: el taxi avanza)
+  const rq = v => Math.round(v * R) / R;
+  const zTaxi = sT - sC;
+  for (let y = Math.max(Y0, Math.floor(hy) + 1); y < Y1; y += HP){
+    const Z = rowZ(y);
+    if (!isFinite(Z)) continue;
+    const D = Z * cs + h * sn, s = sC + Z, sc = f / D, fog = fogAt(D), d = y - hy;
+    let g = mix(mix([60, 54, 120], [26, 24, 62], clamp01(d / 200)), FOGC, fog);
+    g = addGlow(g, [70, 50, 30], Math.max(0, 1 - d / 40) * .45);
+    ctx.fillStyle = rgb(g); ctx.fillRect(X0, y, W, HP);
+    const cx = 90 + (roadX(s) - camX) * sc, hw = Math.max(.6, RW * sc);
+    let c = Math.floor(s / 22) % 2 ? [150, 144, 210] : [130, 124, 196];
+    // los faros del taxi alumbran el camino que tiene por delante
+    const lit = Z > zTaxi - 4 ? Math.max(0, 1 - (Z - zTaxi) / 220) : 0;
+    c = mix(c, [255, 240, 200], lit * .55);
+    c = mix(c, FOGC, fog * .8);
+    ctx.fillStyle = rgb(c); ctx.fillRect(rq(cx - hw), y, Math.max(HP, rq(hw * 2)), HP);
+    if (hw > .8){
+      const e = Math.max(HP, rq(hw * .08));
+      ctx.fillStyle = rgb(mix([242, 196, 106], FOGC, fog * .7)); ctx.fillRect(rq(cx - hw), y, e, HP); ctx.fillRect(rq(cx + hw) - e, y, e, HP);
+      if (hw > 4 && Math.floor(s / 40) % 2){ ctx.fillStyle = rgb(mix([255, 226, 160], FOGC, fog)); ctx.fillRect(rq(cx), y, Math.max(HP, rq(hw * .03)), HP); }
+    }
+  }
+  const gH = ctx.createLinearGradient(0, hy - 8, 0, hy + 12);
+  gH.addColorStop(0, 'rgba(120,108,190,0)'); gH.addColorStop(.42, 'rgba(120,108,190,.55)'); gH.addColorStop(1, 'rgba(120,108,190,0)');
+  ctx.fillStyle = gH; ctx.fillRect(X0, Math.round(hy - 8), W, 20);
+  // el taxi, de espaldas, con sus luces rojas
+  const drawTaxi = () => {
+    const P = proj(sT, 0), ts = P.sc, bob = Math.sin(C * 9) > .7 ? -Math.max(HP, ts) : 0;
+    if (P.D < 8) return;
+    ctx.globalAlpha = .35; ctx.fillStyle = '#0a0a24'; ctx.fillRect(P.x - 27 * ts, P.y, 54 * ts, Math.max(HP, 2 * ts)); ctx.globalAlpha = 1;
+    glow(P.x, P.y - 4 * ts, Math.max(4, 40 * ts), '#fff0c8', .1);
+    ctx.imageSmoothingEnabled = ts < .8;
+    ctx.drawImage(taxiBackSprite(C), P.x - 40 * ts, P.y - 56 * ts + bob, 80 * ts, 64 * ts);
+    ctx.imageSmoothingEnabled = false;
+    for (const sx of [-22.5, 22.5]) glow(P.x + sx * ts, P.y - 15.6 * ts, Math.max(1.2, 6 * ts), '#ff4a5a', .45);
+    glow(P.x, P.y - 26 * ts, Math.max(2, 14 * ts), '#fff4dc', .15);
+    if (rand() < .7) PS.push({type: 'dot', x: P.x + (rand() - .5) * 50 * ts, y: P.y, vx: (rand() - .5) * 20 * ts, vy: (6 + rand() * 10) * ts, g: 0, drag: 1, age: 0, life: 1.0, c: '#d8d0ff'});
+  };
+  // de lejos hacia cerca: nubes a los lados y faroles dorados; el taxi va entre ellos, en su lugar
+  const step = 70, zMin = rowZ(Y1 + 60), s0 = Math.ceil((sC + (isFinite(zMin) ? zMin : 0)) / step) * step;
+  let taxiDone = false;
+  for (let s = s0 + step * 200; s >= s0; s -= step){
+    if (!taxiDone && s < sT){ drawTaxi(); taxiDone = true; }
+    const i = Math.round(s / step), base = proj(s, 0);
+    if (base.D < 8 || base.y > Y1 + 80) continue;
+    const fog = fogAt(base.D), a = 1 - fog * .9;
+    if (i % 2 === 0) for (const side of [-1, 1]){
+      const big = (i / 2 + (side > 0 ? 1 : 0)) % 3 === 0, off = side * (RW + (big ? 80 : 40) + 22 * Math.sin(i * 2.3 + side));
+      const P = proj(s, off), w = (big ? 130 : 64) * P.sc;
+      drawPuff(P.x, P.y + w * .1, w, a * .32);
+      if (i % 4 === 0){ const Q = proj(s, side * (RW + 200 + 120 * Math.sin(i * 1.7))); drawPuff(Q.x, Q.y, (110 + 60 * Math.sin(i)) * Q.sc, a * .28); }
+    }
+    if (i % 3 === 0) for (const side of [-1, 1]){
+      const P = proj(s, side * (RW + 7)), ph = 30 * P.sc * (.3 + .7 * cs);
+      if (ph < .8){ ctx.globalAlpha = a; ctx.fillStyle = '#ffe8a8'; ctx.fillRect(Math.round(P.x), Math.round(P.y - 1), 1, 1); ctx.globalAlpha = 1; continue; }
+      ctx.globalAlpha = a; ctx.fillStyle = '#8a6a3e'; ctx.fillRect(Math.round(P.x), Math.round(P.y - ph), Math.max(1, Math.round(1.6 * P.sc)), Math.round(ph));
+      ctx.globalAlpha = 1;
+      const fl = .8 + .2 * Math.sin(C * 6 + i);
+      glow(P.x, P.y - ph, Math.max(2, 12 * P.sc), '#ffd98a', .6 * a * fl);
+      disc(P.x, P.y - ph, Math.max(.6, 2.6 * P.sc), '#fff4c8');
+    }
+  }
+  if (!taxiDone) drawTaxi();
+  // la luz del corazón se va apagando y aparece la noche
+  const fw = 1 - smooth(seg(T, TAXI3[0], TAXI3[0] + 2.4));
+  if (fw > 0){ ctx.globalAlpha = fw; ctx.fillStyle = '#fffdf4'; ctx.fillRect(X0, Y0, W, H); ctx.globalAlpha = 1; }
 }
 
 /* ───────────── Capítulo III: el reencuentro ───────────── */
@@ -4113,6 +4335,7 @@ function drawCut(c, T, C){
 }
 
 function drawHome3(T, C){
+  if (T >= TAXI3[0]) return drawNight3(T, C);
   homeRoom(T, C);
   const B12 = MID + 12 * BELL;           // termina la última campanada
   // la estrella del arbolito destella con cada campanada
@@ -4184,7 +4407,7 @@ function drawHome3(T, C){
   if (shh) arms = 'shh';
   else if (kneel && inR(T, KNEEL + .5, L3G.te + .4)) arms = 'pet';
   else if (hug > .3 || cozy > .3) arms = 'hug';
-  else if (inR(T, L5A.ts - .2, GIFT_OPEN)) arms = 'carry';
+  else if (inR(T, GIFT_OPEN - .6, GIFT_OPEN + .3)) arms = 'reach';
   else if (inR(T, GV_R[0] - .3, GV_R[0] + .4) || inR(T, L5D.ts - .2, HANG[0]) || inR(T, GV_L[0] - .3, GV_L[0] + .4) || inR(T, GV_N[0] - .3, GV_N[0] + .4) || inR(T, SCARF[0] - .3, SCARF[0] + .3)) arms = 'reach';
   else if (inArms) arms = 'carry';
   else if (inR(T, HANG[0], HANG[1]) || party || (T >= GLOW3[0] && !inArms) || inR(T, GATHER[1] - .8, GATHER[1])) arms = 'up';
@@ -4250,14 +4473,21 @@ function drawHome3(T, C){
   }, tint, '#fff6e0')]);
   list.push([r.y + .2, () => osita(r.x, Math.round(r.y) - rn.hop, rn, C)]);
   // la maleta de don Nacho, que dejó en el piso al llegar
-  if (T < BAGFLY[0]) list.push([BAG3[1], () => drawBag(BAG3[0], BAG3[1], 0)]);
+  if (T < BAGIN[0]) list.push([BAG3[1], () => drawBag(BAG3[0], BAG3[1], 0)]);
+  else if (inR(T, BAGIN[1], BAGFLY[0])) list.push([GBAG[1], () => drawBag(GBAG[0], GBAG[1], smooth(seg(T, GIFT_OPEN - .5, GIFT_OPEN)) * (1 - smooth(seg(T, NAR0, NAR0 + .5))))]);
   // el huesito de Renatita, en el piso frente a ella
   if (inR(T, GV_N[1], MONT[0])) list.push([306, () => drawItem('bone', RNX3 + 12, 307)]);
   list.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
 
   // ── Los regalitos: la cajita, lo que sale de ella y su vuelo hasta cada uno
-  const hx = n.x + dirN * 8, hy = n.y - 15;
-  if (inR(T, L5A.ts - .2, GIFT_OPEN)) drawItem('gift', hx, hy);
+  // los regalos salen de la maleta abierta
+  const hx = GBAG[0], hy = GBAG[1] - 10;
+  if (inR(T, BAGIN[0], BAGIN[1])){
+    const k = eIOS(seg(T, BAGIN[0], BAGIN[1])), x = lerp(BAG3[0], GBAG[0], k), y = lerp(BAG3[1], GBAG[1], k) - Math.sin(k * Math.PI) * 20;
+    glow(x, y - 3, 8, '#fff0b4', .4); drawBag(x, y, 0);
+    if (rand() < .5) PS.push({type: 'spark', x: x + (rand() - .5) * 8, y: y - 3, vx: 0, vy: -4, g: 0, drag: 1, age: 0, life: .7, c: '#fff0b4'});
+  }
+  if (inR(T, GIFT_OPEN - .3, NAR0)) glow(GBAG[0], GBAG[1] - 8, 9 + Math.sin(C * 3), '#fff0b4', .35);
   if (inR(T, GV_R[0], GV_R[1])) flyItem('star', [hx, hy - 2], [fx.rosa, FAMY - 11], seg(T, GV_R[0], GV_R[1]));
   if (inR(T, GV_L[0], GV_L[1])) flyItem('bread', [hx, hy - 2], [FAMX.leo, FAMY - 11], seg(T, GV_L[0], GV_L[1]), 20);
   if (inR(T, GV_N[0], GV_N[1])) flyItem('bone', [hx, hy - 2], [RNX3 + 12, 307], seg(T, GV_N[0], GV_N[1]), 26);
@@ -4269,7 +4499,7 @@ function drawHome3(T, C){
   }
   // la maleta vuela del piso a la mano de don Nacho
   if (inR(T, BAGFLY[0], BAGFLY[1])){
-    const k = eIOS(seg(T, BAGFLY[0], BAGFLY[1])), x = lerp(BAG3[0], n.x - 7, k), y = lerp(BAG3[1], n.y - 2, k) - Math.sin(k * Math.PI) * 16;
+    const k = eIOS(seg(T, BAGFLY[0], BAGFLY[1])), x = lerp(GBAG[0], n.x - 7, k), y = lerp(GBAG[1], n.y - 2, k) - Math.sin(k * Math.PI) * 16;
     glow(x, y - 3, 8, '#fff0b4', .4); drawBag(x, y, 0);
     if (rand() < .5) PS.push({type: 'spark', x: x + (rand() - .5) * 8, y: y - 3, vx: 0, vy: -4, g: 0, drag: 1, age: 0, life: .7, c: '#fff0b4'});
   }
@@ -4316,7 +4546,7 @@ function drawHome3(T, C){
     const f = 1 - smooth(seg(T, BOOM3 + .15, BOOM3 + 2.6));
     rays(BIG_C[0], BIG_C[1], 20, 220, .14 * f, C, '#fff4e0');
     bloom(BIG_C[0], BIG_C[1], 60 + 120 * seg(T, BOOM3, BOOM3 + 1), .9 * f, .4);
-    ctx.globalAlpha = Math.min(1, f * 1.1); ctx.fillStyle = '#fffdf4'; ctx.fillRect(X0, Y0, W, H); ctx.globalAlpha = 1;
+    ctx.globalAlpha = smooth(seg(T, BOOM3, BOOM3 + .6)); ctx.fillStyle = '#fffdf4'; ctx.fillRect(X0, Y0, W, H); ctx.globalAlpha = 1;
   }
 
   // ── Lluvia de destellos a la medianoche
@@ -4416,8 +4646,8 @@ function bell(freq, t, vol, dest){
 const Q = .615;
 const MEL = 'G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1,G4 1,E4 1,G4 1.5,F4 .5,D4 1,C4 6';
 const CHORDS = 'C C C C G G C C F F C C F F C C G G7 C C C G7 C C'.split(' ');
-const VOICE = {C: ['G3','C4','E4'], G: ['G3','B3','D4'], G7: ['F3','B3','D4'], F: ['F3','A3','C4']};
-const ROOT = {C: 'C3', G: 'G2', G7: 'G2', F: 'F2'};
+const VOICE = {C: ['G3','C4','E4'], G: ['G3','B3','D4'], G7: ['F3','B3','D4'], F: ['F3','A3','C4'], Am: ['A3','C4','E4'], Dm: ['F3','A3','D4'], Em: ['G3','B3','E4']};
+const ROOT = {C: 'C3', G: 'G2', G7: 'G2', F: 'F2', Am: 'A2', Dm: 'D3', Em: 'E3'};
 const parseMel = s => s.split(',').map(p => { const [n, b] = p.trim().split(' '); return [n, +b]; });
 const MUSIC = (() => {
   const ev = [], t0 = 1.0, mel = parseMel(MEL);
@@ -4457,7 +4687,18 @@ const MUSIC = (() => {
   // Capítulo III: acordes tibios toda la escena y una cajita de música traviesa mientras juegan
   { const seq = ['C', 'F', 'C', 'G7'], d = 2.6;
     const FW = L6A.ts - .8;   // desde la despedida suena «Noche de paz», lenta
-    for (let t = S5 + 1.2, i = 0; t < FW - 1.2; t += d, i++) ev.push({t, k: 'c', c: seq[i % 4], d});
+    for (let t = S5 + 1.2, i = 0; t < FW - 1.2; t += d, i++) if (t + d <= NAR0 + .3 || t >= MONT[0]) ev.push({t, k: 'c', c: seq[i % 4], d});
+    // mientras se cuentan las historias del cielo y de Renatita: un vals de cuna, tierno y distinto
+    { const beat = .55, bar = 3 * beat, a = NAR0 + .2, b = MONT[0] - .6;
+      const bars = [['C', 'E5 2,G5 1'], ['Am', 'A5 2,E5 1'], ['F', 'F5 1,A5 1,C6 1'], ['G', 'B5 2,G5 1'],
+                    ['C', 'C6 2,G5 1'], ['Am', 'A5 1,G5 1,E5 1'], ['Dm', 'F5 1,E5 1,D5 1'], ['G7', 'D5 2,G4 1'],
+                    ['C', 'E5 2,G5 1'], ['Am', 'C6 2,A5 1'], ['F', 'A5 1,G5 1,F5 1'], ['G', 'G5 2,D5 1'],
+                    ['F', 'F5 1,A5 1,C6 1'], ['Em', 'B5 2,G5 1'], ['Dm', 'F5 1,D5 1,B4 1'], ['C', 'C5 3']];
+      for (let t = a, i = 0; t + bar <= b; t += bar, i++){
+        const [c, m] = bars[i % bars.length];
+        ev.push({t, k: 'c', c, d: bar});
+        let tt = t; for (const [n, bb] of parseMel(m)){ ev.push({t: tt, k: 'm', f: NOTE(n), v: .09}); tt += bb * beat; }
+      } }
     'C5 E5 G5 E5 F5 A5 G5 E5 D5 F5 E5 C5 D5 G4 C5 C5'.split(' ').forEach((n, i) => ev.push({t: PLAY3[0] + i * .32, k: 'm', f: NOTE(n), v: .11}));
     // los cortos: la cajita de música vuelve a sonar, más largo y más alegre
     { const tune = 'C5 E5 G5 E5 F5 A5 G5 E5 D5 F5 E5 C5 D5 G4 C5 C5 E5 G5 C6 G5 A5 F5 G5 E5 F5 D5 E5 C5 D5 B4 C5 C5'.split(' ');
@@ -4467,6 +4708,8 @@ const MUSIC = (() => {
     const q3 = .84; let t = FW;
     for (const [n, b] of mel){ if (t < END3 - .6) ev.push({t, k: 'm', f: NOTE(n), v: .1}); t += b * q3; }
     CHORDS.forEach((c, i) => { const tt = FW + i * 3 * q3; if (tt < END3 - 1.5) ev.push({t: tt, k: 'c', c, d: Math.min(3 * q3, END3 - .5 - tt)}); });
+    // la noche: la frase final, lenta, mientras el taxi se aleja
+    closing(TAXI3[0] + .8, .12);
     closing(END3 + 1.4, .15);
   }
   return ev.sort((a, b) => a.t - b.t);
@@ -4840,7 +5083,7 @@ const CUES = [
   [L4K.te, () => { PS.push({type: 'heart', x: FAMX.leo, y: FAMY - 32, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxSoft(); }],
   [DOWN, () => { sfxWhoosh(); burst(FAMX.rosa - 8, 304, 8, {v: 12, life: .7, c: '#e8dcc8'}); }],
   [L4P.te, () => { PS.push({type: 'heart', x: FAMX.leo, y: FAMY - 32, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxSoft(); }],
-  [GIFT_OPEN, () => { burst(NX3 + 8, NY3 - 17, 22, {v: 26, life: 1.1, c: '#fff0b4'}); sfxSparkle(); sfxChime(); }],
+  [GIFT_OPEN, () => { burst(GBAG[0], GBAG[1] - 8, 22, {v: 26, life: 1.1, c: '#fff0b4'}); sfxSparkle(); sfxChime(); }],
   ...[GV_R, GV_L, GV_N].map(g => [g[0], () => sfxWhoosh()]),
   [GV_R[1], () => { burst(FAMX.rosa + 5, FAMY - 11, 14, {v: 16, life: .9}); sfxChime(); }],
   [GV_L[1], () => { burst(FAMX.leo, FAMY - 11, 14, {v: 16, life: .9}); sfxSparkle(); }],
@@ -4878,6 +5121,7 @@ const CUES = [
   }],
   [UPN[1], () => { sfxSparkle(); burst(PH_CX, PHN.y + 12, 26, {v: 30, life: 1.3}); }],
   [UPO[1], () => { sfxSparkle(); burst(PH_CX, PHO.y + 12, 22, {v: 26, life: 1.2}); }],
+  [TAXI3[0], () => { PS = []; }],
   [END3, () => { PS = []; }],
   [END3 + .8, () => endEl.classList.add('t0')],
   [END3 + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(26); }],
