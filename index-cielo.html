@@ -716,7 +716,7 @@ const HEARD = L3S.te + .9;                    // doña Rosa parece haber oído a
 // Escena 2: la familia abre los ojos y todos se abrazan
 const OPEN_R = HEARD + 1.8;
 d3t = OPEN_R + .7;
-const L4A = say3('rosa', '¿Nacho…? ¿Eres tú, mi amor?', .8);
+const L4A = say3('rosa', '¿Nacho…? ¿Eres tú, gordito?', .8);
 const OPEN_K = L4A.ts + .9, OPEN_L = L4A.ts + 1.5;
 const L4B = say3('nacho', 'Sí, gorda, soy yo… Te dije que volvería para Navidad.', .8);
 const L4C = say3('karen', '¡Papi! ¡Mi Osita! ¡No lo puedo creer!', .5);
@@ -758,7 +758,7 @@ const DOWN = L4M.ts + .4;          // Renatita se pone celosa y Martinita baja d
 const L4N = say3('karen', '¡Ja, ja! Mira, mami: la Renacuaja ya se puso celosa.', 1.2);
 const L4O = say3('nacho', '¿Y tú qué, Leopoldo? ¿Me estás cuidando bien a mi familia?', 1.0);
 const L4P = say3('leo', '¡Con todo mi corazón, papi suegro!', 1.4); L4P.heart = L4P.te;
-const L4Q = say3('rosa', 'Cuéntanos, mi amor… ¿Cómo están allá arriba?', 1.0);
+const L4Q = say3('rosa', 'Cuéntanos, gordito… ¿Cómo están allá arriba?', 1.0);
 const L4R = say3('nacho', 'Tranquilos, mis amores: la Osita y yo estamos muy bien, sanitos y felices.', 1.0);
 const L4S = say3('nacho', 'Allá no hay dolor ni frío… Lo único que nos falta son ustedes.', 1.0);
 const L4T = say3('karen', 'Saber eso me deja el corazón en paz, papi.', 2.0); L4T.heart = L4T.te;
@@ -863,10 +863,11 @@ const BIG_C = [90, 204];             // dónde se forma el corazón grande
 const TAXI3 = [BOOM3 + .9, BOOM3 + 12.4];   // de la luz sale la noche: el taxi vuelve a la mansión del cielo, allá lejos
 const END3 = TAXI3[1];
 // dónde quedan: don Nacho junto a doña Rosa, Renatita junto a Leo; el corazón en el árbol
-const NX3 = 64, NY3 = 300, RNX3 = 130, OSX3 = 107, TREE_SPOT = [143, 186];
+const NX3 = 64, NY3 = 300, RNX3 = 129, OSX3 = 111, TREE_SPOT = [143, 186];
 const BONE3 = [RNX3 - 7, 309];   // el huesito, en el piso frente a las patitas de Renatita
 // dónde está cada uno en la sala
 const FAMX = {rosa: 52, karen: 78, leo: 104}, FAMY = 298, RNX = 25;
+const LEOX3 = FAMX.leo - 10;   // después del abrazo Leo se queda más cerca de Karen
 const N_FROM = [90, 144], N_TO = [152, 298], O_FROM = [90, 181], O_TO = [129, 300];
 
 // Fundidos a negro: [empieza a oscurecer, negro total, vuelve la imagen]
@@ -2460,7 +2461,7 @@ function person1x(who, x, y, o, C){
   R(-4, hy, 9, 8, K.skin); R(-5, hy + 3, 1, 2, K.skin); R(5, hy + 3, 1, 2, K.skin);
   if (o.laugh && !o.shut){ R(-3, hy + 4, 1, 1, K.eye); R(-2, hy + 3, 1, 1, K.eye); R(-1, hy + 4, 1, 1, K.eye); R(1, hy + 4, 1, 1, K.eye); R(2, hy + 3, 1, 1, K.eye); R(3, hy + 4, 1, 1, K.eye); }
   else if (shut){ R(-3, hy + 4, 2, 1, K.eye); R(2, hy + 4, 2, 1, K.eye); }
-  else { R(-2, hy + 3, 1, 2, K.eye); R(2, hy + 3, 1, 2, K.eye); }
+  else { const lk = o.look || 0; R(-2 + lk, hy + 3, 1, 2, K.eye); R(2 + lk, hy + 3, 1, 2, K.eye); }   // o.look: hacia dónde miran
   R(0, hy + 5, 1, 1, K.skinD);
   if (who === 'leo'){ R(-3, hy + 1, 2, 1, K.brow); R(2, hy + 1, 2, 1, K.brow); }   // cejas suaves, separadas de los ojos
   else { R(-3, hy + 5, 1, 1, K.blush); R(3, hy + 5, 1, 1, K.blush); }
@@ -4418,11 +4419,13 @@ function drawHome3(T, C){
   const kiss = kissW === 'leo';
   const hug = smooth(seg(T, HUG3[0], HUG3[0] + .8)) * (1 - smooth(seg(T, HUG3[1] - .6, HUG3[1])));
   if (hug > 0){ r.x = lerp(r.x, 97, hug); r.y = lerp(r.y, 306, hug); if (hug > .3) r.dir = -1; }
+  const rnBack = inR(T, HUG3[1] - .6, HUG3[1]);   // vuelve a su lugar después del abrazo…
+  if (T >= HUG3[1] && T < TURN3[0] && !r.moving) r.dir = -1;   // …y se queda mirando a don Nacho y doña Rosa
   const cozy = smooth(seg(T, NAR0, NAR0 + 1.2)) * (1 - smooth(seg(T, MONT[0] - 1, MONT[0])));   // juntitos mientras cuentan
   const gone = T >= UPN[0] + .3, ogone = T >= UPO[0] + .3;
 
   // ── Las perritas
-  const rn = {pal: RP, noHalo: true, dir: r.dir, pose: r.moving ? 'run' : 'stand', slow: !fast, wag: true, happy: T >= SNIFF[0] + 1.2, hop: 0};
+  const rn = {pal: RP, noHalo: true, dir: rnBack ? 1 : r.dir, pose: r.moving || rnBack ? 'run' : 'stand', slow: !fast, wag: true, happy: T >= SNIFF[0] + 1.2, hop: 0};
   const os = {dir: o.dir, pose: o.moving ? 'run' : 'stand', slow: !fast, wag: T >= APP[0], happy: T >= SNIFF[0] + 1.2, hop: 0};
   if (fast){
     if (r.moving) rn.hop = Math.round(Math.abs(Math.sin(C * 12)));
@@ -4484,7 +4487,7 @@ function drawHome3(T, C){
 
   // ── La familia: abre los ojos, se abraza, celebra y recibe sus regalitos
   const OPENS = {rosa: OPEN_R, karen: OPEN_K, leo: OPEN_L};
-  const fam = {}, fx = {rosa: FAMX.rosa + 5 * Math.max(hug, cozy), karen: FAMX.karen - 6 * hug, leo: FAMX.leo - 20 * hug};
+  const fam = {}, fx = {rosa: FAMX.rosa + 5 * Math.max(hug, cozy), karen: FAMX.karen - 6 * hug, leo: FAMX.leo - 20 * hug - 10 * smooth(seg(T, HUG3[1] - .6, HUG3[1]))};
   const hasStar = inR(T, GV_R[1], NAR0 + 1.5), hasBread = inR(T, GV_L[1], NAR0 + 1.5);
   for (const w of ['rosa', 'karen', 'leo']){
     const op = OPENS[w];
@@ -4494,6 +4497,8 @@ function drawHome3(T, C){
       laugh: kissW === w || (w === 'leo' && inR(T, L4P.ts, L4P.te + .4)) || (w === 'karen' && inR(T, L4N.ts, L4N.te + .4)) || (w === 'rosa' && talking(T, 'rosa') && T > NAR0) || party,
       open: party || (w === 'karen' && inR(T, L4C.ts, GATHER[1] - .4)) || (w === 'leo' && inR(T, L4D.ts, CATCH)) || (w === 'rosa' && inR(T, L4B.ts, GATHER[1] - .6))};
     if (party) fam[w].hop = Math.round(Math.abs(Math.sin(C * 8 + FAM[w].ph)) * 2);
+    // Karen y Leo, a la derecha de don Nacho, lo miran a él
+    if (w !== 'rosa' && inR(T, HUG3[1], TURN3[0]) && kissW !== w) fam[w].look = -1;
     if (w === 'karen' && inR(T, L4C.ts, L4C.te)) fam[w].hop = Math.round(Math.abs(Math.sin(C * 9)) * 2);
     if (kissW === w) fam[w].hop = Math.round(Math.abs(Math.sin(C * 10)) * 1.4);
     if (w === 'leo' && hasBread && !held) fam[w].hop = inR(T, L5H.ts, L5H.te) ? Math.round(Math.abs(Math.sin(C * 8))) : 0;
@@ -4527,7 +4532,7 @@ function drawHome3(T, C){
     if (w === 'rosa' && hasStar){ glow(fx.rosa + .5, FAMY - 11 - h, 6 + Math.sin(C * 3), '#fff0b4', .5); drawItem('star', fx.rosa + .5, FAMY - 11 - h); holdArms('rosa', fx.rosa, FAMY - h); }
   }]);
   // el pan de Leo va delante de Martinita, que está sentada a sus pies, para que se vea en sus manos
-  if (hasBread && holder !== 'leo') list.push([320, () => { const h = fam.leo.hop; drawItem('bread', FAMX.leo, FAMY - 11 - h); holdArms('leo', FAMX.leo, FAMY - h); }]);
+  if (hasBread && holder !== 'leo') list.push([320, () => { const h = fam.leo.hop; drawItem('bread', LEOX3, FAMY - 11 - h); holdArms('leo', LEOX3, FAMY - h); }]);
   if (!gone) list.push([n.y, () => drawTinted(() => nacho(n.x, Math.round(n.y), nc, C), tint, '#fff6e0')]);
   for (const [J, a, b] of [[TO_K, 'leo', 'karen'], [TO_R, 'karen', 'rosa']]) if (inR(T, J[0], J[1])){
     const k = eIOS(seg(T, J[0], J[1])), d = Math.sign(fx[b] - fx[a]);
@@ -4554,7 +4559,7 @@ function drawHome3(T, C){
   }
   if (inR(T, GIFT_OPEN - .3, NAR0)) glow(GBAG[0], GBAG[1] - 8, 9 + Math.sin(C * 3), '#fff0b4', .35);
   if (inR(T, GV_R[0], GV_R[1])) flyItem('star', [hx, hy - 2], [fx.rosa, FAMY - 11], seg(T, GV_R[0], GV_R[1]));
-  if (inR(T, GV_L[0], GV_L[1])) flyItem('bread', [hx, hy - 2], [FAMX.leo, FAMY - 11], seg(T, GV_L[0], GV_L[1]), 20);
+  if (inR(T, GV_L[0], GV_L[1])) flyItem('bread', [hx, hy - 2], [LEOX3, FAMY - 11], seg(T, GV_L[0], GV_L[1]), 20);
   if (inR(T, GV_N[0], GV_N[1])) flyItem('bone', [hx, hy - 2], BONE3, seg(T, GV_N[0], GV_N[1]), 26);
   if (inR(T, L5D.ts, HANG[0])) goldHeart(hx, hy - 2, C, 1);
   else if (inR(T, HANG[0], HANG[1])){
@@ -5145,13 +5150,13 @@ const CUES = [
   [TO_K[1], () => { for (let i = 0; i < 3; i++) PS.push({type: 'heart', x: FAMX.karen - 6 + i * 6, y: FAMY - 30, vx: (i - 1) * 3, vy: -12, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxBark(1.2); }],
   [TO_R[1], () => { for (let i = 0; i < 3; i++) PS.push({type: 'heart', x: FAMX.rosa - 6 + i * 6, y: FAMY - 30, vx: (i - 1) * 3, vy: -12, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxBark(1.2); }],
   ...Array.from({length: 14}, (_, i) => [NAR0 + 3 + i * 3.6, () => { if (T < MONT[0] - 3) sfxBark(i % 2 ? 1.45 : 1.15); }]),
-  [L4K.te, () => { PS.push({type: 'heart', x: FAMX.leo, y: FAMY - 32, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxSoft(); }],
+  [L4K.te, () => { PS.push({type: 'heart', x: LEOX3, y: FAMY - 32, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxSoft(); }],
   [DOWN, () => { sfxWhoosh(); burst(FAMX.rosa - 8, 304, 8, {v: 12, life: .7, c: '#e8dcc8'}); }],
-  [L4P.te, () => { PS.push({type: 'heart', x: FAMX.leo, y: FAMY - 32, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxSoft(); }],
+  [L4P.te, () => { PS.push({type: 'heart', x: LEOX3, y: FAMY - 32, vx: 0, vy: -10, g: 0, drag: 0, age: 0, life: 2.4, c: ''}); sfxSoft(); }],
   [GIFT_OPEN, () => { burst(GBAG[0], GBAG[1] - 8, 22, {v: 26, life: 1.1, c: '#fff0b4'}); sfxSparkle(); sfxChime(); }],
   ...[GV_R, GV_L, GV_N].map(g => [g[0], () => sfxWhoosh()]),
   [GV_R[1], () => { burst(FAMX.rosa + 5, FAMY - 11, 14, {v: 16, life: .9}); sfxChime(); }],
-  [GV_L[1], () => { burst(FAMX.leo, FAMY - 11, 14, {v: 16, life: .9}); sfxSparkle(); }],
+  [GV_L[1], () => { burst(LEOX3, FAMY - 11, 14, {v: 16, life: .9}); sfxSparkle(); }],
   [GV_N[1], () => { burst(BONE3[0], BONE3[1] - 1, 12, {v: 14, life: .8, c: '#a8d4ff'}); sfxBark(1.5); }],
   ...BUB.map(b => [b.a, () => { sfxChime(); burst(BUBC[0], BUBC[1], 20, {v: 30, life: 1.1, c: '#fff6ff'}); }]),
   ...BUB.map(b => [b.b - .5, () => sfxSoft()]),
@@ -5281,7 +5286,7 @@ function stepTexts(T, C){
       }
       typed = key; setText(say, L.text, n);
     }
-    if (L.bone && !say.querySelector('.bone'))
+    if (L.bone && T >= L.te && !say.querySelector('.bone'))
       say.insertAdjacentHTML('beforeend', '<svg class="bone" viewBox="0 0 11 6" aria-hidden="true"><path fill="#2b2433" d="M0 1h4v5H0zM7 1h4v5H7zM1 2h9v3H1zM3 0h5v3H3z"/><path fill="#fff6e8" d="M1 2h2v3H1zM8 2h2v3H8zM2 3h7v1H2z"/><path fill="#58a8ff" d="M4 1h3v1H4zM5 2h1v1H5z"/></svg>');
     if (L.heart && T >= L.heart && !say.querySelector('.heart'))
       say.insertAdjacentHTML('beforeend', '<svg class="heart" viewBox="0 0 7 6" aria-hidden="true"><path fill="#ff4f7b" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#ffd0da" d="M1 1h1v1H1z"/></svg>');
