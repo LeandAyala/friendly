@@ -773,7 +773,7 @@ const GIFT_OPEN = d3t;               // abre su maleta y de ella van saliendo lo
 const BAGIN = [L5A.ts + .3, L5A.ts + 1.5];   // la maleta llega volando hasta sus pies
 const GBAG = [71, 309];              // donde queda la maleta, frente a don Nacho
 d3t = GIFT_OPEN + 1.0;
-const L5B = say3('nacho', 'Para ti, Rosita, una estrellita del cielo. Cuando brille, es que te estoy mirando.', .6);
+const L5B = say3('nacho', 'Para ti, Rosita, una estrellita del cielo. Cuando brille, sabrás que estoy pensando en ti.', .6);
 const GV_R = [L5B.ts + .3, L5B.ts + 1.7];     // la estrellita vuela a las manos de doña Rosa
 const L5C = say3('rosa', 'Ay, mi viejito… la voy a llevar siempre conmigo.', 1.0); L5C.heart = L5C.te;
 const L5D = say3('nacho', 'Para mi niña, un corazoncito de oro para el arbolito. Cada Navidad que lo cuelguen, aquí vamos a estar.', .5);
@@ -863,7 +863,7 @@ const BIG_C = [90, 204];             // dónde se forma el corazón grande
 const TAXI3 = [BOOM3 + .9, BOOM3 + 12.4];   // de la luz sale la noche: el taxi vuelve a la mansión del cielo, allá lejos
 const END3 = TAXI3[1];
 // dónde quedan: don Nacho junto a doña Rosa, Renatita junto a Leo; el corazón en el árbol
-const NX3 = 64, NY3 = 300, RNX3 = 130, OSX3 = 114, TREE_SPOT = [143, 186];
+const NX3 = 64, NY3 = 300, RNX3 = 130, OSX3 = 107, TREE_SPOT = [143, 186];
 // dónde está cada uno en la sala
 const FAMX = {rosa: 52, karen: 78, leo: 104}, FAMY = 298, RNX = 25;
 const N_FROM = [90, 144], N_TO = [152, 298], O_FROM = [90, 181], O_TO = [129, 300];
@@ -3515,6 +3515,68 @@ function medalDogs(cx, cy, r, e, C){
     heartSprite(cx - 3 + Math.sin(k * 6 + i * 2) * 3 * u, yb - 24 * s - k * 12 * u, Math.sin(k * Math.PI));
   }
 }
+// Final del capítulo III: el arbolito, y en él el corazoncito de oro que don Nacho trajo del cielo
+const MED_LIGHTS = (() => { const r = rng(57), out = []; for (let i = 0; i < 34; i++){ const v = r(); out.push({v, u: (r() * 2 - 1), c: ['#ff5a6a', '#ffd84a', '#6ac8ff', '#ff9ad8', '#9aff8a'][i % 5], ph: r() * 7, sp: 1.5 + r() * 2}); } return out; })();
+function medalTree(cx, cy, r, e, C){
+  const u = r / 40;
+  // la sala tibia, de noche, con su piso de madera
+  const gw = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+  gw.addColorStop(0, '#3a1c2c'); gw.addColorStop(.7, '#6a3442'); gw.addColorStop(1, '#7a4440');
+  ctx.fillStyle = gw; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  const fy = cy + 25 * u;
+  ctx.fillStyle = '#5a3022'; ctx.fillRect(cx - r, fy, r * 2, r);
+  ctx.fillStyle = '#6e3c2a'; for (let i = 0; i < 6; i++) ctx.fillRect(cx - r, fy + 2 * u + i * 3 * u, r * 2, HP);
+  glow(cx, cy, r * 1.0, '#ffcf8a', .12);
+  // el arbolito: tres pisos de ramas
+  const top = cy - 27 * u, bot = cy + 21 * u, tiers = [[0, .36, 9], [.26, .68, 14], [.56, 1, 19]];
+  for (let y = top; y < bot; y += HP){
+    const t = (y - top) / (bot - top);
+    let hw = 0;
+    for (const [a, b, w] of tiers) if (t >= a && t <= b) hw = Math.max(hw, w * u * (t - a) / (b - a) + 1.5 * u);
+    if (!hw) continue;
+    ctx.fillStyle = '#245a3e'; ctx.fillRect(cx - hw, y, hw * 2, HP);
+    ctx.fillStyle = '#34784e'; ctx.fillRect(cx - hw, y, hw * .7, HP);
+    ctx.fillStyle = '#183e2c'; ctx.fillRect(cx + hw * .55, y, hw * .45, HP);
+  }
+  ctx.fillStyle = '#5a3a24'; ctx.fillRect(cx - 2 * u, bot, 4 * u, 3 * u);
+  // guirnaldas doradas
+  for (const [a, b] of [[.2, .34], [.45, .62], [.72, .9]]) for (let i = 0; i <= 18; i++){
+    const k = i / 18, t = lerp(a, b, k), y = top + t * (bot - top), w = (t < .36 ? 9 * t / .36 : t < .68 ? 14 * (t - .26) / .42 : 19 * (t - .56) / .44) * u + 1.5 * u;
+    const x = cx + lerp(-1, 1, k) * w * .85; ctx.fillStyle = i % 2 ? '#f2c46a' : '#fff0b4'; ctx.fillRect(x, y + Math.sin(k * Math.PI) * 1.2 * u, HP * 2, HP * 2);
+  }
+  // lucecitas de colores que titilan
+  for (const L of MED_LIGHTS){
+    const t = .12 + L.v * .85, y = top + t * (bot - top), w = (t < .36 ? 9 * t / .36 : t < .68 ? 14 * (t - .26) / .42 : 19 * (t - .56) / .44) * u, x = cx + L.u * w * .8;
+    if (Math.hypot(x - (cx + 3 * u), y - (cy + 3 * u)) < 6 * u) continue;
+    const on = Math.sin(C * L.sp + L.ph) > -.3;
+    if (on) glow(x, y, 2.2 * u, L.c, .35);
+    ctx.fillStyle = on ? L.c : '#3a3040'; ctx.fillRect(x - HP, y - HP, 1, 1);
+  }
+  // la estrella de la punta
+  { const sx = cx, sy = top - 1 * u, tw = .85 + .15 * Math.sin(C * 3);
+    glow(sx, sy, 7 * u * tw, '#ffd98a', .5);
+    ctx.fillStyle = '#f2c46a'; ctx.fillRect(sx - 3 * u, sy - .6 * u, 6 * u, 1.2 * u); ctx.fillRect(sx - .6 * u, sy - 3 * u, 1.2 * u, 6 * u); ctx.fillRect(sx - 1.4 * u, sy - 1.4 * u, 2.8 * u, 2.8 * u);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - .5, sy - .5, 1, 1); }
+  // los regalos al pie del árbol
+  for (const [dx, w, hh, c, rb] of [[-15, 8, 6, '#c0364a', '#f2c46a'], [-7, 6, 4, '#3a6ac8', '#ffffff'], [9, 7, 5, '#5aa05a', '#ff5a6a'], [16, 6, 7, '#e0a03a', '#c0364a']]){
+    const x = cx + dx * u - w * u / 2, y = fy + 1 * u - hh * u;
+    ctx.fillStyle = OUT; ctx.fillRect(x - HP, y - HP, w * u + 1, hh * u + 1);
+    ctx.fillStyle = c; ctx.fillRect(x, y, w * u, hh * u);
+    ctx.fillStyle = rb; ctx.fillRect(x + w * u / 2 - .5 * u, y, u, hh * u); ctx.fillRect(x, y + hh * u / 2 - .5 * u, w * u, u);
+    ctx.fillRect(x + w * u / 2 - 1.5 * u, y - 1 * u, u, u); ctx.fillRect(x + w * u / 2 + .5 * u, y - 1 * u, u, u);
+  }
+  // el corazoncito de oro, colgado con su cintita roja, que late y brilla
+  const hx = cx + 3 * u, hy = cy + 3 * u, beat = Math.pow(Math.max(0, Math.sin(C * 2.4)), 6), cs = 1.25 * u * (1 + .1 * beat);
+  ctx.fillStyle = '#c0364a'; ctx.fillRect(hx - HP / 2, hy - 7 * u, HP, 4.5 * u);
+  glow(hx, hy, (8 + 3 * beat) * u, '#ffd98a', .45 + .2 * beat);
+  bloom(hx, hy, 12 * u, .25 + .2 * beat, .3);
+  const x0 = hx - 2.5 * cs, y0 = hy - 2.5 * cs;
+  ctx.fillStyle = '#8a5a24';
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (GOLD_HEART[j][i] === '1') ctx.fillRect(x0 + i * cs - HP, y0 + j * cs - HP, cs + 2 * HP, cs + 2 * HP);
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (GOLD_HEART[j][i] === '1'){ ctx.fillStyle = j < 2 && i < 2 ? '#fff0b4' : j > 2 ? '#d9a04a' : '#f2c46a'; ctx.fillRect(x0 + i * cs, y0 + j * cs, cs, cs); }
+  if (Math.sin(C * 2.3) > .6){ ctx.fillStyle = '#ffffff'; ctx.fillRect(x0 + cs, y0 + cs, cs * .6, cs * .6); }
+  if (rand() < .3) PS.push({type: 'spark', x: hx + (rand() - .5) * 10 * u, y: hy + (rand() - .5) * 8 * u, vx: 0, vy: -4, g: 0, drag: 1, age: 0, life: 1.0, c: rand() < .5 ? '#fff0b4' : '#ffd98a'});
+}
 // Final del capítulo II: Renatita, asomada a la ventana, mira las dos estrellas fugaces que bajan del cielo
 function medalWindow(cx, cy, r, e, C){
   const u = r / 40;
@@ -3665,7 +3727,7 @@ function medallion(m, k, e, C, ch){
   glow(cx, cy, r * 1.35, '#ffcf8a', .16);
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2); ctx.clip();
-  if (ch === 2) medalWindow(cx, cy, r, e, C); else if (ch >= 2) medalHome(cx, cy, r, e, C, ch === 3); else {
+  if (ch === 2) medalWindow(cx, cy, r, e, C); else if (ch === 3) medalTree(cx, cy, r, e, C); else {
   // cielo: noche arriba, el resplandor del cielo abajo
   const g = ctx.createLinearGradient(0, cy - r, 0, hz);
   g.addColorStop(0, '#141c4e'); g.addColorStop(.6, '#3e5aa8'); g.addColorStop(.9, '#c8a8d8'); g.addColorStop(1, '#ffe0c0');
@@ -4019,9 +4081,9 @@ function track(keys, t, dir){
 }
 // Recorridos de cada uno por la sala
 const P3 = PLAY3[0];
-const RN3 = [[APP[0], RNX, 300], [APP[1], 103, 303], [P3, 103, 303], [P3 + .5, 100, 304], [P3 + 2.1, 50, 309], [P3 + 2.6, 44, 310], [P3 + 4.6, 120, 310], [P3 + 5.8, 138, 304],
+const RN3 = [[APP[0], RNX, 300], [APP[1], 100, 303], [P3, 100, 303], [P3 + .5, 100, 304], [P3 + 2.1, 50, 309], [P3 + 2.6, 44, 310], [P3 + 4.6, 120, 310], [P3 + 5.8, 138, 304],
   [GATHER[0] + .3, 138, 304], [GATHER[0] + 1.4, RNX3, 305]];
-const OS3 = [[APP[0] + 1.0, O_TO[0], O_TO[1]], [APP[1], 121, 303], [P3, 121, 303], [P3 + 1.7, 42, 309], [P3 + 2.2, 38, 310], [P3 + 4.2, 116, 310], [P3 + 5.4, 122, 303],
+const OS3 = [[APP[0] + 1.0, O_TO[0], O_TO[1]], [APP[1], 123, 303], [P3, 123, 303], [P3 + 1.7, 42, 309], [P3 + 2.2, 38, 310], [P3 + 4.2, 116, 310], [P3 + 5.4, 122, 303],
   [GATHER[0], 122, 303], [CATCH, FAMX.leo + 6, 304], [DOWN, FAMX.rosa - 10, 305], [DOWN + .5, FAMX.rosa - 6, 306], [DOWN + 1.8, OSX3, 305], [BACK[0], OSX3, 305], [JUMPN[0], NX3 + 12, 305]];
 const NA3 = [[GATHER[0], N_TO[0], N_TO[1]], [GATHER[0] + 2.6, NX3, NY3]];
 const inR = (T, a, b) => T >= a && T < b;
