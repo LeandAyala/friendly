@@ -4778,9 +4778,27 @@ const MUSIC = (() => {
       for (let t = MONT[0] + .6, i = 0; t < MONT[1] - .4; t += .34, i++) ev.push({t, k: 'm', f: NOTE(tune[i % tune.length]), v: .1}); }
     // ¡Feliz Navidad!: la frase final del villancico, alegre
     { let t = MID + 12 * BELL + .2; for (const [n, b] of parseMel('G4 .5,C5 .5,E5 .5,G5 1.5,E5 .5,C5 2')){ ev.push({t, k: 'm', f: NOTE(n), v: .13}); t += b * .5; } }
-    const q3 = .84; let t = FW;
-    for (const [n, b] of mel){ if (t < END3 - .6) ev.push({t, k: 'm', f: NOTE(n), v: .1}); t += b * q3; }
-    CHORDS.forEach((c, i) => { const tt = FW + i * 3 * q3; if (tt < END3 - 1.5) ev.push({t: tt, k: 'c', c, d: Math.min(3 * q3, END3 - .5 - tt)}); });
+    // «Noche de paz» acompaña la despedida hasta que la familia se junta frente a los retratos…
+    const M0 = TURN3[0], q3 = .84; let t = FW;
+    for (const [n, b] of mel){ if (t < M0 - .4) ev.push({t, k: 'm', f: NOTE(n), v: .1}); t += b * q3; }
+    CHORDS.forEach((c, i) => { const tt = FW + i * 3 * q3; if (tt < M0 - 1.2) ev.push({t: tt, k: 'c', c, d: Math.min(3 * q3, M0 - .4 - tt)}); });
+    // …y ahí empieza una melodía propia, lenta y emotiva, mientras cada uno dice su mensaje:
+    // una voz de cuerdas canta, el piano la acompaña con arpegios, y todo crece hasta el corazón grande
+    { const bars = [['C', 'G4 1,C5 1,E5 2'], ['G', 'D5 1.5,C5 .5,B4 1,D5 1'], ['Am', 'C5 2,A4 1,E5 1'], ['F', 'F5 1.5,E5 .5,D5 1,C5 1'],
+                    ['C', 'E5 1,G5 1,C6 2'], ['Am', 'A5 1.5,G5 .5,E5 1,C5 1'], ['F', 'F5 1,A5 1,C6 1.5,A5 .5'], ['G7', 'B5 1.5,A5 .5,G5 1,D5 1']];
+      const bar = (BOOM3 - M0) / bars.length, beat = bar / 4;
+      const ARP = {C: 'C4 G4 C5 E5', G: 'G3 D4 G4 B4', Am: 'A3 E4 A4 C5', F: 'F3 C4 F4 A4', G7: 'G3 D4 F4 B4'};
+      bars.forEach(([c, m], i) => {
+        const a = M0 + i * bar, grow = i / (bars.length - 1);
+        ev.push({t: a, k: 'c', c, d: bar});
+        let tt = a; for (const [n, b] of parseMel(m)){ ev.push({t: tt, k: 'l', f: NOTE(n), d: b * beat, v: .05 + .03 * grow}); tt += b * beat; }
+        const ar = ARP[c].split(' ');
+        for (let j = 0; j < 8; j++) ev.push({t: a + j * beat / 2, k: 'm', f: NOTE(ar[[0, 1, 2, 3, 2, 1, 2, 3][j]]), v: .035 + .025 * grow});
+      });
+      // el corazón grande estalla en luz: la melodía llega a casa, alta y larga
+      ev.push({t: BOOM3, k: 'l', f: NOTE('C6'), d: 2.4, v: .09}, {t: BOOM3, k: 'l', f: NOTE('E5'), d: 2.4, v: .05}, {t: BOOM3, k: 'c', c: 'C', d: 1.6});
+      'C5 E5 G5 C6 E6 G6'.split(' ').forEach((n, i) => ev.push({t: BOOM3 + i * .09, k: 'm', f: NOTE(n), v: .07}));
+    }
     // la noche: la frase final, lenta, mientras el taxi se aleja
     closing(TAXI3[0] + .8, .12);
     closing(END3 + 1.4, .15);
@@ -4816,13 +4834,27 @@ function pad(ch, t, d){
   bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(.06, t + .3); bg.gain.setValueAtTime(.06, t + d * .8); bg.gain.linearRampToValueAtTime(0, t + d + .6);
   b.connect(bg); bg.connect(musBus); b.start(t); b.stop(t + d + .7);
 }
+// Una voz de cuerdas, cálida y con vibrato, para la melodía del final
+function lead(f, t, d, v){
+  const c = A.ctx, lp = c.createBiquadFilter(), g = c.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(g); g.connect(musBus);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.28, d * .4));
+  g.gain.setValueAtTime(v, t + d * .9); g.gain.linearRampToValueAtTime(0, t + d + .55);
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 5.2;
+  lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(9, t + Math.min(.6, d * .6)); lfo.connect(lg);
+  for (const [type, det, a] of [['sawtooth', -6, .35], ['sawtooth', 6, .35], ['sine', 0, 1]]){
+    const o = c.createOscillator(), og = c.createGain(); o.type = type; o.frequency.value = f; o.detune.value = det; og.gain.value = a;
+    lg.connect(o.detune); o.connect(og); og.connect(lp); o.start(t); o.stop(t + d + .6);
+  }
+  lfo.start(t); lfo.stop(t + d + .6);
+}
 function stepMusic(T){
   if (!A.on || !musBus) return;
   while (musIdx < MUSIC.length && MUSIC[musIdx].t < T + .6){
     const e = MUSIC[musIdx++];
     if (e.t < T - .05) continue;
     const at = Math.max(A.ctx.currentTime, A.ctx.currentTime + (e.t - T));
-    if (e.k === 'm') mbox(e.f, at, e.v); else pad(e.c, at, e.d);
+    if (e.k === 'm') mbox(e.f, at, e.v); else if (e.k === 'l') lead(e.f, at, e.d, e.v); else pad(e.c, at, e.d);
   }
 }
 
