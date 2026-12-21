@@ -3978,7 +3978,10 @@ function drawNight3(T, C){
   const ty0 = 272, ts0 = .5, D0 = f / ts0, V0 = (cy - ty0) / f * D0;
   const zt = D0 * cs + V0 * sn, h = D0 * sn - V0 * cs;
   const SP = 80, t1 = 4.2, dd = 2.2;
-  const gC = t < t1 ? t : t < t1 + dd ? t1 + (t - t1) - (t - t1) ** 2 / (2 * dd) : t1 + dd / 2;
+  // la cámara nunca se detiene: frena hasta ir a menos de la mitad de velocidad y sigue avanzando,
+  // mientras el taxi acelera y se va alejando rumbo al cielo
+  const vk = .45, u = t - t1;
+  const gC = t < t1 ? t : u < dd ? t1 + u - (1 - vk) * u * u / (2 * dd) : t1 + dd - (1 - vk) * dd / 2 + vk * (u - dd);
   const sT = SP * t + 11 * Math.max(0, t - t1) ** 2, aim = SP * gC, sC = aim - zt, camX = roadX(aim);
   const fogAt = d => clamp01(Math.pow(d / FAR, .55));
   const proj = (s, off) => { const Z = s - sC, D = Z * cs + h * sn, V = -h * cs + Z * sn; return {D, sc: f / D, x: 90 + (roadX(s) - camX + off) * f / D, y: cy - f * V / D}; };
