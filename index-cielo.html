@@ -4441,6 +4441,8 @@ function drawHome3(T, C){
   // se huelen la nariz: las cabecitas van y vienen
   if (inR(T, SNIFF[0], SNIFF[1] - .4) || inR(T, PASS[0], PASS[1])){ const s0 = T < PASS[0] ? SNIFF[0] : PASS[0]; rn.hop = Math.sin((T - s0) * 9) > .4 ? 1 : 0; os.hop = Math.sin((T - s0) * 9 + 2) > .4 ? 1 : 0; }
   if (T >= DOWN && T < BACK[0]) os.dir = 1;
+  // mientras don Nacho, arrodillado, conoce a Renatita, la Osita lo mira a él
+  if (inR(T, KNEEL, UP3) && !o.moving) os.dir = 1;
   // saltan de gusto cuando ladran, en la fiesta y con el huesito nuevo
   const loud = inR(T, L3B.ts, L3B.te + .2), bone = inR(T, GV_N[1], L5J.te + .6);
   if (talking(T, 'renata') || loud || party || bone) rn.hop = Math.round(Math.abs(Math.sin(C * 9)) * (loud || party || bone ? 3 : 2));
