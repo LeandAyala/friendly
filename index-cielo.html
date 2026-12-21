@@ -120,6 +120,7 @@ canvas{
 .dialog.narra .say{font-style:italic;color:#fff0d8}
 .dialog .say{flex:1;margin:0;font:6.4cqw/1.02 var(--f-term);min-height:4lh;color:var(--ink)}
 .dialog .say .heart{display:inline-block;width:5.6cqw;height:4.8cqw;margin-left:1.4cqw;vertical-align:-.4cqw;animation:heartpop .5s ease-out}
+.dialog .say .bone{display:inline-block;width:8.8cqw;height:4.8cqw;margin-left:1.4cqw;vertical-align:-.4cqw;animation:heartpop .5s ease-out}
 @keyframes heartpop{0%{transform:scale(1.8)}100%{transform:none}}
 .caret{display:inline-block;width:2.6cqw;height:5.2cqw;background:var(--gold);margin-left:1cqw;vertical-align:-.4cqw;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -325,7 +326,6 @@ canvas{
 .intro .btn{pointer-events:auto}
 .intro.gone{opacity:0;pointer-events:none}
 .intro.gone .btn{pointer-events:none}
-.intro .eyebrow{margin:0;font:600 4cqw/1.5 var(--f-title);color:var(--rose);letter-spacing:.06em}
 .intro h1{
   margin:0;font:600 9.4cqw/1.1 var(--f-title);color:var(--gold);text-wrap:balance;
   text-shadow:.6cqw .6cqw 0 #8a3a5a, 1.2cqw 1.2cqw 0 var(--shade), 0 0 6cqw rgba(255,217,138,.35);
@@ -401,7 +401,6 @@ canvas{
     padding:0 calc(6vw + env(safe-area-inset-right, 0px)) calc(7vh + env(safe-area-inset-bottom, 0px)) calc(6vw + env(safe-area-inset-left, 0px));
   }
   .intro p{font-size:min(6.4cqh, 3cqw)}
-  .intro .eyebrow{grid-area:eye;font-size:min(3.4cqh, 1.6cqw)}
   .intro h1{grid-area:ttl;font-size:min(10cqh, 4.6cqw)}
   .intro-in > h1 + p{grid-area:txt}
   .intro .hint{grid-area:hint;align-self:start;font-size:min(4.8cqh, 2.3cqw)}
@@ -497,9 +496,8 @@ canvas{
 
   <section class="intro" id="intro">
     <div class="core intro-in">
-      <p class="eyebrow">Capítulos I, II y III · Nochebuena</p>
       <h1>Una hermosa Navidad en familia</h1>
-      <p>Para mami suegra, para mi Ebebe y para Renatita. Con todo el amor a nuestros angelitos, papi suegro y la Osita morena.</p>
+      <p>Hay ausencias que pesan como el invierno, pero ningún invierno es eterno. Los que amamos no se van: se vuelven luz, y cada Nochebuena encuentran el camino de regreso a casa.</p>
       <div class="actions">
         <button class="btn pulse" id="play" type="button">
           <span class="edge"><span class="face">
@@ -720,7 +718,7 @@ const OPEN_R = HEARD + 1.8;
 d3t = OPEN_R + .7;
 const L4A = say3('rosa', '¿Nacho…? ¿Eres tú, mi amor?', .8);
 const OPEN_K = L4A.ts + .9, OPEN_L = L4A.ts + 1.5;
-const L4B = say3('nacho', 'Sí, Rosita, soy yo… Te dije que volvería para Navidad.', .8);
+const L4B = say3('nacho', 'Sí, gorda, soy yo… Te dije que volvería para Navidad.', .8);
 const L4C = say3('karen', '¡Papi! ¡Mi Osita! ¡No lo puedo creer!', .5);
 const L4D = say3('leo', '¡Papi suegro! ¡Y mi Martinita!', .3);
 const GATHER = [d3t, d3t + 2.6];   // todos corren a abrazarse y Martinita salta a los brazos de Leo
@@ -728,7 +726,7 @@ const CATCH = GATHER[0] + 1.5;
 d3t = GATHER[1] + .3;
 const HUG3 = [GATHER[1] - .5, 0];   // el abrazo de don Nacho con doña Rosa y Karen
 const L4E = say3('rosa', 'Mi viejito lindo… cuánto te extrañé.', 1.0); L4E.heart = L4E.te;
-const L4F = say3('nacho', 'Y yo a ti, Rosita. Cada día y cada noche.', 1.0);
+const L4F = say3('nacho', 'Y yo a ti, gorda. Cada día y cada noche.', 1.0);
 const L4G = say3('karen', 'Papi, abrázame fuerte… como cuando era chiquita.', .8);
 const L4H = say3('nacho', 'Ven acá, mi niña linda. ¡Cómo extrañaba estos abrazos!', 1.2); L4H.heart = L4H.te;
 HUG3[1] = d3t - .5;
@@ -773,7 +771,7 @@ const GIFT_OPEN = d3t;               // abre su maleta y de ella van saliendo lo
 const BAGIN = [L5A.ts + .3, L5A.ts + 1.5];   // la maleta llega volando hasta sus pies
 const GBAG = [71, 309];              // donde queda la maleta, frente a don Nacho
 d3t = GIFT_OPEN + 1.0;
-const L5B = say3('nacho', 'Para ti, Rosita, una estrellita del cielo. Cuando brille, sabrás que estoy pensando en ti.', .6);
+const L5B = say3('nacho', 'Para ti, gorda, una estrellita del cielo. Cuando brille, sabrás que estoy pensando en ti.', .6);
 const GV_R = [L5B.ts + .3, L5B.ts + 1.7];     // la estrellita vuela a las manos de doña Rosa
 const L5C = say3('rosa', 'Ay, mi viejito… la voy a llevar siempre conmigo.', 1.0); L5C.heart = L5C.te;
 const L5D = say3('nacho', 'Para mi niña, un corazoncito de oro para el arbolito. Cada Navidad que lo cuelguen, aquí vamos a estar.', .5);
@@ -785,7 +783,7 @@ const GV_L = [L5G.ts + .3, L5G.ts + 1.7];
 const L5H = say3('leo', '¡Mmm! ¡Huele delicioso, papi suegro!', 1.0);
 const L5I = say3('nacho', 'Y para la Renacuaja… ¡un huesito con moño celeste!', .3);
 const GV_N = [L5I.ts + .4, L5I.ts + 1.8];
-const L5J = say3('renata', '¡Guau, guau, guau!', 1.0); L5J.heart = L5J.te;
+const L5J = say3('renata', '¡Guau, guau, guau!', 1.0); L5J.heart = L5J.te; L5J.bone = true;
 const L5K = say3('nacho', 'Ah, y los plumíferos me encargaron un recado: que su mamita sepa cuánto la aman.', 2.0);
 // Escena 4: lo que hicieron después, contado como en un cuento
 const NAR0 = d3t;
@@ -816,7 +814,8 @@ const N12 = say3('narra', 'Y así se les fue la noche: entre risas, juegos y abr
 const CUTS = [];
 for (const [k, text] of [['dance', 'Bailaron villancicos en medio de la sala…'], ['ball', '…jugaron a la pelota con las dos niñas peludas…'],
   ['laugh', '…se rieron hasta las lágrimas con las ocurrencias de don Nacho…'], ['photo', '…y se tomaron una foto todos juntos, para no olvidar nunca esa noche.']]){
-  const a = d3t; d3t = a + .7;
+  // en el primer corto primero sale el título «Una noche para recordar», y recién cuando se va empieza la narración
+  const a = d3t; d3t = a + (CUTS.length ? .7 : 5.0);
   const l = say3('narra', text, 0);
   const b = Math.max(l.te + 3.2, a + 7.5);
   CUTS.push({k, a, b, l}); d3t = b;
@@ -829,7 +828,7 @@ const N13 = say3('narra', 'Pero el tiempo en la Tierra pasa volando, y allá arr
 const HONK3 = d3t - 1.2;
 const L6A = say3('nacho', '¿Oyen eso? Es el taxi del cielo… Ya es hora, mis amores.', 1.0);
 const L6B = say3('rosa', '¿Tan pronto, mi viejito?', 1.0);
-const L6C = say3('nacho', 'Rosita, te dejo mi bufanda… para que te abrigue cuando me extrañes.', .3);
+const L6C = say3('nacho', 'Gorda, te dejo mi bufanda… para que te abrigue cuando me extrañes.', .3);
 const SCARF = [d3t, d3t + 1.3];      // la bufanda vuela hasta el cuello de doña Rosa
 d3t = SCARF[1] + .8;
 const L6D = say3('nacho', 'Mi niña linda, eres lo más bonito que hice en la vida. Sé feliz, que yo te cuido desde arriba.', 1.0);
@@ -855,6 +854,7 @@ const TURN3 = [d3t, d3t + 2.6];      // la familia se junta frente a los retrato
 d3t = TURN3[1] + .2;
 const L6L = say3('rosa', 'Feliz Navidad, mi amor.', 1.0);
 const L6M = say3('karen', 'Gracias por volver, papi.', 1.2);
+const L6M2 = say3('leo', 'Gracias por este maravilloso regalo. Nuestro amor por ustedes siempre será infinito.', 1.2);
 const L6N = say3('renata', '¡Guau!', .6);
 const HEARTS3 = [d3t, d3t + 3.4];    // de cada uno sale un corazón que sube hasta los retratos…
 const BIGH = [HEARTS3[1], HEARTS3[1] + 2.0];   // …y se juntan en un corazón muy grande que late…
@@ -864,6 +864,7 @@ const TAXI3 = [BOOM3 + .9, BOOM3 + 12.4];   // de la luz sale la noche: el taxi 
 const END3 = TAXI3[1];
 // dónde quedan: don Nacho junto a doña Rosa, Renatita junto a Leo; el corazón en el árbol
 const NX3 = 64, NY3 = 300, RNX3 = 130, OSX3 = 107, TREE_SPOT = [143, 186];
+const BONE3 = [RNX3 - 7, 309];   // el huesito, en el piso frente a las patitas de Renatita
 // dónde está cada uno en la sala
 const FAMX = {rosa: 52, karen: 78, leo: 104}, FAMY = 298, RNX = 25;
 const N_FROM = [90, 144], N_TO = [152, 298], O_FROM = [90, 181], O_TO = [129, 300];
@@ -4522,9 +4523,11 @@ function drawHome3(T, C){
         if (rand() < .14) PS.push({type: 'heart', x: fx[w] + sd * (1 + rand() * 3), y: FAMY - 26 - h, vx: (rand() - .5) * 10, vy: -12, g: 0, drag: 0, age: 0, life: 1.2, c: ''});
       } else osita(fx[w] + 3, FAMY - 2 - h, {pose: 'held', dir: 1, happy: true, wag: true}, C);
       holdArms(w, fx[w], FAMY - h);
-    } else if (w === 'leo' && hasBread){ drawItem('bread', FAMX.leo, FAMY - 11 - h); holdArms('leo', FAMX.leo, FAMY - h); }
+    }
     if (w === 'rosa' && hasStar){ glow(fx.rosa + .5, FAMY - 11 - h, 6 + Math.sin(C * 3), '#fff0b4', .5); drawItem('star', fx.rosa + .5, FAMY - 11 - h); holdArms('rosa', fx.rosa, FAMY - h); }
   }]);
+  // el pan de Leo va delante de Martinita, que está sentada a sus pies, para que se vea en sus manos
+  if (hasBread && holder !== 'leo') list.push([320, () => { const h = fam.leo.hop; drawItem('bread', FAMX.leo, FAMY - 11 - h); holdArms('leo', FAMX.leo, FAMY - h); }]);
   if (!gone) list.push([n.y, () => drawTinted(() => nacho(n.x, Math.round(n.y), nc, C), tint, '#fff6e0')]);
   for (const [J, a, b] of [[TO_K, 'leo', 'karen'], [TO_R, 'karen', 'rosa']]) if (inR(T, J[0], J[1])){
     const k = eIOS(seg(T, J[0], J[1])), d = Math.sign(fx[b] - fx[a]);
@@ -4538,7 +4541,7 @@ function drawHome3(T, C){
   if (T < BAGIN[0]) list.push([BAG3[1], () => drawBag(BAG3[0], BAG3[1], 0)]);
   else if (inR(T, BAGIN[1], BAGFLY[0])) list.push([GBAG[1], () => drawBag(GBAG[0], GBAG[1], smooth(seg(T, GIFT_OPEN - .5, GIFT_OPEN)) * (1 - smooth(seg(T, NAR0, NAR0 + .5))))]);
   // el huesito de Renatita, en el piso frente a ella
-  if (inR(T, GV_N[1], MONT[0])) list.push([306, () => drawItem('bone', RNX3 + 12, 307)]);
+  if (inR(T, GV_N[1], MONT[0])) list.push([BONE3[1], () => drawItem('bone', BONE3[0], BONE3[1])]);
   list.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
 
   // ── Los regalitos: la cajita, lo que sale de ella y su vuelo hasta cada uno
@@ -4552,7 +4555,7 @@ function drawHome3(T, C){
   if (inR(T, GIFT_OPEN - .3, NAR0)) glow(GBAG[0], GBAG[1] - 8, 9 + Math.sin(C * 3), '#fff0b4', .35);
   if (inR(T, GV_R[0], GV_R[1])) flyItem('star', [hx, hy - 2], [fx.rosa, FAMY - 11], seg(T, GV_R[0], GV_R[1]));
   if (inR(T, GV_L[0], GV_L[1])) flyItem('bread', [hx, hy - 2], [FAMX.leo, FAMY - 11], seg(T, GV_L[0], GV_L[1]), 20);
-  if (inR(T, GV_N[0], GV_N[1])) flyItem('bone', [hx, hy - 2], [RNX3 + 12, 307], seg(T, GV_N[0], GV_N[1]), 26);
+  if (inR(T, GV_N[0], GV_N[1])) flyItem('bone', [hx, hy - 2], BONE3, seg(T, GV_N[0], GV_N[1]), 26);
   if (inR(T, L5D.ts, HANG[0])) goldHeart(hx, hy - 2, C, 1);
   else if (inR(T, HANG[0], HANG[1])){
     const k = eIOS(seg(T, HANG[0], HANG[1])), x = lerp(hx, TREE_SPOT[0], k), y = lerp(hy - 2 - 8, TREE_SPOT[1], k) - Math.sin(k * Math.PI) * 22;
@@ -5026,7 +5029,7 @@ const CAPS = [
   {l1: 'Mientras tanto, en la Tierra', l2: 'Nochebuena en casa', show: S4 + 1.2, ts: S4 + 1.4, te: S4 + 3.4, hide: S4 + 6.4},
   {l1: 'Un ladrido en la sala', l2: 'Casi medianoche', show: S5 + 1.2, ts: S5 + 1.4, te: S5 + 3.4, hide: S5 + 6.2},
   {l1: 'Las doce en punto', l2: '¡Feliz Navidad!', show: MID - .2, ts: MID, te: MID + 2.0, hide: MID + 5.6},
-  {l1: 'Una noche para recordar', l2: 'Lo que vino después', show: CUTS[0].a + .3, ts: CUTS[0].a + .5, te: CUTS[0].a + 2.4, hide: CUTS[0].b - 1.2},
+  {l1: 'Una noche para recordar', l2: 'Lo que vino después', show: CUTS[0].a + .7, ts: CUTS[0].a + .9, te: CUTS[0].a + 2.6, hide: CUTS[0].a + 3.4},
 ];
 const LETTER = 'Se le concede a don Nacho, y a Martinita, su hija peluda, permiso para bajar a la Tierra y pasar esta Navidad junto a su familia.';
 const NOTE_TXT = 'Papi suegro y la Osita ya van en camino. Esta Nochebuena, nuestros angelitos vuelven a casa.';
@@ -5149,7 +5152,7 @@ const CUES = [
   ...[GV_R, GV_L, GV_N].map(g => [g[0], () => sfxWhoosh()]),
   [GV_R[1], () => { burst(FAMX.rosa + 5, FAMY - 11, 14, {v: 16, life: .9}); sfxChime(); }],
   [GV_L[1], () => { burst(FAMX.leo, FAMY - 11, 14, {v: 16, life: .9}); sfxSparkle(); }],
-  [GV_N[1], () => { burst(RNX3 + 12, 306, 12, {v: 14, life: .8, c: '#a8d4ff'}); sfxBark(1.5); }],
+  [GV_N[1], () => { burst(BONE3[0], BONE3[1] - 1, 12, {v: 14, life: .8, c: '#a8d4ff'}); sfxBark(1.5); }],
   ...BUB.map(b => [b.a, () => { sfxChime(); burst(BUBC[0], BUBC[1], 20, {v: 30, life: 1.1, c: '#fff6ff'}); }]),
   ...BUB.map(b => [b.b - .5, () => sfxSoft()]),
   ...CUTS.map(c => [c.a, () => { PS = []; sfxWhoosh(); }]),
@@ -5278,6 +5281,8 @@ function stepTexts(T, C){
       }
       typed = key; setText(say, L.text, n);
     }
+    if (L.bone && !say.querySelector('.bone'))
+      say.insertAdjacentHTML('beforeend', '<svg class="bone" viewBox="0 0 11 6" aria-hidden="true"><path fill="#2b2433" d="M0 1h4v5H0zM7 1h4v5H7zM1 2h9v3H1zM3 0h5v3H3z"/><path fill="#fff6e8" d="M1 2h2v3H1zM8 2h2v3H8zM2 3h7v1H2z"/><path fill="#58a8ff" d="M4 1h3v1H4zM5 2h1v1H5z"/></svg>');
     if (L.heart && T >= L.heart && !say.querySelector('.heart'))
       say.insertAdjacentHTML('beforeend', '<svg class="heart" viewBox="0 0 7 6" aria-hidden="true"><path fill="#ff4f7b" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/><path fill="#ffd0da" d="M1 1h1v1H1z"/></svg>');
     portrait(faceG, L.who, T >= L.ts && T < L.te, C);
