@@ -302,13 +302,45 @@ canvas{
   clip-path:polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
   text-shadow:.3cqw .3cqw 0 #5a1020;
 }
-.end[data-ch] .title{font-size:7.6cqw;line-height:1.08}
-.end[data-ch] .medal{display:block;flex:none;width:43cqw;aspect-ratio:1;margin:4cqw 0 0}
-.end[data-ch] .sub{margin-top:5cqw;font-size:4.6cqw;color:#ffe8c8;white-space:nowrap}
+.end[data-ch] .title{font-size:10.5cqw;line-height:1.08}
+.end[data-ch="3"] .title{font-size:9.4cqw}
+/* Propuesta A: el nombre del capítulo manda; la historia queda como firma, y tres medallitas muestran el avance */
+.end .series,.end .pips{display:none}
+.end[data-ch] .series{
+  display:block;margin:2cqw 0 0;font:4.4cqw/1 var(--f-term);letter-spacing:.04em;color:var(--mute);
+  text-shadow:.3cqw .3cqw 0 var(--shade);opacity:0;transition:opacity 1.6s;
+}
+.end.t1 .series{opacity:1;transition-delay:.9s}
+.end[data-ch] .pips{display:flex;align-items:center;gap:2.2cqw;margin-top:2.4cqw;opacity:0;transition:opacity 1.2s}
+.end.t3 .pips{opacity:1}
+.pips .pip{
+  width:7.2cqw;height:7.2cqw;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  border:.6cqw solid #b8843e;font:600 3cqw/1 var(--f-title);color:#b8843e;
+}
+.pips i{width:6cqw;height:.6cqw;background:#5a4a6e}
+.pips .pip.on{background:var(--gold);color:var(--shade)}
+.pips i.on{background:#b8843e}
+/* la medallita del capítulo recién visto se enciende junto con el adelanto */
+.end.t4 .pip.now{background:var(--gold);color:var(--shade);animation:pipPop .6s steps(6)}
+.end.t4[data-ch="3"] .pip{box-shadow:0 0 4cqw rgba(255,217,138,.7)}
+@keyframes pipPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:none}}
+.end[data-ch] .medal{display:block;flex:none;width:33cqw;aspect-ratio:1;margin:3.4cqw 0 0}
+.end[data-ch] > *{flex-shrink:0}
+.end[data-ch] .sub{margin-top:4cqw;font-size:4.6cqw;color:#ffe8c8;white-space:nowrap}
 .end[data-ch] .sub::before,.end[data-ch] .sub::after{content:"✦";color:var(--gold);margin:0 1.6cqw;font-size:.8em}
-.end[data-ch="3"] .sub{font-size:4.1cqw}
+.end[data-ch="3"] .sub{white-space:normal;line-height:1.1}
 .end[data-ch] .note{margin-top:2cqw;font-size:4.6cqw;min-height:2lh}
-.end[data-ch] .cont{margin-top:1.6cqw}
+.end[data-ch] .cont{
+  margin-top:2.6cqw;width:100%;box-sizing:border-box;padding:2.2cqw 3.4cqw 2.4cqw;text-align:left;letter-spacing:0;
+  border:.6cqw dashed rgba(255,217,138,.5);background:rgba(18,12,36,.55);
+}
+.end.t4[data-ch] .cont{animation:none}
+.cont .k{display:block;font:600 2.8cqw/1 var(--f-title);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.cont .v{display:block;margin-top:1.4cqw;font:4.4cqw/1.05 var(--f-term);color:var(--ink);text-shadow:.3cqw .3cqw 0 var(--shade)}
+.end[data-ch="3"] .cont{border:0;background:none;padding:0;text-align:center}
+.end[data-ch="3"] .cont .k{font-size:6.1cqw;letter-spacing:.12em;text-transform:none;text-shadow:0 0 4cqw rgba(255,217,138,.7), .6cqw .6cqw 0 var(--shade)}
+.end[data-ch="3"] .cont .v{display:none}
+.end.t4[data-ch="3"] .cont{animation:glow 3s ease-in-out infinite}
 .end[data-ch] .end-actions{margin-bottom:calc(12cqw + env(safe-area-inset-bottom, 0px));gap:2.6cqw;padding-top:2cqw}
 .end.t5 .end-actions{opacity:1}
 .end.t5 .btn{pointer-events:auto}
@@ -471,12 +503,14 @@ canvas{
 
   <div class="core">
     <section class="end" id="end" aria-live="polite">
-      <p class="eyebrow" id="endEye">Capítulo I · La licencia</p>
-      <h2 class="title" id="title" aria-label="Una hermosa Navidad en familia"></h2>
+      <p class="eyebrow" id="endEye">Capítulo I</p>
+      <h2 class="title" id="title" aria-label="La licencia"></h2>
+      <p class="series">de «Una hermosa Navidad en familia»</p>
       <div class="medal" id="medal" aria-hidden="true"></div>
       <p class="sub" id="endSub">Hay amores que ni el cielo puede retener.</p>
       <p class="note"><span id="note"></span><span class="caret" aria-hidden="true"></span></p>
-      <p class="cont" id="cont">Continuará…</p>
+      <div class="pips" id="pips" role="img" aria-label="Capítulo 1 de 3"><span class="pip">I</span><i></i><span class="pip">II</span><i></i><span class="pip">III</span></div>
+      <p class="cont" id="cont"><span class="k" id="contK">Próximo · El deseo</span><span class="v" id="contV"></span></p>
       <div class="end-actions">
         <button class="btn" id="next" type="button">
           <span class="edge"><span class="face">
@@ -5065,21 +5099,36 @@ const NOTE3_TXT = 'Esa Nochebuena, papi suegro y la Osita volvieron a casa. Y ca
 const NOTE3_TS = END3 + 6.4, NOTE3_TE = NOTE3_TS + NOTE3_TXT.length / 20;
 // Lo que dice el final de cada capítulo
 const ENDS = {
-  1: {eye: 'Capítulo I · La licencia', sub: 'Hay amores que ni el cielo puede retener.', next: 'Seguir al Capítulo II', replay: 'Ver de nuevo'},
-  2: {eye: 'Capítulo II · El deseo', sub: 'Hay oraciones que llegan directo al cielo.', next: 'Seguir al Capítulo III', replay: 'Desde el Capítulo I'},
-  3: {eye: 'Capítulo III · El reencuentro', sub: 'El amor es eterno: no hay distancia que pueda con él.', next: 'Repetir el Capítulo III', replay: 'Desde el Capítulo I', cont: 'Fin'},
+  1: {eye: 'Capítulo I', title: 'La licencia', sub: ['Hay amores que ni el cielo puede retener.'], next: 'Seguir al Capítulo II', replay: 'Ver de nuevo',
+      contK: 'Próximo · El deseo', contV: 'En la Tierra, la familia reza y pide un deseo…'},
+  2: {eye: 'Capítulo II', title: 'El deseo', sub: ['Hay oraciones que llegan directo al cielo.'], next: 'Seguir al Capítulo III', replay: 'Desde el Capítulo I',
+      contK: 'Próximo · El reencuentro', contV: 'La familia abre los ojos… y la sala se llena de abrazos.'},
+  3: {eye: 'Capítulo III', title: 'El reencuentro', sub: ['El amor es eterno:', 'no hay distancia que pueda con él.'], next: 'Ver toda la historia', replay: 'Repetir el Capítulo III',
+      contK: 'Fin de la historia', contV: ''},
 };
-function setEnd(n){ const e = ENDS[n]; endEl.dataset.ch = n; $('endEye').textContent = e.eye; $('endSub').textContent = e.sub; $('nextLabel').textContent = e.next; $('replayLabel').textContent = e.replay; $('cont').textContent = e.cont || 'Continuará…'; }
+// el título del final, letra por letra, con el nombre del capítulo
+function buildTitle(text){
+  const title = $('title'); title.textContent = ''; title.setAttribute('aria-label', text);
+  const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+  let i = 0;
+  for (const ch of text){ const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = ch === ' ' ? '\u00a0' : ch; w.appendChild(s); }
+  title.appendChild(w);
+}
+function setEnd(n){
+  const e = ENDS[n]; endEl.dataset.ch = n;
+  $('endEye').textContent = e.eye; buildTitle(e.title);
+  const sub = $('endSub'); sub.textContent = '';
+  e.sub.forEach((line, i) => { if (i) sub.appendChild(document.createElement('br')); sub.appendChild(document.createTextNode(line)); });
+  $('nextLabel').textContent = e.next; $('replayLabel').textContent = e.replay;
+  $('contK').textContent = e.contK; $('contV').textContent = e.contV;
+  // medallitas: las de los capítulos ya vistos encendidas; la del que termina se enciende con el adelanto
+  const pips = $('pips');
+  pips.setAttribute('aria-label', n === 3 ? 'Los 3 capítulos vistos' : `Capítulo ${n} de 3`);
+  pips.querySelectorAll('.pip').forEach((p, i) => { p.classList.toggle('on', i + 1 < n); p.classList.toggle('now', i + 1 === n); });
+  pips.querySelectorAll('i').forEach((l, i) => l.classList.toggle('on', i + 1 < n));
+}
 
-// Título letra por letra
-(() => {
-  const title = $('title'); let i = 0;
-  for (const line of ['Una hermosa', 'Navidad', 'en familia']){
-    const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
-    for (const ch of line){ const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i++); s.innerHTML = ch === ' ' ? '&nbsp;' : ch; w.appendChild(s); }
-    title.appendChild(w);
-  }
-})();
+setEnd(1);
 
 const CUES = [
   [ENV0, () => sfxChime()],
@@ -5119,7 +5168,7 @@ const CUES = [
   [S3, () => { PS = []; }],
   [END, () => { PS = []; }],
   [END + .8, () => endEl.classList.add('t0')],
-  [END + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(26); }],
+  [END + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(ENDS[endEl.dataset.ch].title.length); }],
   [END + 4.2, () => { endEl.classList.add('t2'); sfxSoft(); }],
   [NOTE_TS - .4, () => endEl.classList.add('t3')],
   [NOTE_TE + .6, () => { endEl.classList.add('t4'); sfxSparkle(); }],
@@ -5139,7 +5188,7 @@ const CUES = [
   [HRT2, () => { for (let i = 0; i < 3; i++) PS.push({type: 'heart', x: N_TO[0] - 6 + i * 6, y: N_TO[1] - 32 - i * 2, vx: (i - 1) * 3, vy: -12 - i * 2, g: 0, drag: 0, age: 0, life: 2.6, c: ''}); sfxSoft(); }],
   [END2, () => { PS = []; }],
   [END2 + .8, () => endEl.classList.add('t0')],
-  [END2 + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(26); }],
+  [END2 + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(ENDS[endEl.dataset.ch].title.length); }],
   [END2 + 4.2, () => { endEl.classList.add('t2'); sfxSoft(); }],
   [NOTE2_TS - .4, () => endEl.classList.add('t3')],
   [NOTE2_TE + .6, () => { endEl.classList.add('t4'); sfxSparkle(); }],
@@ -5214,7 +5263,7 @@ const CUES = [
   [TAXI3[0], () => { PS = []; }],
   [END3, () => { PS = []; }],
   [END3 + .8, () => endEl.classList.add('t0')],
-  [END3 + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(26); }],
+  [END3 + 1.6, () => { endEl.classList.add('t1'); sfxTitleLetters(ENDS[endEl.dataset.ch].title.length); }],
   [END3 + 4.2, () => { endEl.classList.add('t2'); sfxSoft(); }],
   [NOTE3_TS - .4, () => endEl.classList.add('t3')],
   [NOTE3_TE + .6, () => { endEl.classList.add('t4'); sfxSparkle(); }],
@@ -5273,8 +5322,8 @@ function start(at){
 }
 $('play').addEventListener('click', () => start(0));
 $('play2').addEventListener('click', () => start(S5));
-$('replay').addEventListener('click', () => start(0));
-$('next').addEventListener('click', () => start(endEl.dataset.ch === '1' ? S4 : S5));
+$('replay').addEventListener('click', () => start(endEl.dataset.ch === '3' ? S5 : 0));
+$('next').addEventListener('click', () => start({1: S4, 2: S5, 3: 0}[endEl.dataset.ch]));
 document.addEventListener('pointerdown', () => { if (A.ctx && A.ctx.state !== 'running') A.ctx.resume(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden){ hiddenAt = performance.now(); if (A.ctx) A.ctx.suspend(); }
