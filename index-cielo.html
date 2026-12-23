@@ -439,24 +439,29 @@ canvas{
 }
 .cards{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3.6cqw}
 .card{
-  position:relative;display:block;width:100%;aspect-ratio:16/7;padding:0;overflow:hidden;
+  position:relative;display:block;width:100%;padding:0;overflow:hidden;
   border:.8cqw solid var(--gold);border-radius:0;background:var(--shade);color:var(--ink);
   text-align:left;cursor:pointer;
 }
-.card canvas{position:static;width:100%;height:100%}
+.card canvas{position:static;width:100%;height:auto;aspect-ratio:12/5;image-rendering:auto}
 .card .txt{
-  position:absolute;left:0;right:0;bottom:0;padding:7cqw 3cqw 2.2cqw;
-  background:linear-gradient(to top, rgba(18,12,36,.95) 45%, rgba(18,12,36,0));
+  display:flex;align-items:baseline;gap:2cqw;padding:1.5cqw 3cqw 1.8cqw;
+  border-top:.6cqw solid #b8843e;background:linear-gradient(to bottom, #3e2856 50%, #321f48 50%);
 }
-.card .num{display:block;font:4.4cqw/1 var(--f-term);color:var(--gold)}
-.card .name{display:block;margin-top:.8cqw;font:600 5cqw/1.1 var(--f-title)}
-.card .state{position:absolute;right:3cqw;bottom:2.4cqw;font:4.4cqw/1 var(--f-term);color:var(--gold)}
-.card .lock{display:none;position:absolute;left:50%;top:36%;width:8cqw;transform:translate(-50%,-50%);fill:var(--gold)}
+.card .num{font:4.4cqw/1 var(--f-term);color:var(--gold)}
+.card .name{font:600 4.6cqw/1.1 var(--f-title)}
+.card .state{position:absolute;right:2cqw;top:2cqw;padding:1cqw 1.8cqw;font:4.2cqw/1 var(--f-term);color:var(--gold);background:rgba(18,12,36,.82)}
+.card .state:empty{display:none}
+.card .lock{display:none;position:absolute;left:50%;top:32%;width:8cqw;transform:translate(-50%,-50%);fill:var(--gold)}
 .card:not(:disabled):hover canvas{filter:brightness(1.12)}
 .card:focus-visible{outline:.8cqw solid #fff;outline-offset:.4cqw}
 .card:disabled{border-color:#5a4a6e;cursor:not-allowed}
-.card:disabled canvas{filter:grayscale(.7) brightness(.4)}
+/* velo negro sobre la escena, para que resalten el candado y su aviso */
+.card:disabled::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.card:disabled .txt{position:relative}
 .card:disabled .lock{display:block}
+.card:disabled .txt{border-color:#5a4a6e;background:#21163a}
+.card:disabled .state{left:0;right:0;top:50%;background:none;text-align:center;text-shadow:.3cqw .3cqw 0 #000}
 .card:disabled .num,.card:disabled .name{color:var(--mute)}
 
 /* Teléfono en horizontal: la portada en dos columnas */
@@ -485,13 +490,14 @@ canvas{
   }
   .chapters h2{font-size:min(11cqh, 5cqw)}
   .cards{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:2cqw}
-  .card{aspect-ratio:4/3;border-width:.35cqw}
-  .card canvas{object-fit:cover}
-  .card .txt{padding:4cqw 1.2cqw 1cqw}
+  .card{border-width:.35cqw}
+  .card canvas{aspect-ratio:2/1;object-fit:cover}
+  .card .txt{gap:1cqw;padding:.9cqw 1.2cqw 1cqw;border-width:.3cqw}
   .card .num,.card .state{font-size:2.1cqw}
-  .card .name{font-size:2.3cqw;margin-top:.3cqw}
-  .card .state{right:1.2cqw;bottom:auto;top:1.2cqw;text-shadow:0 0 .6cqw #000, .2cqw .2cqw 0 #000}
-  .card .lock{width:4cqw}
+  .card .name{font-size:2cqw}
+  .card:not(:disabled) .state{right:.8cqw;top:.8cqw;padding:.4cqw .8cqw}
+  .card:disabled .state{top:54%}
+  .card .lock{top:36%;width:4cqw}
   .chapters .btn{--p:min(1.1cqh, .55cqw);font-size:min(4.4cqh, 2.1cqw);align-self:center;min-width:34cqw}
   .chapters .btn .face{gap:1.4cqw;padding:min(3.6cqh, 2cqw) 2cqw min(4cqh, 2.2cqw)}
   .chapters .btn .ico{width:min(4cqh, 2cqw)}
@@ -610,19 +616,19 @@ canvas{
       <h2 id="chaptersTitle">Capítulos</h2>
       <ul class="cards">
         <li><button class="card" type="button" data-ch="1">
-          <canvas width="320" height="140" aria-hidden="true"></canvas>
+          <canvas width="720" height="300" aria-hidden="true"></canvas>
           <svg class="lock" viewBox="0 0 9 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h5v1h1v3h1v6H0V4h1V1h1zM3 2v2h3V2zM4 6v2h1V6z"/></svg>
           <span class="txt"><span class="num">Capítulo I</span><span class="name">La licencia</span></span>
           <span class="state"></span>
         </button></li>
         <li><button class="card" type="button" data-ch="2">
-          <canvas width="320" height="140" aria-hidden="true"></canvas>
+          <canvas width="720" height="300" aria-hidden="true"></canvas>
           <svg class="lock" viewBox="0 0 9 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h5v1h1v3h1v6H0V4h1V1h1zM3 2v2h3V2zM4 6v2h1V6z"/></svg>
           <span class="txt"><span class="num">Capítulo II</span><span class="name">El deseo</span></span>
           <span class="state"></span>
         </button></li>
         <li><button class="card" type="button" data-ch="3">
-          <canvas width="320" height="140" aria-hidden="true"></canvas>
+          <canvas width="720" height="300" aria-hidden="true"></canvas>
           <svg class="lock" viewBox="0 0 9 10" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h5v1h1v3h1v6H0V4h1V1h1zM3 2v2h3V2zM4 6v2h1V6z"/></svg>
           <span class="txt"><span class="num">Capítulo III</span><span class="name">El reencuentro</span></span>
           <span class="state"></span>
@@ -5419,33 +5425,84 @@ function markSeen(n){
   seen = n;
   try { localStorage.setItem(SEEN_KEY, n); } catch (e) {}   // sin almacenamiento, el avance dura la visita
 }
-// La miniatura es un cuadro de la propia escena: {segundo, qué se dibuja, recorte en unidades de la escena}
-const THUMBS = {
-  1: {t: S2 + 14, draw: drawGate, x: 54, y: 248},
-  2: {t: CLOSE + 4, draw: drawHome, x: 15, y: 260},
-  3: {t: HUG3[0] + 5, draw: drawHome3, x: 15, y: 260},
-};
-function drawThumb(g, n, locked){
-  const th = THUMBS[n], full = document.createElement('canvas'), w = 126, h = w * 7 / 16;
-  full.width = W * R; full.height = H * R;
-  const fg = full.getContext('2d'); fg.imageSmoothingEnabled = false; fg.setTransform(R, 0, 0, R, OX * R, OY * R);
-  const parts = PS; PS = [];
-  NPN = NPW; EYES_SHUT = th.t >= CLOSE && th.t < OPEN_R;
-  try { withCtx(fg, () => th.draw(th.t, 1, 0)); } finally { PS = parts; }
-  const c = g.canvas; let src = full, r = [(OX + th.x) * R, (OY + th.y) * R, w * R, h * R];
-  if (locked){   // lo que falta por ver se adivina apenas, en pixeles gordos
-    src = document.createElement('canvas'); src.width = 40; src.height = 18;
-    src.getContext('2d').drawImage(full, ...r, 0, 0, 40, 18); r = [0, 0, 40, 18];
-  }
-  g.imageSmoothingEnabled = !locked; g.drawImage(src, ...r, 0, 0, c.width, c.height);
+// Cada miniatura es una portadita de 180×75: el fondo de su escena, visto de lejos, y delante los personajes.
+const TW = 180, TH = 75, TS = 4, TZ = .5;   // TZ: cuánto se aleja el fondo
+const big = (k, x, y, fn) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); fn(); ctx.restore(); };
+function thumbShade(a, b){
+  const g = ctx.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, `rgba(18,12,36,${a})`); g.addColorStop(1, `rgba(18,12,36,${b})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, TW, TH);
 }
+const THUMBS = {
+  // I: don Nacho, con su Osita y su maleta, y el taxi que lo espera frente a la mansión del cielo
+  1: {y: 24, bg: C => drawGarden(SG + 9, C, 0), fg: C => {
+    for (const [x, y, w] of [[8, 70, 40], [92, 72, 40], [172, 70, 40]]) drawPuff(x + Math.sin(C * .4 + x), y, w, 1);
+    big(1, 108, 71 + (Math.sin(C * 9) > .6 ? HP : 0), () => taxiSide(0, 0, {}, C));
+    big(1.25, 58, 71, () => nacho(0, 0, {dir: 1, arms: 'carry', dog: true, bag: true, joy: true}, C));
+    for (const [x, y, w] of [[20, 80, 36], [84, 81, 32], [130, 81, 34], [170, 81, 32]]) drawPuff(x - Math.sin(C * .5 + x), y, w, 1);
+  }},
+  // II: la familia reza bajo los retratos, que empiezan a encenderse
+  2: {y: 118, bg: C => homeRoom(GLOW2[0] + 1.5, C), fg: C => {
+    thumbShade(0, .25);
+    const F = [['rosa', 64], ['karen', 90], ['leo', 116]];
+    F.forEach(([, x]) => shadow(x, 72, 14)); shadow(40, 72, 16);
+    F.forEach(([w, x]) => big(1.25, x, 72, () => person(w, 0, 0, {pray: true, shut: true}, C)));
+    big(1.25, 40, 72, () => osita(0, 0, {pose: 'sit', dir: 1, pal: RP, noHalo: true, wag: true}, C));
+  }},
+  // III: todos juntitos junto al árbol, con Martinita en brazos de Leo y Renatita en los de Karen
+  3: {y: 118, bg: C => homeRoom(S5 + 8, C), fg: C => {
+    thumbShade(0, .25);
+    const hop = k => Math.sin(C * 3 + k) > .7 ? HP : 0;
+    for (const x of [58, 74, 91, 115]) shadow(x, 72, 14);
+    big(1.25, 58, 72, () => person('rosa', 0, 0, {hug: 1, laugh: true}, C));
+    big(1.25, 74, 72, () => nacho(0, 0, {dir: 1, arms: 'hug', joy: true}, C));
+    big(1.25, 115, 72 - hop(2), () => { person('leo', 0, 0, {hold: true, laugh: true}, C); osita(3, -2, {pose: 'held', dir: 1, happy: true, wag: true}, C); holdArms('leo', 0, 0); });
+    big(1.25, 91, 72 - hop(1), () => { person('karen', 0, 0, {hold: true, laugh: true}, C); osita(3, -2, {pose: 'held', dir: 1, happy: true, wag: true, pal: RP, noHalo: true}, C); holdArms('karen', 0, 0); });
+    for (const [x, k] of [[46, 0], [80, 1.3], [106, 2.6]]){ const q = (C * .35 + k) % 1; big(1, x, 32 - q * 14, () => heartSprite(0, 0, Math.min(1, q * 5, (1 - q) * 3))); }
+  }},
+};
+// Vistos de lejos, los fondos tienen que ser más anchos que la pantalla de un teléfono:
+// se arman una sola vez a la medida de las miniaturas y se ponen en lugar de los de la historia mientras se dibujan.
+let wide = null, wideG = null, wideH = null;
+function withWide(fn){
+  const get = () => [W, H, OX, OY, X0, X1, Y0, Y1, BGG, BGH, GARL, TREE2_LIGHTS, STARS_W, STARS_S, STARS_G, STARS_E, CITY, TREE_LIGHTS, MOTES];
+  const set = v => { [W, H, OX, OY, X0, X1, Y0, Y1, BGG, BGH, GARL, TREE2_LIGHTS, STARS_W, STARS_S, STARS_G, STARS_E, CITY, TREE_LIGHTS, MOTES] = v; };
+  const saved = get();
+  try {
+    if (wide) set(wide);
+    else {
+      W = TW / TZ; H = 280; OX = (W - CW) / 2; OY = 0; X0 = -OX; X1 = W - OX; Y0 = 0; Y1 = H;
+      if (fn === 'garden'){ wideG = wideG || makeGardenBG(); return; }
+      if (fn === 'home'){ wideH = wideH || makeHomeBG(); return; }
+      BGG = wideG || makeGardenBG(); BGH = wideH || makeHomeBG(); buildStars(); wide = get();
+    }
+    if (typeof fn === 'function') fn();
+  } finally { set(saved); }
+}
+function drawThumb(g, n, C){
+  const th = THUMBS[n], parts = PS, z = TS * TZ; PS = [];   // las chispas de estas escenas no van a la portada
+  NPN = NPW; g.imageSmoothingEnabled = false; g.globalAlpha = 1;
+  try {
+    withCtx(g, () => {
+      withWide(() => { g.setTransform(z, 0, 0, z, -X0 * z, -th.y * z); th.bg(C); });
+      g.globalAlpha = 1; g.setTransform(TS, 0, 0, TS, 0, 0); th.fg(C);
+    });
+  } finally { PS = parts; }
+}
+// se adelantan por partes, en los ratos libres de la portada, para que la página de capítulos abra al instante
+const idle = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 1500}) : f => setTimeout(f, 300);
+const prepWide = part => { if (mode === 'idle' && !wide) withWide(part); };
+setTimeout(() => idle(() => { prepWide('garden'); idle(() => prepWide('home')); }), 700);
+let live = [], liveIdx = 0;   // miniaturas habilitadas: se mueven mientras la página está abierta
 const chapters = $('chapters');
 function openChapters(){
+  live = [];
   chapters.querySelectorAll('.card').forEach(card => {
     const n = +card.dataset.ch, locked = n > seen + 1;
     card.disabled = locked;
     card.querySelector('.state').textContent = locked ? `Mira antes el ${'I'.repeat(n - 1)}` : n <= seen ? '✓ Visto' : '';
-    drawThumb(card.querySelector('canvas').getContext('2d'), n, locked);
+    const g = card.querySelector('canvas').getContext('2d');
+    drawThumb(g, n, performance.now() / 1000);
+    if (!locked) live.push([g, n]);
   });
   intro.inert = true; chapters.classList.add('show');
   $('closeChapters').focus({preventScroll: true});
@@ -5512,6 +5569,10 @@ function sfxSoftOpen(){ if (A.on) bell(NOTE('E6'), A.ctx.currentTime, .025); }
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   const C = now / 1000;
+  if (mode !== 'play' && chapters.classList.contains('show')){   // la portada está tapada: solo se anima una miniatura por cuadro
+    if (!RM && live.length) drawThumb(...live[liveIdx = (liveIdx + 1) % live.length], C);
+    requestAnimationFrame(frame); return;
+  }
   ctx.setTransform(R, 0, 0, R, OX * R, OY * R);
   ctx.globalAlpha = 1;
   if (mode === 'play'){
