@@ -304,13 +304,8 @@ canvas{
 }
 .end[data-ch] .title{font-size:10.5cqw;line-height:1.08}
 .end[data-ch="3"] .title{font-size:9.4cqw}
-/* Propuesta A: el nombre del capítulo manda; la historia queda como firma, y tres medallitas muestran el avance */
-.end .series,.end .pips{display:none}
-.end[data-ch] .series{
-  display:block;margin:2cqw 0 0;font:4.4cqw/1 var(--f-term);letter-spacing:.04em;color:var(--mute);
-  text-shadow:.3cqw .3cqw 0 var(--shade);opacity:0;transition:opacity 1.6s;
-}
-.end.t1 .series{opacity:1;transition-delay:.9s}
+/* Propuesta A: el nombre del capítulo manda, y tres medallitas muestran el avance */
+.end .pips{display:none}
 .end[data-ch] .pips{display:flex;align-items:center;gap:2.2cqw;margin-top:2.4cqw;opacity:0;transition:opacity 1.2s}
 .end.t3 .pips{opacity:1}
 .pips .pip{
@@ -324,7 +319,7 @@ canvas{
 .end.t4 .pip.now{background:var(--gold);color:var(--shade);animation:pipPop .6s steps(6)}
 .end.t4[data-ch="3"] .pip{box-shadow:0 0 4cqw rgba(255,217,138,.7)}
 @keyframes pipPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:none}}
-.end[data-ch] .medal{display:block;flex:none;width:33cqw;aspect-ratio:1;margin:3.4cqw 0 0}
+.end[data-ch] .medal{display:block;flex:none;width:33cqw;aspect-ratio:1;margin:7cqw 0 0}
 .end[data-ch] > *{flex-shrink:0}
 .end[data-ch] .sub{margin-top:4cqw;font-size:4.6cqw;color:#ffe8c8;white-space:nowrap}
 .end[data-ch] .sub::before,.end[data-ch] .sub::after{content:"✦";color:var(--gold);margin:0 1.6cqw;font-size:.8em}
@@ -566,7 +561,6 @@ canvas{
     <section class="end" id="end" aria-live="polite">
       <p class="eyebrow" id="endEye">Capítulo I</p>
       <h2 class="title" id="title" aria-label="La licencia"></h2>
-      <p class="series">de «Una hermosa Navidad en familia»</p>
       <div class="medal" id="medal" aria-hidden="true"></div>
       <p class="sub" id="endSub">Hay amores que ni el cielo puede retener.</p>
       <p class="note"><span id="note"></span><span class="caret" aria-hidden="true"></span></p>
