@@ -841,8 +841,7 @@ d3t = OPEN_R + .7;
 const L4A = say3('rosa', '¿Nacho…? ¿Eres tú, gordito?', .8);
 const OPEN_K = L4A.ts + .9, OPEN_L = L4A.ts + 1.5;
 const L4B = say3('nacho', 'Sí, gorda, soy yo… Te dije que volvería para Navidad.', .8);
-const L4C = say3('karen', '¡Papito! ¡Volviste! No puedo creer que estés aquí conmigo.', .9);
-const L4C2 = say3('karen', 'No sabes cuánto había esperado este momento. Abrázame muy fuerte.', .8); L4C2.heart = L4C2.te;
+const L4C = say3('karen', '¡Papi! ¡Mi Osita! ¡No lo puedo creer!', .5);
 const L4D = say3('leo', '¡Papi suegro! ¡Y mi Martinita!', .3);
 const GATHER = [d3t, d3t + 2.6];   // todos corren a abrazarse y Martinita salta a los brazos de Leo
 const CATCH = GATHER[0] + 1.5;
@@ -850,7 +849,8 @@ d3t = GATHER[1] + .3;
 const HUG3 = [GATHER[1] - .5, 0];   // el abrazo de don Nacho con doña Rosa y Karen
 const L4E = say3('rosa', 'Mi gordito lindo… cuánto te extrañé.', 1.0); L4E.heart = L4E.te;
 const L4F = say3('nacho', 'Y yo a ti, gorda. Cada día y cada noche.', 1.0);
-const L4G = say3('karen', 'Papi, abrázame fuerte… como cuando era chiquita.', .8);
+const L4G = say3('karen', '¡Papito! ¡Volviste! No puedo creer que estés aquí conmigo.', .9);
+const L4G2 = say3('karen', 'No sabes cuánto había esperado este momento. Abrázame muy fuerte.', .8); L4G2.heart = L4G2.te;
 const L4H = say3('nacho', 'Ven acá, mi niña linda. ¡Cómo extrañaba estos abrazos!', 1.2); L4H.heart = L4H.te;
 HUG3[1] = d3t - .5;
 // Martinita llena de besos a Leo, que no para de reírse
