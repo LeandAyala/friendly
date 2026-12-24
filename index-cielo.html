@@ -4055,6 +4055,7 @@ function homeCast(T, C, s){
       drawTinted(() => { ctx.globalAlpha = p.a; osita(p.x, p.y, {pose: 'stand', dir: -1, happy: true, wag: p.tint >= 1}, C); ctx.globalAlpha = 1; }, p.tint, '#fff6e0');
     }
   }
+  prayThoughts(T, C);
 }
 
 /* ───────────── Capítulo III: la noche, el taxi vuelve a la mansión del cielo ───────────── */
@@ -4379,6 +4380,31 @@ function gardenPlay(cx, cy, r, t, C){
   // corazoncitos y destellos cuando ya están juntitos
   if (rk >= 1 && rand() < .08) PS.push({type: 'heart', x: cx + (rand() - .5) * 26, y: gy - 20, vx: 0, vy: -9, g: 0, drag: 0, age: 0, life: 1.4, c: ''});
   if (rand() < .2) PS.push({type: 'spark', x: x0 + rand() * r * 2, y: gy0 + rand() * (gy1 - gy0), vx: 0, vy: -4, g: 0, drag: 1, age: 0, life: 1.1, c: rand() < .5 ? '#fff0b4' : '#ffffff'});
+}
+
+/* Mientras Renatita y don Nacho conversan, la familia sigue rezando en su mente:
+   una nubecita con puntos suspensivos sobre cada cabeza, hasta que cada uno abre los ojos */
+const PRAY_THINK = {rosa: [LR2.ts, HEARD - .4], karen: [LR2.ts + .35, OPEN_K - .4], leo: [LR2.ts + .7, OPEN_L - .4]};
+function prayThoughts(T, C){
+  for (const w of ['rosa', 'karen', 'leo']){
+    const [a, b] = PRAY_THINK[w], k = smooth(seg(T, a, a + .5)) * (1 - smooth(seg(T, b, b + .4)));
+    if (k <= 0) continue;
+    const ph = FAM[w].ph, x = FAMX[w], top = FAMY - 27 - FAM[w].h;   // top: lo más alto del peinado
+    const y = top - 8 + Math.round((Math.sin(C * 1.5 + ph) * .7 + (1 - k) * 3) * R) / R;
+    ctx.globalAlpha = k;
+    polish(() => {
+      const c = ctx, B = (dx, dy, bw, bh, col) => { c.fillStyle = col; c.fillRect(x + dx, Math.round(y) + dy, bw, bh); };
+      B(-4, -2, 9, 4, '#fdf6ff'); B(-5, -1, 11, 2, '#fdf6ff'); B(-3, 2, 7, 1, '#e2d6f0');
+      B(0, 5, 1, 1, '#fdf6ff');   // la burbujita que sube desde la cabeza
+    }, x, Math.round(y), 24, 20, 12, 8, OUT);
+    // los tres puntos laten uno tras otro, como quien sigue hablando por dentro
+    for (let i = 0; i < 3; i++){
+      const v = Math.max(0, Math.sin(C * 3.2 + ph - i * .9));
+      ctx.globalAlpha = k * (.72 + .28 * v); ctx.fillStyle = '#4a3468';
+      ctx.fillRect(x - 2.5 + i * 2.5, Math.round(y) - .5 * Math.round(v), 1.5, 1.5);
+    }
+    ctx.globalAlpha = 1;
+  }
 }
 
 /* Las burbujas del recuerdo: lo que cuentan aparece en una nube redonda sobre la sala */
@@ -4817,6 +4843,7 @@ function drawHome3(T, C){
 
   // ── Las burbujas de lo que se cuentan
   for (const B of BUB) bubble(B, T, C);
+  prayThoughts(T, C);
 
   // ── Los signos: la duda de Renatita, el susto de don Nacho y doña Rosa, que parece oír algo…
   const rhead = Math.round(r.y) - 19 - rn.hop;
@@ -5245,7 +5272,7 @@ const NOTE_TXT = 'Papi suegro y la Osita ya van en camino. Esta Nochebuena, nues
 const NOTE_TS = END + 6.4, NOTE_TE = NOTE_TS + NOTE_TXT.length / 20;
 const NOTE2_TXT = 'El deseo se cumplió: papi suegro y la Osita llegaron a casa. Pero la familia todavía no abre los ojos…';
 const NOTE2_TS = END2 + 6.4, NOTE2_TE = NOTE2_TS + NOTE2_TXT.length / 20;
-const NOTE3_TXT = 'Esa Nochebuena, papi suegro y la Osita volvieron a casa. Y cada Navidad, un corazoncito de oro brilla en el arbolito.';
+const NOTE3_TXT = 'Esa Nochebuena, papi suegro y la Osita volvieron a casa. Y cada Navidad, un corazoncito de oro brillará en la eternidad.';
 const NOTE3_TS = END3 + 6.4, NOTE3_TE = NOTE3_TS + NOTE3_TXT.length / 20;
 // Lo que dice el final de cada capítulo
 const ENDS = {
