@@ -841,7 +841,8 @@ d3t = OPEN_R + .7;
 const L4A = say3('rosa', '¿Nacho…? ¿Eres tú, gordito?', .8);
 const OPEN_K = L4A.ts + .9, OPEN_L = L4A.ts + 1.5;
 const L4B = say3('nacho', 'Sí, gorda, soy yo… Te dije que volvería para Navidad.', .8);
-const L4C = say3('karen', '¡Papi! ¡Mi Osita! ¡No lo puedo creer!', .5);
+const L4C = say3('karen', '¡Papito! ¡Volviste! No puedo creer que estés aquí conmigo.', .9);
+const L4C2 = say3('karen', 'No sabes cuánto había esperado este momento. Abrázame muy fuerte.', .8); L4C2.heart = L4C2.te;
 const L4D = say3('leo', '¡Papi suegro! ¡Y mi Martinita!', .3);
 const GATHER = [d3t, d3t + 2.6];   // todos corren a abrazarse y Martinita salta a los brazos de Leo
 const CATCH = GATHER[0] + 1.5;
@@ -4401,7 +4402,7 @@ function prayThoughts(T, C){
     for (let i = 0; i < 3; i++){
       const v = Math.max(0, Math.sin(C * 3.2 + ph - i * .9));
       ctx.globalAlpha = k * (.72 + .28 * v); ctx.fillStyle = '#4a3468';
-      ctx.fillRect(x - 2.5 + i * 2.5, Math.round(y) - .5 * Math.round(v), 1.5, 1.5);
+      ctx.fillRect(x - 2 + i * 2, Math.round(y) - .5 * Math.round(v), 1, 1);
     }
     ctx.globalAlpha = 1;
   }
